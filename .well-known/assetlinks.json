@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.eclipsechronicle.test",
+      "sha256_cert_fingerprints": [
+        "88:C5:F7:FB:40:79:29:5E:7B:F7:E9:A2:DD:02:A0:EA:A9:4F:8A:18:3A:2E:DE:1A:6A:2C:13:CF:9E:4D:62:FE"
+      ]
+    }
+  }
+]
