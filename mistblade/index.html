@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#123a63">
+<title>Mistblade — Mist &amp; Blade Idle RPG</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e8fbff'/%3E%3Cstop offset='.5' stop-color='%2357d6ff'/%3E%3Cstop offset='1' stop-color='%23ffd36a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='%2310335c' stroke='url(%23g)' stroke-width='3'/%3E%3Cpath d='M32 8l5.5 16.5L54 30l-16.5 5.5L32 52l-5.5-16.5L10 30l16.5-5.5z' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game"></canvas>
+
+  <!-- ============ TOP HUD ============ -->
+  <div id="hud">
+    <div id="radar"><canvas id="minimap" width="148" height="148"></canvas></div>
+    <div id="topPanel">
+      <div class="topCenter">
+        <div class="stageTitle" id="stageTitle">STAGE 4-12 · FLOATING RUINS</div>
+        <div class="progress" id="progress">
+          <div class="track"><i class="fill" id="progFill"></i></div>
+          <div class="marks">
+            <span class="mark markWave" data-i="0"></span>
+            <span class="mark markWave" data-i="1"></span>
+            <span class="mark markWave" data-i="2"></span>
+            <span class="mark markChest" data-i="3"></span>
+          </div>
+        </div>
+      </div>
+      <div class="topRight">
+        <button id="langBtn" class="pillBtn langBtn" aria-label="Language"><span id="langBtnTxt">EN</span><i class="caret"></i></button>
+        <button id="soundTopBtn" class="iconBtn soundTop" aria-label="Sound"></button>
+        <button id="pauseBtn" class="iconBtn" aria-label="Pause"></button>
+        <button id="gearBtn" class="iconBtn" aria-label="Upgrades"></button>
+      </div>
+    </div>
+    <div id="langMenu" class="langMenu hidden">
+      <button data-lang="EN"><b>EN</b><span>English</span></button>
+      <button data-lang="KR"><b>KR</b><span>한국어</span></button>
+      <button data-lang="JP"><b>JP</b><span>日本語</span></button>
+      <button data-lang="ZH"><b>ZH</b><span>繁體中文</span></button>
+    </div>
+    <div id="objective"><span id="objText">Defeat the Crystal Knight</span></div>
+    <div id="regionChips">
+      <button class="regionChip" data-region="1" aria-label="Floating Ruins">R1</button>
+      <button class="regionChip" data-region="2" aria-label="Whispering Forest">R2</button>
+    </div>
+    <div id="bossBar" class="hidden">
+      <div class="bossHead"><span id="bossNameTxt">CRYSTAL KNIGHT</span><span id="bossHpTxt"></span></div>
+      <div class="bossTrack"><i id="bossFill"></i></div>
+    </div>
+  </div>
+
+  <!-- ============ BOTTOM DOCK ============ -->
+  <div id="dock">
+    <div class="dockTop">
+      <button id="autoBtn" class="toggle auto on" aria-label="Auto explore"><span class="tgLabel">AUTO</span><span class="sw"></span></button>
+      <button id="speedBtn" class="toggle speed" aria-label="Double speed"><span class="tgLabel">2X</span></button>
+      <button id="skillsBtn" class="pillBtn skillsBtn" aria-label="Skills"><span id="skillsBtnTxt">SKILLS</span><i class="up"></i></button>
+      <div class="cur gold" id="goldPill"><span class="curIco" id="icoCoin"></span><span id="goldTxt">0</span></div>
+      <div class="cur gem" id="gemPill"><span class="curIco" id="icoGem"></span><span id="gemTxt">0</span></div>
+      <div class="dockSpacer"></div>
+    </div>
+    <div class="dockMain">
+      <div class="heroPanel">
+        <div class="heroName"><span id="lvTxt">Lv. 45</span> <b id="heroNameTxt">SILVERIA</b></div>
+        <div class="hpTrack"><i id="hpFill"></i><span id="hpTxt"></span></div>
+        <div class="xpTrack"><i id="xpFill"></i></div>
+      </div>
+      <div class="slots" id="slots">
+        <button class="slot" data-slot="0"><span class="ico"></span><span class="num">1</span><span class="cd"></span><span class="cdTxt"></span></button>
+        <button class="slot" data-slot="1"><span class="ico"></span><span class="num">2</span><span class="cd"></span><span class="cdTxt"></span></button>
+        <button class="slot" data-slot="2"><span class="ico"></span><span class="num">3</span><span class="cd"></span><span class="cdTxt"></span></button>
+        <button class="slot s4" data-slot="3"><span class="ico"></span><span class="num">4</span><span class="cd"></span><span class="cdTxt"></span></button>
+      </div>
+      <div class="charms" id="charmsMini"></div>
+    </div>
+  </div>
+
+  <div id="hint" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+
+  <!-- ============ TITLE OVERLAY ============ -->
+  <div id="title">
+    <div class="titleCard">
+      <div class="logoWrap">
+        <div class="logo">MIST<span>BLADE</span></div>
+        <div class="tagline" id="tagline">MIST &amp; BLADE IDLE RPG</div>
+      </div>
+      <div class="langSeg" id="langSeg">
+        <button data-lang="EN">EN</button><button data-lang="KR">한국어</button><button data-lang="JP">日本語</button><button data-lang="ZH">繁中</button>
+      </div>
+      <div class="chooseLabel" id="chooseLabel">CHOOSE YOUR HERO</div>
+      <div class="heroCards">
+        <button class="heroCard" data-hero="f" id="cardF">
+          <div class="heroArt"><img id="titleHeroF" src="assets/hero_f.webp" alt="Silveria"></div>
+          <div class="hname" id="hNameF">SILVERIA</div>
+          <div class="hdesc" id="hDescF"></div>
+          <div class="check">✓</div>
+        </button>
+        <button class="heroCard" data-hero="m" id="cardM">
+          <div class="heroArt"><img id="titleHeroM" src="assets/hero_m.webp" alt="Kai"></div>
+          <div class="hname" id="hNameM">KAI</div>
+          <div class="hdesc" id="hDescM"></div>
+          <div class="check">✓</div>
+        </button>
+      </div>
+      <button id="startBtn" class="startBtn">START ADVENTURE</button>
+      <div class="titleFoot">M2 · v0.2 · Idle Exploration RPG</div>
+    </div>
+  </div>
+
+  <!-- ============ SKILLS DRAWER ============ -->
+  <div id="drawer" class="hidden">
+    <div class="sheet" id="drawerSheet">
+      <div class="sheetGrab"></div>
+      <div class="drawerHead">
+        <h3 id="drawerTitle">SKILL ORDER</h3>
+        <div class="presets" id="presets">
+          <button data-preset="farm" id="presetFarm">FARMING</button>
+          <button data-preset="boss" id="presetBoss">BOSS</button>
+        </div>
+        <button class="closeBtn" id="drawerClose" aria-label="Close">✕</button>
+      </div>
+      <div class="drawerSub" id="drawerSub"></div>
+      <div class="skillList" id="skillList"></div>
+      <div class="charmHead"><h4 id="charmsTitle">PASSIVE CHARMS</h4><span id="charmsCap"></span></div>
+      <div class="charmGrid" id="charmGrid"></div>
+    </div>
+  </div>
+
+  <!-- ============ PAUSE / UPGRADE MODAL ============ -->
+  <div id="modal" class="hidden">
+    <div class="modalCard">
+      <div class="modalHead">
+        <h3 id="modalTitle">PAUSED</h3>
+        <button class="closeBtn" id="modalClose" aria-label="Close">✕</button>
+      </div>
+      <div class="statRow" id="statRow"></div>
+      <div class="secTitle" id="upTitle">UPGRADES</div>
+      <div class="upList" id="upList"></div>
+      <div class="optRow">
+        <span class="optLabel" id="regionLabel">REGION</span>
+        <div class="langSeg small" id="regionSeg">
+          <button data-region="1" id="regionSegR1">FLOATING RUINS</button><button data-region="2" id="regionSegR2">WHISPERING FOREST</button>
+        </div>
+      </div>
+      <div class="optRow">
+        <span class="optLabel" id="soundLabel">SOUND</span>
+        <button id="soundBtn" class="toggle sound on"><span class="tgLabel" id="soundTxt">ON</span><span class="sw"></span></button>
+      </div>
+      <div class="optRow">
+        <span class="optLabel" id="langLabel">LANGUAGE</span>
+        <div class="langSeg small" id="langSegModal">
+          <button data-lang="EN">EN</button><button data-lang="KR">한국어</button><button data-lang="JP">日本語</button><button data-lang="ZH">繁中</button>
+        </div>
+      </div>
+      <button id="resumeBtn" class="startBtn resumeBtn">RESUME</button>
+      <button id="resetBtn" class="resetBtn">Reset Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
