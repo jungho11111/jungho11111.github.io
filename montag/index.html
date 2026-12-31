@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#161018">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>PROJECT MONTAG — 3-Hero Tag Action RPG</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<!-- ───────────── Loading ───────────── -->
+<div id="loading">
+  <div class="load-card">
+    <div class="load-emblem">⚔</div>
+    <div class="load-title">PROJECT MONTAG</div>
+    <div class="load-track"><div id="loadBar"></div></div>
+    <div id="loadText" class="load-text">Loading…</div>
+  </div>
+</div>
+
+<!-- ───────────── Title ───────────── -->
+<div id="title" class="screen hidden">
+  <div class="title-vignette"></div>
+  <div class="title-top">
+    <div class="title-eyebrow" data-i18n="meta.sub">3-HERO REAL-TIME TAG ACTION RPG</div>
+  </div>
+  <div class="title-main">
+    <div class="logo-wrap">
+      <div class="logo-pre">PROJECT</div>
+      <h1 class="logo">MONTAG</h1>
+      <div class="logo-rule"><span></span><b data-i18n="meta.logoKo">몬태그</b><span></span></div>
+      <div class="logo-tagline" data-i18n="title.tagline"></div>
+    </div>
+  </div>
+  <div class="title-bottom">
+    <div class="lang-row" id="langRow">
+      <button class="lang-btn" data-lang="en">EN</button>
+      <button class="lang-btn" data-lang="kr">한국어</button>
+      <button class="lang-btn" data-lang="jp">日本語</button>
+      <button class="lang-btn" data-lang="zh">繁體中文</button>
+    </div>
+    <button id="startBtn" class="start-btn"><span data-i18n="title.start">START GAME</span></button>
+    <div class="title-keys">
+      <div class="keys-desktop" data-i18n="title.hint"></div>
+      <div class="keys-mobile" data-i18n="title.hintTouch"></div>
+    </div>
+  </div>
+  <div class="title-credit" data-i18n="title.credit"></div>
+</div>
+
+<!-- ───────────── HUD ───────────── -->
+<div id="hud" class="hidden">
+  <div id="party"></div>
+
+  <div id="stageBox">
+    <div id="stageLabel">STAGE 1-1</div>
+    <div id="waveLabel"></div>
+  </div>
+
+  <div id="bossBox" class="hidden">
+    <div class="boss-head">
+      <span class="boss-title" data-i18n="hud.boss">BOSS</span>
+      <span id="bossName"></span>
+      <span id="bossState"></span>
+    </div>
+    <div class="boss-hp-track"><div id="bossHpFill"></div><div class="boss-hp-ticks"></div></div>
+    <div class="boss-groggy-row">
+      <span class="groggy-label" data-i18n="hud.groggy">GROGGY</span>
+      <div class="boss-groggy-track"><div id="bossGroggyFill"></div></div>
+    </div>
+  </div>
+
+  <div id="sysBtns">
+    <button id="btnAuto" class="sys-btn"><b>AUTO</b><span class="dot"></span></button>
+    <button id="btnSpeed" class="sys-btn"><b>2X</b><span class="dot"></span></button>
+    <button id="btnSound" class="sys-btn" aria-label="sound"><b>♪</b><span class="dot"></span></button>
+    <button id="btnPause" class="sys-btn" aria-label="pause"><b>❚❚</b></button>
+  </div>
+
+  <div id="comboBox"><span id="comboNum">0</span><span class="combo-label" data-i18n="hud.combo">COMBO</span></div>
+  <div id="buffBar"></div>
+
+  <div id="joystick">
+    <div id="joyBase"><div id="joyKnob"></div></div>
+  </div>
+
+  <div id="actionPad">
+    <button id="btnSkill2" class="act-btn small"><span class="act-name"></span><span class="act-key">L</span><span class="cd-overlay"></span><span class="cd-num"></span></button>
+    <button id="btnSkill1" class="act-btn small"><span class="act-name"></span><span class="act-key">K</span><span class="cd-overlay"></span><span class="cd-num"></span></button>
+    <button id="btnTag" class="act-btn tag"><span class="act-name" data-i18n="hud.tag">TAG</span><span class="act-key">1·2·3</span><span class="cd-overlay"></span><span class="cd-num"></span></button>
+    <button id="btnDodge" class="act-btn small"><span class="act-name" data-i18n="hud.dodge">DODGE</span><span class="act-key">␣</span><span class="cd-overlay"></span><span class="cd-num"></span></button>
+    <button id="btnAttack" class="act-btn big"><span class="act-name" data-i18n="hud.attack">ATTACK</span><span class="act-key">J</span></button>
+  </div>
+
+  <div id="banner" class="hidden"><div id="bannerText"></div><div id="bannerSub"></div></div>
+  <div id="floaters"></div>
+  <div id="toast" class="hidden"></div>
+</div>
+
+<!-- ───────────── Pause ───────────── -->
+<div id="pauseModal" class="modal hidden">
+  <div class="modal-card">
+    <h2 data-i18n="modal.paused">PAUSED</h2>
+    <button id="btnResume" class="modal-btn primary" data-i18n="modal.resume">RESUME</button>
+    <button id="btnRestart" class="modal-btn" data-i18n="modal.restart">RESTART</button>
+    <button id="btnToTitle" class="modal-btn" data-i18n="modal.title">TITLE</button>
+  </div>
+</div>
+
+<!-- ───────────── Result ───────────── -->
+<div id="resultModal" class="modal hidden">
+  <div class="modal-card wide">
+    <div id="resultEmblem" class="result-emblem">★</div>
+    <h2 id="resultTitle">STAGE CLEAR!</h2>
+    <div id="resultStats" class="result-stats"></div>
+    <button id="btnNext" class="modal-btn primary" data-i18n="modal.next">NEXT STAGE</button>
+    <button id="btnRetry" class="modal-btn hidden" data-i18n="modal.retry">RETRY</button>
+    <button id="btnResultTitle" class="modal-btn" data-i18n="modal.title">TITLE</button>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
