@@ -264,9 +264,8 @@
     const ariaLabel = (leader ? t('rosterLeader') + ' · ' : '') + name + ' · Lv.' + hero.level;
     return '<button class="' + cls + '" type="button" data-slot="' + index + '" data-rarity="' + hero.rarity + '" aria-label="' + esc(ariaLabel) + '" title="' + esc(name + ' · Lv.' + hero.level) + '">' +
       '<span class="ds-medal">' +
-        '<span class="ds-art">' + H.portraitHtml(heroId) + '</span>' +
+        '<span class="ds-art">' + H.fullPortraitHtml(heroId) + '</span>' +
         (leader ? '<span class="ds-crown" aria-hidden="true">' + CROWN_SVG + '</span>' : '') +
-        '<span class="ds-num" aria-hidden="true">' + ROMAN[index] + '</span>' +
       '</span>' +
       '<span class="ds-name">' + esc(name) + '</span>' +
     '</button>';

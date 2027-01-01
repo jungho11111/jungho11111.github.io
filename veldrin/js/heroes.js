@@ -1019,24 +1019,72 @@
     return silhouetteSvg(h, true);
   }
 
-  /* 6 approved full-bleed SD card portraits (cropped inside the baked frame,
+  /* ALL 51 full-bleed SD card portraits (cropped inside the baked frame,
      600×480 · 1.25:1). They fill the Roster / Codex card edge-to-edge inside
-     the live rarity border. Yukihime also keeps her high-res illustration
-     (assets/heroes/yukihime.webp) for the Lobby stage & Detail Modal. */
+     the live rarity border and the bottom Team Dock ui_158 rings.
+     #01–#06 are the original six; #07–#51 are wired from the 51-portrait
+     sheet (p_07..p_51). The transparent SD cutouts stay intact as sdSprite
+     for the Detail Modal's SD 전신 toggle & future battle. */
   const FULLBLEED = {
     char_01: 'assets/heroes/portraits/p_01.webp',
     char_02: 'assets/heroes/portraits/p_02.webp',
     char_03: 'assets/heroes/portraits/p_03.webp',
     char_04: 'assets/heroes/portraits/p_04.webp',
     char_05: 'assets/heroes/portraits/p_05.webp',
-    yukihime: 'assets/heroes/portraits/p_06.webp'
+    yukihime: 'assets/heroes/portraits/p_06.webp',
+    char_07: 'assets/heroes/portraits/p_07.webp',
+    char_08: 'assets/heroes/portraits/p_08.webp',
+    char_09: 'assets/heroes/portraits/p_09.webp',
+    char_10: 'assets/heroes/portraits/p_10.webp',
+    char_11: 'assets/heroes/portraits/p_11.webp',
+    char_12: 'assets/heroes/portraits/p_12.webp',
+    char_13: 'assets/heroes/portraits/p_13.webp',
+    char_14: 'assets/heroes/portraits/p_14.webp',
+    char_15: 'assets/heroes/portraits/p_15.webp',
+    char_16: 'assets/heroes/portraits/p_16.webp',
+    char_17: 'assets/heroes/portraits/p_17.webp',
+    char_18: 'assets/heroes/portraits/p_18.webp',
+    char_19: 'assets/heroes/portraits/p_19.webp',
+    char_20: 'assets/heroes/portraits/p_20.webp',
+    char_21: 'assets/heroes/portraits/p_21.webp',
+    char_22: 'assets/heroes/portraits/p_22.webp',
+    char_23: 'assets/heroes/portraits/p_23.webp',
+    char_24: 'assets/heroes/portraits/p_24.webp',
+    char_25: 'assets/heroes/portraits/p_25.webp',
+    char_26: 'assets/heroes/portraits/p_26.webp',
+    char_27: 'assets/heroes/portraits/p_27.webp',
+    char_28: 'assets/heroes/portraits/p_28.webp',
+    char_29: 'assets/heroes/portraits/p_29.webp',
+    char_30: 'assets/heroes/portraits/p_30.webp',
+    char_31: 'assets/heroes/portraits/p_31.webp',
+    char_32: 'assets/heroes/portraits/p_32.webp',
+    char_33: 'assets/heroes/portraits/p_33.webp',
+    char_34: 'assets/heroes/portraits/p_34.webp',
+    char_35: 'assets/heroes/portraits/p_35.webp',
+    char_36: 'assets/heroes/portraits/p_36.webp',
+    char_37: 'assets/heroes/portraits/p_37.webp',
+    char_38: 'assets/heroes/portraits/p_38.webp',
+    char_39: 'assets/heroes/portraits/p_39.webp',
+    char_40: 'assets/heroes/portraits/p_40.webp',
+    char_41: 'assets/heroes/portraits/p_41.webp',
+    char_42: 'assets/heroes/portraits/p_42.webp',
+    char_43: 'assets/heroes/portraits/p_43.webp',
+    char_44: 'assets/heroes/portraits/p_44.webp',
+    char_45: 'assets/heroes/portraits/p_45.webp',
+    char_46: 'assets/heroes/portraits/p_46.webp',
+    char_47: 'assets/heroes/portraits/p_47.webp',
+    char_48: 'assets/heroes/portraits/p_48.webp',
+    char_49: 'assets/heroes/portraits/p_49.webp',
+    char_50: 'assets/heroes/portraits/p_50.webp',
+    char_51: 'assets/heroes/portraits/p_51.webp',
   };
   function fullPortraitSrc(id) { return FULLBLEED[id] || null; }
 
-  /* Card art for the roster / codex grid: the 6 heroes with a full-bleed SD
-     portrait render it edge-to-edge (rc-art-full · cover); the other 45 show
-     their real transparent SD cutout (assets/heroes/sd/char_XX.webp) with the
-     rc-art-sd contain class. Procedural SVG only remains as a never-hit fallback. */
+  /* Card art for the roster / codex grid: ALL 51 heroes have a full-bleed SD
+     portrait (p_01..p_51) and render it edge-to-edge (rc-art-full · cover);
+     the transparent SD cutout (assets/heroes/sd/char_XX.webp) stays as sdSprite
+     for the Detail Modal's SD 전신 toggle & future battle. Procedural SVG only
+     remains as a never-hit fallback. */
   function cardArtHtml(id) {
     const h = getHero(id);
     if (!h) return '';
@@ -1061,6 +1109,14 @@
     }
     if (PORTRAIT_BY_ID[id]) return PORTRAIT_BY_ID[id];
     return silhouetteSvg(h);
+  }
+
+  /* Full-bleed SD portrait for the bottom Team Dock ui_158 rings (cover-cropped
+     face portrait, 600×480). Falls back to portraitHtml for any hero without one. */
+  function fullPortraitHtml(id) {
+    const src = FULLBLEED[id];
+    if (!src) return portraitHtml(id);
+    return '<img class="portrait-photo portrait-full" src="' + src + '" alt="" draggable="false">';
   }
 
   function sdSpriteOf(id) {
@@ -1117,6 +1173,7 @@
     cardArtHtml: cardArtHtml,
     fullPortraitSrc: fullPortraitSrc,
     portraitHtml: portraitHtml,
+    fullPortraitHtml: fullPortraitHtml,
     sdSpriteOf: sdSpriteOf,
     getState: function () { return JSON.parse(JSON.stringify(state)); },
     getTeamSlots: getTeamSlots,
