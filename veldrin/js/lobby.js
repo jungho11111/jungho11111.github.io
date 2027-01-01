@@ -103,7 +103,9 @@
   function applyBackgroundSlot() {
     const bg = H.backgroundSlot();
     if (!bg) return;
-    els.lobbyLayer.style.setProperty('--lobby-slot-img', 'url("' + bg + '")');
+    // resolve against the document base so the CSS var's url() works from stylesheet-relative context
+    const abs = new URL(bg, document.baseURI).href;
+    els.lobbyLayer.style.setProperty('--lobby-slot-img', 'url("' + abs + '")');
     els.lobbyLayer.classList.add('has-art-bg');
   }
 
@@ -591,8 +593,10 @@
       btnSettingsBackTitle: $('btnSettingsBackTitle')
     };
 
-    buildStars();
-    buildPathStones();
+    if (!H.backgroundSlot()) {
+      buildStars();
+      buildPathStones();
+    }
     applyBackgroundSlot();
     try { if (LobbyFX) LobbyFX.attach(els.lobbyFxCanvas); } catch (e) { /* ignore */ }
 

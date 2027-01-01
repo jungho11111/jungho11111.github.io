@@ -23,7 +23,7 @@
      That single line is the whole swap — layout, badges, portrait,
      speech bubble and QC labels stay wired up automatically.        */
   const ART_SLOTS = {
-    background: null,
+    background: 'assets/bg/lobby_winter.webp',
     heroes: {
       yukihime: null,
       seolhwa: null,

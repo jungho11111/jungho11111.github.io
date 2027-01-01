@@ -1184,12 +1184,15 @@ body[data-view="lobby"] .title-only { display: none !important; }
 /* Scenery */
 .lobby-scenery { position: absolute; inset: 0; overflow: hidden; }
 .lobby-art-slot {
-  position: absolute; inset: 0; opacity: 0;
-  background: var(--lobby-slot-img, none) center / cover no-repeat;
+  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0;
+  background: var(--lobby-slot-img, none) 50% 45% / cover no-repeat;
   transition: opacity 0.4s ease;
 }
 .lobby-layer.has-art-bg .lobby-art-slot { opacity: 1; }
-.lobby-layer.has-art-bg .lobby-scene { opacity: 0; }
+.lobby-layer.has-art-bg .lobby-scene { opacity: 0; animation: none; }
+/* real painted lobby background: hide the night-scene mist & bokeh layers */
+.lobby-layer.has-art-bg .lobby-mist { display: none; }
+.lobby-layer.has-art-bg .lobby-bokeh { display: none; }
 .lobby-scene {
   position: absolute; inset: -1.6%; width: 103.2%; height: 103.2%;
   transform-origin: 56% 56%;
@@ -1240,6 +1243,14 @@ body[data-view="lobby"] .title-only { display: none !important; }
     linear-gradient(0deg, rgba(3, 5, 16, 0.62) 0%, rgba(3, 5, 16, 0) 27%),
     linear-gradient(90deg, rgba(3, 5, 16, 0.5) 0%, rgba(3, 5, 16, 0.12) 17%, rgba(3, 5, 16, 0) 33%),
     linear-gradient(270deg, rgba(3, 5, 16, 0.34) 0%, rgba(3, 5, 16, 0) 17%);
+}
+/* painted daytime winter lobby — only a whisper of edge shade so HUD stays crisp */
+.lobby-layer.has-art-bg .lobby-vignette {
+  background:
+    radial-gradient(124% 100% at 55% 44%, rgba(0, 0, 0, 0) 60%, rgba(12, 24, 54, 0.22) 100%),
+    linear-gradient(0deg, rgba(8, 16, 40, 0.36) 0%, rgba(8, 16, 40, 0) 22%),
+    linear-gradient(90deg, rgba(8, 16, 40, 0.34) 0%, rgba(8, 16, 40, 0.1) 14%, rgba(8, 16, 40, 0) 26%),
+    linear-gradient(270deg, rgba(8, 16, 40, 0.24) 0%, rgba(8, 16, 40, 0) 15%);
 }
 
 .lobby-fx-canvas {
@@ -5440,7 +5451,7 @@ body.formation-open #lobbyFxCanvas { animation-play-state: paused !important; }
 .ft-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; border-radius: 50%; display: block; }
 .ft-crest { position: absolute; right: calc(var(--d) * -7px); bottom: calc(var(--d) * -6px); width: calc(var(--d) * 18px); height: calc(var(--d) * 18px); object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); z-index: 2; }
 .ft-info { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--d) * 3px); }
-.ft-name { max-width: 100%; font-size: calc(var(--d) * 13px); line-height: 1.12; font-weight: 800; color: #fbf1d4; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); }
+.ft-name { max-width: 100%; font-size: calc(var(--d) * 12.5px); line-height: 1.12; font-weight: 800; color: #fbf1d4; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); }
 .ft-badge {
   display: inline-flex; align-items: center; height: calc(var(--d) * 17px); padding: 0 calc(var(--d) * 7px); border-radius: 999px;
   font-size: calc(var(--d) * 10px); font-weight: 800; letter-spacing: 0.04em; color: #1d1505;
@@ -5537,7 +5548,7 @@ body.formation-open #lobbyFxCanvas { animation-play-state: paused !important; }
 .fh-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; border-radius: 50%; display: block; }
 .fh-crest { position: absolute; right: calc(var(--d) * -6px); bottom: calc(var(--d) * -5px); width: calc(var(--d) * 17px); height: calc(var(--d) * 17px); object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
 .fh-info { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--d) * 4px); }
-.fh-name { max-width: 100%; font-size: calc(var(--d) * 11.5px); line-height: 1.12; font-weight: 800; color: #fbf1d4; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); }
+.fh-name { max-width: 100%; font-size: calc(var(--d) * 11.5px); line-height: 1.12; font-weight: 800; color: #fbf1d4; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); }
 .fh-badge {
   display: inline-flex; align-items: center; height: calc(var(--d) * 17px); padding: 0 calc(var(--d) * 7px); border-radius: 999px;
   font-size: calc(var(--d) * 10px); font-weight: 800; color: #1d1505;
