@@ -178,6 +178,7 @@
      is swallowed silently — zero console/page errors. Without fullscreen
      the 100dvh + safe-area layout still fills the whole landscape screen. */
   let fullscreenAutoTried = false;
+  let fsPending = false;
   function fsElement() {
     return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
   }
@@ -200,18 +201,26 @@
   function requestLandscapeFullscreen() {
     try {
       if (fsElement()) { lockLandscape(); paintFullscreen(); return; }
+      if (fsPending) return;
+      // Never call without transient user activation (avoids browser warnings / rejections)
+      try { if (navigator.userActivation && navigator.userActivation.isActive === false) return; } catch (e0) { /* ignore */ }
       const el = document.documentElement;
       const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
       if (typeof req !== 'function') return;
       let p;
+      fsPending = true;
       try { p = req.call(el, { navigationUI: 'hide' }); }
-      catch (e1) { try { p = req.call(el); } catch (e2) { return; } }
-      if (p && typeof p.then === 'function') {
-        p.then(function () { lockLandscape(); paintFullscreen(); }, function () { /* blocked: keep edge-to-edge layout */ });
-      } else {
-        setTimeout(function () { lockLandscape(); paintFullscreen(); }, 80);
+      catch (e1) {
+        try { p = req.call(el); }
+        catch (e2) { fsPending = false; return; }
       }
-    } catch (e) { /* ignore */ }
+      if (p && typeof p.then === 'function') {
+        p.then(function () { fsPending = false; lockLandscape(); paintFullscreen(); },
+               function () { fsPending = false; /* blocked: keep edge-to-edge layout */ });
+      } else {
+        setTimeout(function () { fsPending = false; lockLandscape(); paintFullscreen(); }, 80);
+      }
+    } catch (e) { fsPending = false; /* ignore */ }
   }
   function exitLandscapeFullscreen() {
     try {
@@ -455,13 +464,15 @@
       if (fsElement() && isMobileLike()) lockLandscape();
     });
 
-    // First touch/mobile gesture → try automatic landscape fullscreen once
+    // First touch/mobile tap (click) or key gesture → try automatic landscape fullscreen once.
+    // Only activation-granting events ('click', 'keydown') are used so browsers never log a
+    // "requires a user gesture" warning from pointerup/touchend.
     function autoFullscreenOnGesture() {
       if (fullscreenAutoTried || !isMobileLike()) return;
       fullscreenAutoTried = true;
       if (!fsElement()) requestLandscapeFullscreen();
     }
-    ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (ev) {
+    ['click', 'keydown'].forEach(function (ev) {
       global.addEventListener(ev, autoFullscreenOnGesture, { capture: true, passive: true });
     });
 
