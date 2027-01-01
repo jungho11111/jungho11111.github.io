@@ -119,6 +119,7 @@
       this._fpsT = 0;
       this._measured = 0;
       this._sprites = null;
+      this._paused = false;
       this._reduced = false;
       try {
         this._reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -170,6 +171,14 @@
     setFps(f) {
       this.fps = f >= 45 ? 60 : 30;
       this._acc = 0;
+    }
+
+    // Pause scene rendering while the lobby is on screen (title scene is faded out).
+    setPaused(on) {
+      this._paused = !!on;
+      if (this._paused && this.ctx) {
+        try { this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height); } catch (e) { /* ignore */ }
+      }
     }
 
     /* ── population ── */
@@ -262,6 +271,7 @@
       let dt = this._acc / 1000;
       this._acc = this._acc % stepMs;
       if (dt > 0.08) dt = 0.08;
+      if (this._paused) { this._acc = 0; return; }
       this.t += dt;
       this._frames++;
       if (ts - this._fpsT >= 1000) {

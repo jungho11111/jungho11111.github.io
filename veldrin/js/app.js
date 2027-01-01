@@ -12,9 +12,12 @@
   const I18n = global.VeldrinI18n;
   const Audio = global.VeldrinAudio;
   const FX = global.VeldrinFX;
+  const Lobby = global.VeldrinLobby;
+  const LobbyFX = global.VeldrinLobbyFX;
 
   let state = null;
   let guest = null;
+  let view = 'title';
 
   function $(id) { return document.getElementById(id); }
 
@@ -141,13 +144,92 @@
     if (global.__veldrin) global.__veldrin.openModal = topModal();
   }
 
-  /* ── scale the 16:9 frame ─────────────────────────────────── */
+  /* ── scale the 16:9 frames (title + lobby) + safe-area insets ── */
   const frame = $('frame');
+  const lobbyFrame = $('lobbyFrame');
+  function readSafeInsets() {
+    const probe = $('safeProbe');
+    if (!probe) return { t: 0, r: 0, b: 0, l: 0 };
+    const c = global.getComputedStyle(probe);
+    function g(v) { const n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; }
+    return { t: g(c.paddingTop), r: g(c.paddingRight), b: g(c.paddingBottom), l: g(c.paddingLeft) };
+  }
   function resizeFrame() {
     const vw = global.innerWidth || 1280;
     const vh = global.innerHeight || 720;
     const s = Math.min(vw / 1280, vh / 720);
-    frame.style.setProperty('--fs', String(Math.max(0.1, s)));
+    const fs = String(Math.max(0.1, s));
+    frame.style.setProperty('--fs', fs);
+    if (lobbyFrame) lobbyFrame.style.setProperty('--fs', fs);
+    if (stage) stage.style.setProperty('--fs', fs);
+    // safe-area insets (notch / home bar) converted from screen px to 1280×720 design px
+    const si = readSafeInsets();
+    const inv = 1 / Math.max(0.1, s);
+    ['t', 'r', 'b', 'l'].forEach(function (k) {
+      const v = (si[k] * inv).toFixed(2) + 'px';
+      frame.style.setProperty('--safe-' + k, v);
+      if (lobbyFrame) lobbyFrame.style.setProperty('--safe-' + k, v);
+    });
+  }
+
+  /* ── Automatic landscape fullscreen (best-effort, never throws) ──
+     Attempts on the first touch/mobile gesture and on GAME START (any
+     device). Every browser refusal (iOS Safari, desktop policy, headless)
+     is swallowed silently — zero console/page errors. Without fullscreen
+     the 100dvh + safe-area layout still fills the whole landscape screen. */
+  let fullscreenAutoTried = false;
+  function fsElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
+  }
+  function isMobileLike() {
+    try {
+      if (global.matchMedia && global.matchMedia('(pointer: coarse)').matches) return true;
+      if (navigator.maxTouchPoints > 0 && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')) return true;
+    } catch (e) { /* ignore */ }
+    return false;
+  }
+  function lockLandscape() {
+    try {
+      const so = global.screen && global.screen.orientation;
+      if (so && typeof so.lock === 'function') {
+        const p = so.lock('landscape');
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      }
+    } catch (e) { /* ignore */ }
+  }
+  function requestLandscapeFullscreen() {
+    try {
+      if (fsElement()) { lockLandscape(); paintFullscreen(); return; }
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (typeof req !== 'function') return;
+      let p;
+      try { p = req.call(el, { navigationUI: 'hide' }); }
+      catch (e1) { try { p = req.call(el); } catch (e2) { return; } }
+      if (p && typeof p.then === 'function') {
+        p.then(function () { lockLandscape(); paintFullscreen(); }, function () { /* blocked: keep edge-to-edge layout */ });
+      } else {
+        setTimeout(function () { lockLandscape(); paintFullscreen(); }, 80);
+      }
+    } catch (e) { /* ignore */ }
+  }
+  function exitLandscapeFullscreen() {
+    try {
+      const ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (typeof ex !== 'function' || !fsElement()) return;
+      const p = ex.call(document);
+      if (p && typeof p.then === 'function') p.then(paintFullscreen, function () {});
+    } catch (e) { /* ignore */ }
+  }
+  function paintFullscreen() {
+    const on = !!fsElement();
+    const btn = $('swFullscreen');
+    if (btn) btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    const tag = $('tagFullscreen');
+    if (tag) {
+      tag.textContent = I18n.t(on ? 'on' : 'off');
+      tag.classList.toggle('is-off', !on);
+    }
   }
 
   /* ── apply state to every control & subsystem ─────────────── */
@@ -188,6 +270,7 @@
     paintSeg('segQuality', state.quality);
     paintSeg('segFps', state.fps);
     paintSeg('segLang', state.lang);
+    paintFullscreen();
   }
 
   function applyAll() {
@@ -195,6 +278,7 @@
     I18n.apply(state.lang);
     FX.setQuality(state.quality);
     FX.setFps(state.fps);
+    if (LobbyFX) { LobbyFX.setQuality(state.quality); LobbyFX.setFps(state.fps); }
     Audio.setSettings(state);
     refreshControls();
     syncDebug();
@@ -208,8 +292,10 @@
     } else if (key === 'quality') {
       document.documentElement.dataset.quality = state.quality;
       FX.setQuality(state.quality);
+      if (LobbyFX) LobbyFX.setQuality(state.quality);
     } else if (key === 'fps') {
       FX.setFps(state.fps);
+      if (LobbyFX) LobbyFX.setFps(state.fps);
     }
     if (key === 'bgmVol' || key === 'bgmMute' || key === 'sfxVol' || key === 'sfxMute') {
       Audio.setSettings(state);
@@ -242,7 +328,7 @@
   }
 
   function onPointerMove(e) {
-    if (!parallaxEnabled() || topModal()) return;
+    if (!parallaxEnabled() || topModal() || view !== 'title') return;
     const vw = global.innerWidth || 1, vh = global.innerHeight || 1;
     tgX = Math.max(-1, Math.min(1, (e.clientX / vw - 0.5) * 2));
     tgY = Math.max(-1, Math.min(1, (e.clientY / vh - 0.5) * 2));
@@ -275,8 +361,11 @@
       openModal('modalSettings');
     });
 
-    // GAME START → honest Step 0.6 notice
+    // GAME START → smooth fade into the Winter Lobby (Step 0.6)
     $('btnStart').addEventListener('click', function () {
+      if (view === 'lobby') return;
+      // any device: go automatic landscape fullscreen if not already
+      if (!fsElement()) requestLandscapeFullscreen();
       const b = $('btnStart');
       b.classList.remove('pulse');
       void b.offsetWidth;
@@ -284,7 +373,7 @@
       setTimeout(function () { b.classList.remove('pulse'); }, 460);
       buzz(20);
       try { Audio.chime(); } catch (e) { /* ignore */ }
-      openModal('modalStart');
+      setTimeout(enterLobby, 210);
     });
 
     // Google → honest local-guest info modal
@@ -347,6 +436,35 @@
     bindSwitch('swHaptics', 'haptics', false);
     bindSwitch('swPush', 'push', false);
 
+    // Settings — Fullscreen toggle (reflects live document.fullscreenElement)
+    const swFs = $('swFullscreen');
+    if (swFs) {
+      swFs.addEventListener('click', function () {
+        const on = !!fsElement();
+        sfxToggle(!on);
+        if (on) exitLandscapeFullscreen(); else requestLandscapeFullscreen();
+        setTimeout(paintFullscreen, 140);
+      });
+    }
+    document.addEventListener('fullscreenchange', function () {
+      paintFullscreen();
+      if (fsElement() && isMobileLike()) lockLandscape();
+    });
+    document.addEventListener('webkitfullscreenchange', function () {
+      paintFullscreen();
+      if (fsElement() && isMobileLike()) lockLandscape();
+    });
+
+    // First touch/mobile gesture → try automatic landscape fullscreen once
+    function autoFullscreenOnGesture() {
+      if (fullscreenAutoTried || !isMobileLike()) return;
+      fullscreenAutoTried = true;
+      if (!fsElement()) requestLandscapeFullscreen();
+    }
+    ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (ev) {
+      global.addEventListener(ev, autoFullscreenOnGesture, { capture: true, passive: true });
+    });
+
     // Settings — sliders
     $('rngBgm').addEventListener('input', function (e) {
       setSetting('bgmVol', parseInt(e.target.value, 10) || 0);
@@ -398,6 +516,7 @@
     $('btnResetConfirm').addEventListener('click', function () {
       storageRemove(SETTINGS_KEY);
       storageRemove(GUEST_KEY);
+      if (global.VeldrinHeroes && global.VeldrinHeroes.resetAll) global.VeldrinHeroes.resetAll();
       state = defaults();
       persist();
       ensureGuest();
@@ -443,6 +562,45 @@
     document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
   }
 
+  /* ── Title ⇄ Winter Lobby view transitions ────────────────── */
+  function closeAllModals() {
+    while (stack.length) closeModal(stack[stack.length - 1].id);
+  }
+
+  function enterLobby() {
+    if (view === 'lobby') return;
+    view = 'lobby';
+    closeAllModals();
+    document.body.dataset.view = 'lobby';
+    if (stage) stage.classList.add('is-lobby');
+    const layer = $('lobbyLayer');
+    if (layer) {
+      layer.removeAttribute('inert');
+      try { layer.inert = false; } catch (e) { /* ignore */ }
+      layer.setAttribute('aria-hidden', 'false');
+    }
+    FX.setPaused(true);
+    if (Lobby) Lobby.enter();
+    syncDebug();
+  }
+
+  function leaveLobby() {
+    if (view === 'title') return;
+    view = 'title';
+    closeAllModals();
+    document.body.dataset.view = 'title';
+    if (stage) stage.classList.remove('is-lobby');
+    const layer = $('lobbyLayer');
+    if (layer) {
+      layer.setAttribute('aria-hidden', 'true');
+      try { layer.inert = true; } catch (e) { /* ignore */ }
+      layer.setAttribute('inert', '');
+    }
+    if (Lobby) Lobby.leave();
+    FX.setPaused(false);
+    syncDebug();
+  }
+
   /* ── boot ─────────────────────────────────────────────────── */
   function init() {
     state = sanitize(safeParse(storageGet(SETTINGS_KEY)));
@@ -467,13 +625,24 @@
       ready: splashDone,
       splashDone: splashDone,
       openModal: null,
+      get view() { return view; },
       get state() { return JSON.parse(JSON.stringify(state)); },
       get guest() { return guest ? JSON.parse(JSON.stringify(guest)) : null; },
       get modal() { return topModal(); },
       fx: FX,
+      lobbyFx: LobbyFX,
       audio: Audio,
       i18n: I18n,
-      toast: toast
+      toast: toast,
+      showModal: openModal,
+      hideModal: closeModal,
+      enterLobby: enterLobby,
+      leaveLobby: leaveLobby,
+      fullscreen: {
+        request: requestLandscapeFullscreen,
+        exit: exitLandscapeFullscreen,
+        isFullscreen: function () { return !!fsElement(); }
+      }
     };
   }
 

@@ -221,7 +221,7 @@
   <link id="cssMain" rel="preload" as="style" href="css/style.css" onload="this.onload=null;this.rel='stylesheet';">
   <noscript><link rel="stylesheet" href="css/style.css"></noscript>
 </head>
-<body>
+<body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
 <div id="splash" class="splash" data-lang="ko" role="dialog" aria-modal="true" aria-label="VELDRIN KNIGHTS" aria-busy="true">
   <div class="splash-bg" aria-hidden="true">
@@ -297,6 +297,8 @@
   } catch (e) { /* keep default ko text */ }
 })();
 </script>
+<!-- Resolves env(safe-area-inset-*) to real px for the JS frame scaler -->
+<div id="safeProbe" aria-hidden="true"></div>
 <!-- Shared SVG paint servers (kept rendered so every modal can reference them) -->
 <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
   <defs>
@@ -321,21 +323,442 @@
 </svg>
 <div id="stage" class="stage">
 
-  <!-- ── Living background ─────────────────────────────── -->
-  <div class="bg-wrap" id="bgWrap" aria-hidden="true">
-    <picture>
-      <source type="image/webp" srcset="assets/bg_title-960.webp 960w, assets/bg_title.webp 1920w" sizes="100vw">
-      <img class="bg-img" id="bgImg" src="assets/bg_title.jpg" alt="" draggable="false" decoding="async" fetchpriority="high">
-    </picture>
-    <div class="ambient-lights">
-      <span class="light light-shrine"></span>
-      <span class="light light-fox"></span>
-      <span class="light light-lantern"></span>
+  <!-- ── Title scene (living background + fx) — fades out into the Lobby ── -->
+  <div class="title-scene" id="titleScene" aria-hidden="true">
+    <div class="bg-wrap" id="bgWrap">
+      <picture>
+        <source type="image/webp" srcset="assets/bg_title-960.webp 960w, assets/bg_title.webp 1920w" sizes="100vw">
+        <img class="bg-img" id="bgImg" src="assets/bg_title.jpg" alt="" draggable="false" decoding="async" fetchpriority="high">
+      </picture>
+      <div class="ambient-lights">
+        <span class="light light-shrine"></span>
+        <span class="light light-fox"></span>
+        <span class="light light-lantern"></span>
+      </div>
+    </div>
+    <div class="scrim scrim-left"></div>
+    <div class="scrim scrim-vignette"></div>
+    <canvas id="fxCanvas" class="fx-canvas"></canvas>
+  </div>
+
+  <!-- ══════════ STEP 0.6 · WINTER MOONLIGHT SHRINE LOBBY ══════════ -->
+  <div id="lobbyLayer" class="lobby-layer" aria-hidden="true" inert>
+    <div class="lobby-scenery" aria-hidden="true">
+      <div class="lobby-art-slot" id="lobbyArtSlot"></div>
+      <svg class="lobby-scene" id="lobbyScene" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="lob-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#030716"/>
+            <stop offset="0.34" stop-color="#081433"/>
+            <stop offset="0.60" stop-color="#12295a"/>
+            <stop offset="0.80" stop-color="#1d3e78"/>
+            <stop offset="1" stop-color="#2a4b84"/>
+          </linearGradient>
+          <radialGradient id="lob-moonHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#dcecff" stop-opacity="0.62"/>
+            <stop offset="0.34" stop-color="#9dc4ff" stop-opacity="0.26"/>
+            <stop offset="0.7" stop-color="#6b9cf0" stop-opacity="0.07"/>
+            <stop offset="1" stop-color="#4f7fe0" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="lob-moon" cx="42%" cy="38%" r="68%">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="0.55" stop-color="#eaf3ff"/>
+            <stop offset="0.86" stop-color="#c6daf7"/>
+            <stop offset="1" stop-color="#a7c3ee"/>
+          </radialGradient>
+          <linearGradient id="lob-ground" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6587c0"/>
+            <stop offset="0.32" stop-color="#3d5d99"/>
+            <stop offset="0.72" stop-color="#233a70"/>
+            <stop offset="1" stop-color="#131f47"/>
+          </linearGradient>
+          <linearGradient id="lob-path" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#819fd6"/>
+            <stop offset="1" stop-color="#c3d8f6" stop-opacity="0.55"/>
+          </linearGradient>
+          <linearGradient id="lob-torii" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#9a3247"/>
+            <stop offset="1" stop-color="#5a1629"/>
+          </linearGradient>
+          <linearGradient id="lob-pine" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#12294a"/>
+            <stop offset="1" stop-color="#071327"/>
+          </linearGradient>
+          <radialGradient id="lob-warmGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ffd58a" stop-opacity="0.55"/>
+            <stop offset="0.45" stop-color="#ffb75c" stop-opacity="0.22"/>
+            <stop offset="1" stop-color="#ff9d3c" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="lob-windowGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#fff1c8" stop-opacity="0.95"/>
+            <stop offset="0.5" stop-color="#ffd58a" stop-opacity="0.65"/>
+            <stop offset="1" stop-color="#ffb75c" stop-opacity="0"/>
+          </radialGradient>
+
+          <!-- snow-laden pine (origin = tree top) -->
+          <g id="lobPine">
+            <rect x="-8" y="200" width="16" height="112" rx="6" fill="#081226"/>
+            <path d="M0 0 L-62 96 L-32 96 L-86 166 L-46 166 L-108 248 L108 248 L46 166 L86 166 L32 96 L62 96 Z" fill="url(#lob-pine)"/>
+            <path d="M0 4 L-54 88 C-40 80 -22 84 -10 92 C-20 72 -10 34 0 4 Z" fill="#dce9fb" opacity="0.9"/>
+            <path d="M0 4 L54 88 C40 80 22 84 10 92 C20 72 10 34 0 4 Z" fill="#a9c4e8" opacity="0.7"/>
+            <path d="M-34 102 L-74 156 C-56 146 -34 150 -18 160 C-28 140 -26 120 -34 102 Z" fill="#dce9fb" opacity="0.88"/>
+            <path d="M34 102 L74 156 C56 146 34 150 18 160 C28 140 26 120 34 102 Z" fill="#a9c4e8" opacity="0.68"/>
+            <path d="M-48 172 L-98 238 C-72 224 -34 228 -8 242 C-32 218 -38 194 -48 172 Z" fill="#dce9fb" opacity="0.85"/>
+            <path d="M48 172 L98 238 C72 224 34 228 8 242 C32 218 38 194 48 172 Z" fill="#a9c4e8" opacity="0.66"/>
+          </g>
+
+          <!-- stone lantern (origin = base centre) -->
+          <g id="lobLantern">
+            <ellipse cx="0" cy="8" rx="130" ry="30" fill="url(#lob-warmGlow)"/>
+            <ellipse cx="0" cy="0" rx="34" ry="8" fill="#0a1734" opacity="0.55"/>
+            <rect x="-26" y="-12" width="52" height="12" rx="4" fill="#16284f"/>
+            <rect x="-13" y="-56" width="26" height="46" rx="4" fill="#13234a"/>
+            <rect x="-18" y="-58" width="36" height="8" rx="3" fill="#1b2f5c"/>
+            <circle cx="0" cy="-74" r="46" fill="url(#lob-windowGlow)" opacity="0.85"/>
+            <rect x="-26" y="-100" width="52" height="44" rx="6" fill="#182b55"/>
+            <rect x="-16" y="-92" width="32" height="28" rx="4" fill="#ffd58a"/>
+            <rect x="-16" y="-92" width="32" height="28" rx="4" fill="none" stroke="#8a5f1f" stroke-width="2"/>
+            <path d="M-44 -96 C-28 -122 28 -122 44 -96 C30 -104 -30 -104 -44 -96 Z" fill="#dce9fb"/>
+            <path d="M-44 -96 C-30 -102 30 -102 44 -96" fill="none" stroke="#9fbde6" stroke-width="3" opacity="0.8"/>
+            <rect x="-8" y="-124" width="16" height="10" rx="4" fill="#1b2f5c"/>
+            <circle cx="0" cy="-128" r="5" fill="#dce9fb"/>
+          </g>
+        </defs>
+
+        <!-- night sky -->
+        <rect width="1280" height="720" fill="url(#lob-sky)"/>
+        <g id="lobbyStars"></g>
+
+        <!-- moon -->
+        <circle cx="1014" cy="164" r="236" fill="url(#lob-moonHalo)"/>
+        <circle cx="1014" cy="164" r="78" fill="url(#lob-moon)"/>
+        <g fill="#b9cfee" opacity="0.45">
+          <circle cx="990" cy="142" r="12"/><circle cx="1040" cy="186" r="17"/><circle cx="1034" cy="136" r="7"/>
+          <circle cx="984" cy="192" r="8"/><circle cx="1012" cy="210" r="5"/>
+        </g>
+        <circle cx="1014" cy="164" r="78" fill="none" stroke="#f4f9ff" stroke-width="1.4" opacity="0.8"/>
+        <!-- thin cloud wisps -->
+        <path d="M872 218 C920 208 980 214 1040 202 C1068 196 1096 200 1112 208 C1072 222 1000 224 948 232 C910 236 884 230 872 218 Z" fill="#cfe2fb" opacity="0.16"/>
+        <path d="M700 250 C760 240 830 246 900 238 C860 254 780 260 730 262 C712 262 702 258 700 250 Z" fill="#cfe2fb" opacity="0.1"/>
+
+        <!-- far mountains -->
+        <path d="M0 398 L74 356 L140 380 L214 334 L286 372 L352 350 L430 388 L504 358 L572 392 L650 364 L724 394 L806 346 L880 384 L960 340 L1030 378 L1110 346 L1186 384 L1248 360 L1280 372 L1280 476 L0 476 Z" fill="#162d63" opacity="0.92"/>
+        <g fill="#cfe1fa" opacity="0.5">
+          <path d="M214 334 L240 352 L228 356 L214 344 L202 356 L188 350 Z"/>
+          <path d="M806 346 L832 364 L820 368 L806 356 L794 368 L780 362 Z"/>
+          <path d="M960 340 L986 358 L974 362 L960 350 L948 362 L934 356 Z"/>
+          <path d="M1110 346 L1136 364 L1124 368 L1110 356 L1098 368 L1084 362 Z"/>
+          <path d="M74 356 L96 370 L86 374 L74 364 L64 374 L54 368 Z"/>
+          <path d="M352 350 L374 364 L364 368 L352 358 L342 368 L332 362 Z"/>
+        </g>
+        <path d="M0 430 L120 408 L230 428 L360 402 L480 430 L620 410 L760 432 L880 404 L1010 428 L1140 402 L1280 424 L1280 502 L0 502 Z" fill="#0d1e49"/>
+        <path d="M104 412 L142 408 L162 412 L144 416 L122 418 Z M360 406 L398 402 L418 406 L400 410 L378 412 Z M880 408 L918 404 L938 408 L920 412 L898 414 Z M1140 406 L1178 402 L1198 406 L1180 410 L1158 412 Z" fill="#cfe1fa" opacity="0.35"/>
+
+        <!-- misty pagoda silhouette -->
+        <g fill="#0b1a3d" opacity="0.9">
+          <rect x="286" y="392" width="36" height="44"/>
+        <path d="M268 392 L340 392 L332 380 L276 380 Z"/>
+        <path d="M274 380 L334 380 L326 366 L282 366 Z"/>
+        <rect x="290" y="352" width="28" height="16"/>
+        <path d="M280 352 L328 352 L322 340 L286 340 Z"/>
+        <rect x="294" y="326" width="20" height="16"/>
+        <path d="M284 326 L324 326 L318 316 L290 316 Z"/>
+        <rect x="300" y="300" width="8" height="18"/>
+        <path d="M296 300 L312 300 L308 290 L300 290 Z"/>
+        </g>
+        <path d="M276 380 L332 380 L330 374 L280 374 Z M282 366 L326 366 L324 361 L284 361 Z M286 340 L322 340 L320 335 L288 335 Z" fill="#cfe1fa" opacity="0.32"/>
+
+        <!-- frozen shrine grounds -->
+        <path d="M0 432 C160 420 320 440 480 434 C660 428 820 440 1000 432 C1120 426 1210 436 1280 430 L1280 720 L0 720 Z" fill="url(#lob-ground)"/>
+        <!-- moonlit snow drift highlights -->
+        <path d="M0 470 C140 452 280 468 420 486 C300 492 140 500 0 512 Z" fill="#cfe1fa" opacity="0.16"/>
+        <path d="M900 500 C1020 478 1160 486 1280 470 L1280 540 C1140 548 1000 546 900 524 Z" fill="#cfe1fa" opacity="0.13"/>
+        <!-- frozen pond (right, spacious scenery) -->
+        <path d="M930 574 C978 552 1080 544 1178 552 C1238 558 1268 574 1280 590 L1280 650 C1210 668 1090 670 1002 650 C956 640 926 616 930 574 Z" fill="#8fb4e6" opacity="0.3"/>
+        <path d="M962 584 C1010 568 1080 562 1150 566" fill="none" stroke="#e6f2ff" stroke-width="2.4" stroke-linecap="round" opacity="0.45"/>
+        <path d="M988 626 C1050 640 1130 638 1190 624" fill="none" stroke="#e6f2ff" stroke-width="1.8" stroke-linecap="round" opacity="0.3"/>
+        <path d="M1036 592 L1036 644" stroke="#dcecff" stroke-width="7" stroke-linecap="round" opacity="0.22"/>
+
+        <!-- snow-dusted shrine path -->
+        <path d="M530 720 L850 720 L920 486 L818 486 Z" fill="url(#lob-path)" opacity="0.55"/>
+        <path d="M530 720 C580 600 740 520 818 486" fill="none" stroke="#e6f2ff" stroke-width="2" opacity="0.22"/>
+        <path d="M850 720 C830 600 880 530 920 486" fill="none" stroke="#0a1734" stroke-width="2" opacity="0.18"/>
+        <g id="lobbyPathStones" class="lob-stones"></g>
+
+        <!-- shrine eave silhouette (left, behind cards) -->
+        <g>
+          <rect x="18" y="366" width="226" height="86" fill="#0c1a3d"/>
+          <path d="M0 366 C70 350 150 328 218 296 L252 302 L274 330 C214 352 120 376 0 392 Z" fill="#0a1734"/>
+          <path d="M0 360 C70 344 150 322 218 290 L252 296 L266 316 C206 338 120 360 0 376 Z" fill="#dce9fb" opacity="0.5"/>
+          <circle cx="158" cy="408" r="46" fill="url(#lob-windowGlow)" opacity="0.6"/>
+          <rect x="142" y="388" width="32" height="42" rx="4" fill="#ffd58a" opacity="0.82"/>
+          <path d="M158 388 V430 M142 409 H174" stroke="#8a5f1f" stroke-width="2.4" opacity="0.8"/>
+          <rect x="86" y="396" width="24" height="30" rx="3" fill="#ffd58a" opacity="0.5"/>
+          <rect x="170" y="444" width="74" height="8" fill="#dce9fb" opacity="0.4"/>
+        </g>
+
+        <!-- torii gate (misty, snow-capped) -->
+        <g class="lob-torii">
+          <ellipse cx="886" cy="488" rx="150" ry="16" fill="#091530" opacity="0.45"/>
+          <!-- pillars -->
+          <path d="M816 284 L842 284 L836 482 L810 482 Z" fill="url(#lob-torii)"/>
+          <path d="M934 284 L960 284 L966 482 L940 482 Z" fill="url(#lob-torii)"/>
+          <path d="M824 286 L832 286 L826 480 L818 480 Z" fill="#c98a96" opacity="0.22"/>
+          <path d="M942 286 L950 286 L954 480 L946 480 Z" fill="#c98a96" opacity="0.22"/>
+          <!-- pillar bases -->
+          <path d="M802 474 L846 474 L850 488 L798 488 Z" fill="#0b1836"/>
+          <path d="M930 474 L972 474 L976 488 L926 488 Z" fill="#0b1836"/>
+          <path d="M804 472 L844 472 L844 476 L804 476 Z" fill="#dce9fb" opacity="0.65"/>
+          <path d="M932 472 L970 472 L970 476 L932 476 Z" fill="#dce9fb" opacity="0.65"/>
+          <!-- centre strut + plaque -->
+          <rect x="874" y="270" width="24" height="48" fill="#6b1c2e"/>
+          <rect x="878" y="279" width="16" height="30" rx="2" fill="#0c1a3d" stroke="#e8c877" stroke-width="1.2"/>
+          <path d="M886 285 v18 M881 290 l10 8 M891 290 l-10 8" stroke="#e8c877" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+          <!-- nuki (lower beam) -->
+          <rect x="790" y="314" width="192" height="14" rx="3" fill="#7d2236"/>
+          <path d="M792 314 H980" stroke="#e6f0ff" stroke-width="4.5" stroke-linecap="round" opacity="0.85"/>
+          <!-- shimaki -->
+          <rect x="774" y="272" width="224" height="12" rx="3" fill="#6b1c2e"/>
+          <path d="M778 272 H994" stroke="#e6f0ff" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+          <!-- kasagi (curved top lintel) -->
+          <path d="M760 260 C800 246 860 240 886 240 C912 240 972 246 1012 260 L1008 274 C964 262 914 254 886 254 C858 254 808 262 764 274 Z" fill="url(#lob-torii)"/>
+          <!-- snow cap on lintel -->
+          <path d="M768 258 C810 244 862 238 886 238 C910 238 962 244 1004 258 L1010 246 C966 230 910 222 886 222 C862 222 806 230 762 246 Z" fill="#e6f0ff"/>
+          <path d="M782 252 C822 240 862 234 886 234 C910 234 950 240 990 252" fill="none" stroke="#b9d2f2" stroke-width="2" opacity="0.7"/>
+          <!-- icicles -->
+          <g fill="#dcecff" opacity="0.75">
+            <path d="M792 272 l3 12 3 -12 Z"/><path d="M838 268 l2.4 9 2.4 -9 Z"/><path d="M958 268 l2.4 9 2.4 -9 Z"/><path d="M986 272 l3 10 3 -10 Z"/>
+          </g>
+          <!-- snow caps on pillar tops -->
+          <path d="M814 286 C820 278 838 278 844 286 Z" fill="#e6f0ff"/>
+          <path d="M932 286 C938 278 956 278 962 286 Z" fill="#e6f0ff"/>
+        </g>
+
+        <!-- snow-laden pines (right side scenery, no UI clutter) -->
+        <use href="#lobPine" transform="translate(1094,382) scale(0.56)"/>
+        <use href="#lobPine" transform="translate(1256,352) scale(0.72)"/>
+        <use href="#lobPine" transform="translate(1186,286) scale(0.98)"/>
+        <use href="#lobPine" transform="translate(48,330) scale(0.5)" opacity="0.85"/>
+
+        <!-- stone lanterns along the path -->
+        <use href="#lobLantern" transform="translate(430,566) scale(0.98)"/>
+        <use href="#lobLantern" transform="translate(1010,548) scale(0.8)"/>
+
+        <!-- foreground snow drifts -->
+        <path d="M0 646 C110 618 220 648 310 690 C214 706 104 718 0 720 Z" fill="#8fb0dd" opacity="0.24"/>
+        <path d="M1280 636 C1180 614 1084 644 1000 682 C1094 702 1190 714 1280 720 Z" fill="#8fb0dd" opacity="0.2"/>
+        <path d="M0 704 C180 690 360 700 520 714 L520 720 L0 720 Z" fill="#a9c4e8" opacity="0.16"/>
+      </svg>
+      <div class="lobby-mist mist-a"></div>
+      <div class="lobby-mist mist-b"></div>
+      <div class="lobby-bokeh bokeh-a"></div>
+      <div class="lobby-bokeh bokeh-b"></div>
+      <div class="lobby-bokeh bokeh-c"></div>
+      <div class="lobby-bokeh bokeh-d"></div>
+      <div class="lobby-vignette"></div>
+    </div>
+    <canvas id="lobbyFxCanvas" class="lobby-fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- 16:9 lobby HUD frame, scaled with the same --fs as the title frame -->
+    <div class="lobby-frame" id="lobbyFrame">
+
+      <!-- Representative hero stage (Slot 1) -->
+      <div class="hero-area" id="heroArea">
+        <div class="hero-stage" id="heroStage" role="button" tabindex="0" aria-label="Hero">
+          <div class="hero-halo" aria-hidden="true"></div>
+          <div class="hero-art" id="heroArt"></div>
+          <img class="hero-art-img" id="heroArtImg" alt="" draggable="false" hidden>
+          <div class="hero-shadow" aria-hidden="true"></div>
+        </div>
+        <div class="hero-chips">
+          <span class="art-slot-chip" id="artSlotChip">일러스트 슬롯</span>
+          <span class="sd-chip" id="sdChip" hidden>SD 모드</span>
+        </div>
+        <div class="hero-slot-note" id="heroSlotNote">일러스트 대기 슬롯</div>
+        <div class="hero-bubble" id="heroBubble">
+          <span class="bubble-text" id="heroBubbleText"></span>
+          <span class="bubble-hint" id="heroBubbleHint" data-i18n="lobbyTapHint">히어로를 탭하면 대화해요</span>
+        </div>
+      </div>
+
+      <!-- Top-left: profile (Slot 1 portrait · nickname · Lv · EXP) -->
+      <div class="hud-profile" id="hudProfile">
+        <div class="portrait" id="portrait">
+          <span class="portrait-ring" aria-hidden="true"></span>
+          <div class="portrait-inner" id="portraitInner"></div>
+          <span class="lv-badge">Lv.1</span>
+        </div>
+        <div class="profile-plate">
+          <div class="profile-row" id="nickViewRow">
+            <span class="nickname" id="nickText">유키</span>
+            <button class="nick-edit" id="btnNickEdit" type="button" aria-label="닉네임 변경" data-i18n-aria="lobbyRename" title="닉네임 변경" data-i18n-title="lobbyRename">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M11.3 2.2l2.5 2.5-8.1 8.1-3.1.6.6-3.1 8.1-8.1zM10.1 3.4l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span class="lv-chip">Lv.1</span>
+          </div>
+          <div class="nick-edit-row" id="nickEditRow" hidden>
+            <input class="nick-input" id="nickInput" type="text" maxlength="12" autocomplete="off" spellcheck="false" aria-label="닉네임" data-i18n-aria="lobbyRename">
+            <button class="nick-ok" id="btnNickSave" type="button" aria-label="저장" data-i18n-aria="lobbyRenameSave" title="저장" data-i18n-title="lobbyRenameSave">
+              <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2.4 7.4l3 3 6.2-6.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="nick-cancel" id="btnNickCancel" type="button" aria-label="취소" data-i18n-aria="lobbyRenameCancel" title="취소" data-i18n-title="lobbyRenameCancel">
+              <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M3 3l8 8M11 3l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="exp-row">
+            <span class="exp-label">EXP</span>
+            <div class="exp-bar"><span class="exp-fill" id="expFill"></span></div>
+            <span class="exp-val" id="expVal">35%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-center: Gold · Gems · Energy -->
+      <div class="hud-resources" id="hudResources">
+        <div class="res-pill res-gold">
+          <span class="res-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10" fill="url(#goldFill)" stroke="#5a3d13" stroke-width="0.8"/><circle cx="12" cy="12" r="7" fill="none" stroke="#8a5f1f" stroke-width="0.9" opacity="0.65"/><path d="M12 7.4l1.5 3.1 3.4.5-2.5 2.4.6 3.4-3-1.6-3 1.6.6-3.4-2.5-2.4 3.4-.5z" fill="#8a5f1f" opacity="0.8"/></svg>
+          </span>
+          <span class="res-body">
+            <span class="res-label" data-i18n="lobbyGold">골드</span>
+            <span class="res-val" id="resGold">12,500</span>
+          </span>
+          <button class="res-add" type="button" data-res="gold" aria-label="충전" data-i18n-aria="lobbyAdd">+</button>
+        </div>
+        <div class="res-pill res-gems">
+          <span class="res-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.6l7.4 4.6-2.4 11.4L12 21.4 7 18.6 4.6 7.2z" fill="#b98cf5" stroke="#2b1a52" stroke-width="0.9"/><path d="M12 2.6l7.4 4.6-7.4 3.4-7.4-3.4z" fill="#e2c8ff" opacity="0.85"/><path d="M12 10.6v10.8M4.6 7.2l7.4 3.4 7.4-3.4" fill="none" stroke="#3a2470" stroke-width="0.8" opacity="0.8"/></svg>
+          </span>
+          <span class="res-body">
+            <span class="res-label" data-i18n="lobbyGems">젬</span>
+            <span class="res-val" id="resGems">1,200</span>
+          </span>
+          <button class="res-add" type="button" data-res="gems" aria-label="충전" data-i18n-aria="lobbyAdd">+</button>
+        </div>
+        <div class="res-pill res-energy">
+          <span class="res-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10.2" fill="#12234e" stroke="#e8c877" stroke-width="1.2"/><path d="M13.2 4.6L7.2 13h4l-1 6.4 6.6-9h-4.2z" fill="url(#goldFill)" stroke="#5a3d13" stroke-width="0.5" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="res-body">
+            <span class="res-label" data-i18n="lobbyEnergy">에너지</span>
+            <span class="res-val"><span id="resEnergy">120/120</span><span class="res-timer" id="resEnergyTimer">FULL</span></span>
+          </span>
+          <button class="res-add" type="button" data-res="energy" aria-label="충전" data-i18n-aria="lobbyAdd">+</button>
+        </div>
+      </div>
+
+      <!-- Top-right: Mail · Settings · Menu -->
+      <div class="hud-top-right">
+        <button class="hud-circle" id="lobbyBtnMail" type="button" aria-label="우편함" data-i18n-aria="lobbyMail" title="우편함" data-i18n-title="lobbyMail">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5.4" width="18" height="13.2" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.8 6.6L12 13l8.2-6.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="hud-dot" aria-hidden="true"></span>
+        </button>
+        <button class="hud-circle hud-gear" id="lobbyBtnSettings" type="button" aria-label="설정" data-i18n-aria="settings" title="설정" data-i18n-title="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="url(#goldFill)" fill-rule="evenodd" stroke="#5a3d13" stroke-width="0.4" stroke-linejoin="round" d="M8.63 5.24 L9.23 4.98 L9.86 4.76 L10.49 4.60 L10.58 1.90 L11.53 1.81 L12.47 1.81 L13.42 1.90 L13.51 4.60 L13.76 4.66 L14.40 4.84 L15.01 5.08 L15.60 5.36 L16.17 5.70 L18.14 3.85 L18.87 4.46 L19.54 5.13 L20.15 5.86 L18.30 7.83 L18.44 8.06 L18.76 8.63 L19.02 9.23 L19.24 9.86 L19.40 10.49 L22.10 10.58 L22.19 11.53 L22.19 12.47 L22.10 13.42 L19.40 13.51 L19.34 13.76 L19.16 14.40 L18.92 15.01 L18.64 15.60 L18.30 16.17 L20.15 18.14 L19.54 18.87 L18.87 19.54 L18.14 20.15 L16.17 18.30 L15.94 18.44 L15.37 18.76 L14.77 19.02 L14.14 19.24 L13.51 19.40 L13.42 22.10 L12.47 22.19 L11.53 22.19 L10.58 22.10 L10.49 19.40 L10.24 19.34 L9.60 19.16 L8.99 18.92 L8.40 18.64 L7.83 18.30 L5.86 20.15 L5.13 19.54 L4.46 18.87 L3.85 18.14 L5.70 16.17 L5.56 15.94 L5.24 15.37 L4.98 14.77 L4.76 14.14 L4.60 13.51 L1.90 13.42 L1.81 12.47 L1.81 11.53 L1.90 10.58 L4.60 10.49 L4.66 10.24 L4.84 9.60 L5.08 8.99 L5.36 8.40 L5.70 7.83 L3.85 5.86 L4.46 5.13 L5.13 4.46 L5.86 3.85 L7.83 5.70 L8.46 5.33 L9.11 5.02 L9.79 4.78 L10.49 4.60 Z M15.15 12.00 L14.91 10.79 L14.23 9.77 L13.21 9.09 L12.00 8.85 L10.79 9.09 L9.77 9.77 L9.09 10.79 L8.85 12.00 L9.09 13.21 L9.77 14.23 L10.79 14.91 L12.00 15.15 L13.21 14.91 L14.23 14.23 L14.91 13.21 Z"/></svg>
+        </button>
+        <button class="hud-circle" id="lobbyBtnMenu" type="button" aria-label="메뉴" data-i18n-aria="lobbyMenu" title="메뉴" data-i18n-title="lobbyMenu">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.4 6.6h15.2M4.4 12h15.2M4.4 17.4h15.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <!-- Left column: 4 ornate winter-gold cards -->
+      <nav class="lobby-nav" aria-label="Lobby menu">
+        <button class="nav-card nav-heroes" id="navHeroes" type="button">
+          <span class="nav-sheen" aria-hidden="true"></span>
+          <span class="nav-ic" aria-hidden="true">
+            <svg viewBox="0 0 40 40" focusable="false"><path d="M11 13 L15.6 6.2 L20 10.6 L24.4 6.2 L29 13 C29 21.4 25.4 28 20 32.4 C14.6 28 11 21.4 11 13 Z" fill="rgba(232,200,119,0.14)" stroke="url(#goldStroke2)" stroke-width="1.7" stroke-linejoin="round"/><path d="M14.6 17.6 q2.6 -1.8 4.4 0.4 M25.4 17.6 q-2.6 -1.8 -4.4 0.4" fill="none" stroke="#ffe9a8" stroke-width="1.5" stroke-linecap="round"/><path d="M18 23 Q20 25 22 23" fill="none" stroke="#ffe9a8" stroke-width="1.4" stroke-linecap="round"/><path d="M20 3.6 l1.2 2.6 2.6 1.2 -2.6 1.2 -1.2 2.6 -1.2 -2.6 -2.6 -1.2 2.6 -1.2 Z" fill="#ffe9a8" opacity="0.9"/></svg>
+          </span>
+          <span class="nav-label" data-i18n="lobbyNavHeroes">영웅</span>
+          <span class="nav-sub" data-i18n="lobbyNavHeroesSub">대표 설정</span>
+        </button>
+        <button class="nav-card nav-summon" id="navSummon" type="button">
+          <span class="nav-sheen" aria-hidden="true"></span>
+          <span class="nav-ic" aria-hidden="true">
+            <svg viewBox="0 0 40 40" focusable="false"><circle cx="20" cy="20" r="13.4" fill="rgba(126,196,255,0.12)" stroke="url(#goldStroke2)" stroke-width="1.7"/><path d="M20 8.6 l2.6 6.6 6.8 1 -5 4.8 1.4 6.8 -5.8 -3.3 -5.8 3.3 1.4 -6.8 -5 -4.8 6.8 -1 Z" fill="url(#goldFill)" stroke="#5a3d13" stroke-width="0.6" stroke-linejoin="round"/><path d="M31.4 6.4 l1 2.2 2.2 1 -2.2 1 -1 2.2 -1 -2.2 -2.2 -1 2.2 -1 Z" fill="#ffe9a8"/><circle cx="7.4" cy="29.6" r="1.6" fill="#bfe4ff"/></svg>
+          </span>
+          <span class="nav-label" data-i18n="lobbyNavSummon">뽑기</span>
+          <span class="nav-sub" data-i18n="lobbyNavSummonSub">준비 중</span>
+        </button>
+        <button class="nav-card nav-shop" id="navShop" type="button">
+          <span class="nav-sheen" aria-hidden="true"></span>
+          <span class="nav-ic" aria-hidden="true">
+            <svg viewBox="0 0 40 40" focusable="false"><path d="M8 15.4 L10.6 8.4 H29.4 L32 15.4 Z" fill="rgba(232,200,119,0.16)" stroke="url(#goldStroke2)" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.8 15.6 V32 H29.2 V15.6" fill="none" stroke="url(#goldStroke2)" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 15.4 q2.6 3.2 5.2 0 q2.6 3.2 5.2 0 q2.6 3.2 5.2 0 q2.6 3.2 5.2 0" fill="none" stroke="#ffe9a8" stroke-width="1.5" stroke-linecap="round"/><rect x="16.4" y="21.4" width="7.2" height="10.6" rx="1.4" fill="none" stroke="#ffe9a8" stroke-width="1.4"/><circle cx="20" cy="26.4" r="1.3" fill="#ffe9a8"/></svg>
+          </span>
+          <span class="nav-label" data-i18n="lobbyNavShop">상점</span>
+          <span class="nav-sub" data-i18n="lobbyNavShopSub">준비 중</span>
+        </button>
+        <button class="nav-card nav-guild" id="navGuild" type="button">
+          <span class="nav-sheen" aria-hidden="true"></span>
+          <span class="nav-ic" aria-hidden="true">
+            <svg viewBox="0 0 40 40" focusable="false"><path d="M20 5.2 L31 8.4 V19.6 C31 26.4 26.6 31.4 20 34.4 C13.4 31.4 9 26.4 9 19.6 V8.4 Z" fill="rgba(126,196,255,0.12)" stroke="url(#goldStroke2)" stroke-width="1.7" stroke-linejoin="round"/><path d="M20 10.4 C16.6 10.4 14.2 13 14.2 16.4 C14.2 21 17 24.4 20 27 C23 24.4 25.8 21 25.8 16.4 C25.8 13 23.4 10.4 20 10.4 Z" fill="none" stroke="#ffe9a8" stroke-width="1.4"/><path d="M16.4 14.8 L18 12.4 L20 14.4 L22 12.4 L23.6 14.8" fill="none" stroke="#ffe9a8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="18.4" r="1.4" fill="#ffe9a8"/></svg>
+          </span>
+          <span class="nav-label" data-i18n="lobbyNavGuild">길드</span>
+          <span class="nav-sub" data-i18n="lobbyNavGuildSub">준비 중</span>
+        </button>
+      </nav>
+
+      <!-- Bottom-left: 4 crisp circular buttons -->
+      <div class="lobby-bottom-left">
+        <button class="round-btn" id="btnAttendance" type="button">
+          <span class="round-ring" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="7.6" width="16" height="12.4" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 11.4h16M8.4 7.6V4.8M15.6 7.6V4.8M12 4.4v7.4M9.4 11.6l2.6 3 2.6-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="round-label" data-i18n="lobbyAttendance">출석부</span>
+        </button>
+        <button class="round-btn" id="btnMission" type="button">
+          <span class="round-ring" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.4 3.6h9.4l2.8 2.8v14H6.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.8 3.6v2.8h2.8M8.8 9.4h6.8M8.8 12.6h6.8M8.8 15.8h4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="round-label" data-i18n="lobbyMission">임무</span>
+        </button>
+        <button class="round-btn" id="btnFriend" type="button">
+          <span class="round-ring" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9.4" cy="8.4" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.4 19.4c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="16.8" cy="9.6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.8"/><path d="M16.4 14.6c2.4.1 4.1 1.8 4.7 4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/></svg>
+          <span class="round-label" data-i18n="lobbyFriends">친구</span>
+        </button>
+        <button class="round-btn" id="btnCodex" type="button">
+          <span class="round-ring" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.4C10.4 4.9 8 4.4 4.4 4.8v13c3.6-.4 6 .1 7.6 1.6 1.6-1.5 4-2 7.6-1.6v-13C16 4.4 13.6 4.9 12 6.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.4v13" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span class="round-label" data-i18n="lobbyCodex">도감</span>
+        </button>
+      </div>
+
+      <!-- Bottom-center: ornate adventure button -->
+      <button class="btn-adventure" id="btnAdventure" type="button">
+        <span class="adv-aura" aria-hidden="true"></span>
+        <span class="adv-sheen" aria-hidden="true"></span>
+        <svg class="adv-crest" viewBox="0 0 64 124" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="adv-steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#dfe9ff"/><stop offset="1" stop-color="#8ea6d8"/></linearGradient>
+            <linearGradient id="adv-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d8"/><stop offset=".45" stop-color="#f1cf7f"/><stop offset="1" stop-color="#b8862f"/></linearGradient>
+          </defs>
+          <path d="M32 2 L38.6 14 L37 82 H27 L25.4 14 Z" fill="url(#adv-steel)" stroke="#2a3055" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M32 4 V82" stroke="#ffffff" stroke-width="1.6" opacity="0.9"/>
+          <path d="M10 82 C18 76 26 76 32 78 C38 76 46 76 54 82 L54 90 C46 86 38 86 32 88 C26 86 18 86 10 90 Z" fill="url(#adv-gold)" stroke="#5a3d13" stroke-width="1.1" stroke-linejoin="round"/>
+          <rect x="28.4" y="89" width="7.2" height="24" rx="3" fill="#3a2a5e" stroke="#e8c877" stroke-width="1"/>
+          <circle cx="32" cy="116" r="6.4" fill="url(#adv-gold)" stroke="#5a3d13" stroke-width="1.1"/>
+          <circle cx="32" cy="116" r="2.6" fill="#d8475f"/>
+          <path d="M18 44 l2.4 5 5 2.4 -5 2.4 -2.4 5 -2.4 -5 -5 -2.4 5 -2.4 Z" fill="#e6f2ff" opacity="0.85"/>
+        </svg>
+        <span class="adv-label" data-i18n="lobbyAdventure">모험 시작</span>
+        <span class="adv-sub"><span data-i18n="lobbyStageSub">STAGE 1-1 진행 중</span>
+          <svg class="adv-chev" viewBox="0 0 12 10" aria-hidden="true" focusable="false"><path d="M1.8 1.6 6 7.4 10.2 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </button>
+
+      <!-- Bottom-right: 2 crisp circular buttons -->
+      <div class="lobby-bottom-right">
+        <button class="round-btn" id="btnRanking" type="button">
+          <span class="round-ring" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4.4h8v4.2a4 4 0 0 1-8 0z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 5.4H4.8v1.8c0 1.8 1.4 3 3.2 3.2M16 5.4h3.2v1.8c0 1.8-1.4 3-3.2 3.2M12 12.6v4M8.4 19.6h7.2M10 16.6h4l.6 3H9.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="round-label" data-i18n="lobbyRanking">랭킹</span>
+        </button>
+        <button class="round-btn" id="btnChat" type="button">
+          <span class="round-ring" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8.2a2 2 0 0 1-2 2H10.4L6.6 19.8v-3.2H6a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 9h8M8 12h5.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span class="round-label" data-i18n="lobbyChat">채팅</span>
+        </button>
+      </div>
     </div>
   </div>
-  <div class="scrim scrim-left" aria-hidden="true"></div>
-  <div class="scrim scrim-vignette" aria-hidden="true"></div>
-  <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
 
   <!-- Portrait hint (lives outside the scaled frame so it stays legible) -->
   <div class="rotate-hint" aria-hidden="true">
@@ -350,7 +773,7 @@
   <div class="frame" id="frame">
 
     <!-- Top-left: Settings orb -->
-    <button class="orb" id="btnSettings" type="button" aria-haspopup="dialog" aria-controls="modalSettings" aria-label="설정" data-i18n-aria="settings" title="설정" data-i18n-title="settings">
+    <button class="orb title-only" id="btnSettings" type="button" aria-haspopup="dialog" aria-controls="modalSettings" aria-label="설정" data-i18n-aria="settings" title="설정" data-i18n-title="settings">
       <span class="orb-ring" aria-hidden="true"></span>
       <svg class="orb-gear" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path fill="url(#goldFill)" fill-rule="evenodd" stroke="#5a3d13" stroke-width="0.4" stroke-linejoin="round" d="M8.63 5.24 L9.23 4.98 L9.86 4.76 L10.49 4.60 L10.58 1.90 L11.53 1.81 L12.47 1.81 L13.42 1.90 L13.51 4.60 L13.76 4.66 L14.40 4.84 L15.01 5.08 L15.60 5.36 L16.17 5.70 L18.14 3.85 L18.87 4.46 L19.54 5.13 L20.15 5.86 L18.30 7.83 L18.44 8.06 L18.76 8.63 L19.02 9.23 L19.24 9.86 L19.40 10.49 L22.10 10.58 L22.19 11.53 L22.19 12.47 L22.10 13.42 L19.40 13.51 L19.34 13.76 L19.16 14.40 L18.92 15.01 L18.64 15.60 L18.30 16.17 L20.15 18.14 L19.54 18.87 L18.87 19.54 L18.14 20.15 L16.17 18.30 L15.94 18.44 L15.37 18.76 L14.77 19.02 L14.14 19.24 L13.51 19.40 L13.42 22.10 L12.47 22.19 L11.53 22.19 L10.58 22.10 L10.49 19.40 L10.24 19.34 L9.60 19.16 L8.99 18.92 L8.40 18.64 L7.83 18.30 L5.86 20.15 L5.13 19.54 L4.46 18.87 L3.85 18.14 L5.70 16.17 L5.56 15.94 L5.24 15.37 L4.98 14.77 L4.76 14.14 L4.60 13.51 L1.90 13.42 L1.81 12.47 L1.81 11.53 L1.90 10.58 L4.60 10.49 L4.66 10.24 L4.84 9.60 L5.08 8.99 L5.36 8.40 L5.70 7.83 L3.85 5.86 L4.46 5.13 L5.13 4.46 L5.86 3.85 L7.83 5.70 L8.46 5.33 L9.11 5.02 L9.79 4.78 L10.49 4.60 Z M15.15 12.00 L14.91 10.79 L14.23 9.77 L13.21 9.09 L12.00 8.85 L10.79 9.09 L9.77 9.77 L9.09 10.79 L8.85 12.00 L9.09 13.21 L9.77 14.23 L10.79 14.91 L12.00 15.15 L13.21 14.91 L14.23 14.23 L14.91 13.21 Z"/>
@@ -359,19 +782,19 @@
     </button>
 
     <!-- Top-right: language pill -->
-    <button class="lang-pill" id="btnLang" type="button" aria-label="Language" data-i18n-aria="languageAria" title="Language" data-i18n-title="languageAria">
+    <button class="lang-pill title-only" id="btnLang" type="button" aria-label="Language" data-i18n-aria="languageAria" title="Language" data-i18n-title="languageAria">
       <span class="lang-alt" id="langAlt">EN</span><span class="lang-slash">/</span><span class="lang-cur" id="langCur">KR</span>
     </button>
 
     <!-- Logo -->
-    <div class="logo-wrap" id="logoWrap">
+    <div class="logo-wrap title-only" id="logoWrap">
       <div class="logo-glow" aria-hidden="true"></div>
       <img class="logo-img" id="logoImg" src="assets/logo.webp" width="1600" height="812" alt="VELDRIN KNIGHTS" draggable="false" decoding="async">
       <div class="logo-shimmer" aria-hidden="true"></div>
     </div>
 
     <!-- Left column menu -->
-    <nav class="menu" aria-label="Title menu">
+    <nav class="menu title-only" aria-label="Title menu">
       <button class="btn-start" id="btnStart" type="button">
         <span class="btn-start-sheen" aria-hidden="true"></span>
         <span class="btn-start-label">GAME START</span>
@@ -399,7 +822,7 @@
     </nav>
 
     <!-- Bottom-left version line -->
-    <div class="version-line">
+    <div class="version-line title-only">
       <span>v0.1.0</span><span class="vd">·</span><span data-i18n="guestModeShort">게스트 모드</span>
     </div>
 
@@ -524,6 +947,17 @@
                 </div>
               </div>
 
+              <div class="row row-fullscreen">
+                <div class="row-info">
+                  <div class="row-label" id="lblFullscreen" data-i18n="fullscreen">전체화면</div>
+                  <div class="row-sub" data-i18n="fullscreenSub">가로 전체화면 자동 전환 · 버튼으로 켜고 끄기</div>
+                </div>
+                <div class="row-ctrl">
+                  <span class="state-tag" id="tagFullscreen">OFF</span>
+                  <button class="switch" id="swFullscreen" type="button" role="switch" aria-checked="false" aria-labelledby="lblFullscreen"><span class="knob"></span></button>
+                </div>
+              </div>
+
               <div class="row row-stack">
                 <div class="row-label" data-i18n="language">언어</div>
                 <div class="seg seg-lang" id="segLang" role="radiogroup" aria-label="Language">
@@ -568,6 +1002,13 @@
               </div>
             </section>
           </div>
+        </div>
+
+        <div class="settings-lobby-bar" id="settingsLobbyBar">
+          <button class="btn-settings-back" id="btnSettingsBackTitle" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.4 9.4 10 3.6l6.6 5.8M5.2 8.4v7.8h9.6V8.4M8.4 16.2v-4.4h3.2v4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="lobbyBackToTitle">타이틀로 돌아가기</span>
+          </button>
         </div>
 
         <footer class="panel-foot">
@@ -714,6 +1155,84 @@
       </div>
     </div>
 
+    <!-- ══════════ STEP 0.6 · HERO FORMATION / REPRESENTATIVE SWAPPER ══════════ -->
+    <div class="modal-layer modal-heroes" id="modalHeroes" role="dialog" aria-modal="true" aria-labelledby="heroesTitle" hidden>
+      <div class="scrim-blur hero-modal-scrim" data-close-scrim></div>
+      <div class="panel panel-heroes" role="document">
+        <header class="panel-head">
+          <div class="medallion" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><g fill="none" stroke="url(#goldStroke2)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 7.6 8 3.4l4 2.8 4-2.8 2.4 4.2c0 5-2.2 9-6.4 11.6C7.8 16.6 5.6 12.6 5.6 7.6z"/><path d="M8.8 10.4c1-.8 2-.6 2.6.3M15.2 10.4c-1-.8-2-.6-2.6.3"/><circle cx="12" cy="14.2" r="0.9" fill="url(#goldStroke2)" stroke="none"/></g></svg>
+          </div>
+          <div class="head-text">
+            <h2 class="panel-title" id="heroesTitle" data-i18n="lobbyHeroModalTitle">영웅 편성</h2>
+            <p class="panel-kicker" data-i18n="lobbyHeroModalSub">1번 슬롯 대표 영웅을 선택하세요</p>
+          </div>
+          <button class="btn-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2.2 2.2 11.8 11.8M11.8 2.2 2.2 11.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <div class="slot-banner">
+          <span class="slot-chip" data-i18n="lobbySlot1">1번 슬롯 · 대표</span>
+          <span class="slot-current" id="heroModalCurrent">백면의 무녀 · 유키히메</span>
+        </div>
+        <div class="hero-cards" id="heroCards" role="listbox" aria-labelledby="heroesTitle"></div>
+        <p class="hero-modal-hint" data-i18n="lobbyHeroModalHint">선택하면 로비의 대표 영웅이 바로 바뀝니다</p>
+      </div>
+    </div>
+
+    <!-- ══════════ STEP 0.6 · CLEAN PREPARING NOTICE ══════════ -->
+    <div class="modal-layer" id="modalLobbyNotice" role="dialog" aria-modal="true" aria-labelledby="lobbyNoticeTitle" hidden>
+      <div class="scrim-blur" data-close-scrim></div>
+      <div class="panel panel-notice" role="document">
+        <div class="notice-glow" aria-hidden="true"></div>
+        <div class="medallion medallion-lg" id="lobbyNoticeIcon" aria-hidden="true"></div>
+        <div class="notice-chip" id="lobbyNoticeChip">준비 중</div>
+        <h2 class="notice-title" id="lobbyNoticeTitle">뽑기</h2>
+        <div class="flourish" aria-hidden="true">
+          <svg viewBox="0 0 220 14" focusable="false"><path d="M2 7h78M140 7h78" stroke="currentColor" stroke-width="1" fill="none"/><path d="M110 1.6 115.6 7 110 12.4 104.4 7z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="97" cy="7" r="1.4" fill="currentColor"/><circle cx="123" cy="7" r="1.4" fill="currentColor"/></svg>
+        </div>
+        <p class="notice-body" id="lobbyNoticeBody"></p>
+        <div class="notice-actions">
+          <button class="btn-primary" type="button" data-close><span data-i18n="lobbyNoticeOk">확인</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ STEP 0.6 · LOBBY MENU DRAWER ══════════ -->
+    <div class="modal-layer modal-menu-layer" id="modalMenu" role="dialog" aria-modal="true" aria-labelledby="menuTitle" hidden>
+      <div class="scrim-blur" data-close-scrim></div>
+      <div class="panel panel-drawer" role="document">
+        <header class="panel-head">
+          <div class="medallion" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><g fill="none" stroke="url(#goldStroke2)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 7h14.8M4.6 12h14.8M4.6 17h14.8"/></g></svg>
+          </div>
+          <div class="head-text">
+            <h2 class="panel-title" id="menuTitle" data-i18n="lobbyMenuTitle">메뉴</h2>
+            <p class="panel-kicker">VELDRIN KNIGHTS <span class="version-chip">v0.1.0</span></p>
+          </div>
+          <button class="btn-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2.2 2.2 11.8 11.8M11.8 2.2 2.2 11.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <div class="menu-info-label" data-i18n="lobbyMenuInfo">접속 정보</div>
+        <div class="menu-info">
+          <div class="menu-info-row"><span class="dot-online" aria-hidden="true"></span><span data-i18n="lobbyMenuServer">GLOBAL-1 · 원활</span></div>
+          <div class="menu-info-row"><span class="menu-bullet" aria-hidden="true"></span><span data-i18n="lobbyMenuGuest">게스트 모드 · 이 기기에만 저장</span></div>
+          <div class="menu-info-row"><span class="menu-bullet" aria-hidden="true"></span><span><span data-i18n="lobbyMenuVersion">버전</span> v0.1.0</span></div>
+        </div>
+        <div class="menu-actions">
+          <button class="menu-btn" id="menuBtnSettings" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.7"/><path d="M10 2.6v2M10 15.4v2M2.6 10h2M15.4 10h2M4.8 4.8l1.4 1.4M13.8 13.8l1.4 1.4M15.2 4.8l-1.4 1.4M6.2 13.8l-1.4 1.4"/></g></svg>
+            <span data-i18n="settings">설정</span>
+          </button>
+          <button class="menu-btn menu-btn-home" id="menuBtnTitle" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.4 9.4 10 3.6l6.6 5.8M5.2 8.4v7.8h9.6V8.4M8.4 16.2v-4.4h3.2v4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="lobbyBackToTitle">타이틀로 돌아가기</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="sr-only" id="srLive" aria-live="polite"></div>
   </div>
@@ -723,6 +1242,9 @@
 <script src="js/i18n.js" defer></script>
 <script src="js/audio.js" defer></script>
 <script src="js/fx.js" defer></script>
+<script src="js/heroes.js" defer></script>
+<script src="js/lobby-fx.js" defer></script>
+<script src="js/lobby.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>
