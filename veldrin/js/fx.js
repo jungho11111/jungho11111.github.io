@@ -174,10 +174,22 @@
     }
 
     // Pause scene rendering while the lobby is on screen (title scene is faded out).
+    // Also stops the rAF loop completely so zero frames are scheduled behind it.
     setPaused(on) {
-      this._paused = !!on;
-      if (this._paused && this.ctx) {
-        try { this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height); } catch (e) { /* ignore */ }
+      const next = !!on;
+      if (this._paused === next) return;
+      this._paused = next;
+      if (next) {
+        if (this._raf && global.cancelAnimationFrame) { try { global.cancelAnimationFrame(this._raf); } catch (e) { /* ignore */ } }
+        this._raf = 0;
+        if (this.ctx) {
+          try { this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height); } catch (e) { /* ignore */ }
+        }
+      } else if (this._sprites && !this._raf) {
+        this._last = 0; this._acc = 0;
+        const self = this;
+        this._loop = function (ts) { self._tick(ts); };
+        this._raf = global.requestAnimationFrame(this._loop);
       }
     }
 
@@ -261,6 +273,7 @@
 
     /* ── loop ── */
     _tick(ts) {
+      if (this._paused) { this._raf = 0; return; }
       this._raf = global.requestAnimationFrame(this._loop);
       if (!this.ctx) return;
       if (!this._last) { this._last = ts; this._fpsT = ts; return; }
@@ -271,7 +284,6 @@
       let dt = this._acc / 1000;
       this._acc = this._acc % stepMs;
       if (dt > 0.08) dt = 0.08;
-      if (this._paused) { this._acc = 0; return; }
       this.t += dt;
       this._frames++;
       if (ts - this._fpsT >= 1000) {
@@ -367,6 +379,7 @@
 
     stats() {
       return {
+        paused: this._paused,
         quality: this.quality,
         fpsTarget: this.fps,
         measuredFps: this._measured,

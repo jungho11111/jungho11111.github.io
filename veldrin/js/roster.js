@@ -5,7 +5,7 @@
    • Live name search across the current locale + sort & direction toggle
    • Hero cards framed by the official rarity frames
      (assets/ui/frames/hero_card_1star.png ~ hero_card_7star.png)
-   • Click a hero → click Team Slot I~V to assign / swap (never duplicates)
+   • Click a hero → click Team Slot 1~5 to assign / swap (never duplicates)
    • Slot I (Leader) is live-synced to the Winter Lobby centre hero + avatar
    • Persistence: localStorage veldrin.roster.v1 (filters · sort · favorites)
    ═══════════════════════════════════════════════════════════════ */
@@ -16,8 +16,9 @@
   const I18n = global.VeldrinI18n;
   const Audio = global.VeldrinAudio;
   const SC = global.VeldrinShowcase;
-  const STORE_KEY = 'veldrin.roster.v1';
-  const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+  const STORE_KEY = 'veldrin.roster.v2';
+  const STORE_KEY_V1 = 'veldrin.roster.v1';
+  const SLOT_LABEL = ['1', '2', '3', '4', '5'];
   const SORT_KEYS = ['rarity', 'level', 'name', 'power'];
   const SORT_LABEL = { rarity: 'rosterSortRarity', level: 'rosterSortLevel', name: 'rosterSortName', power: 'rosterSortPower' };
   const EL_LABEL = { all: 'rosterElAll', fire: 'rosterElFire', water: 'rosterElWater', wind: 'rosterElWind', light: 'rosterElLight', dark: 'rosterElDark' };
@@ -50,6 +51,7 @@
   let detailHeroId = null;   // hero shown in the 상세 정보 modal
   let detailView = 'sd';     // 'illust' | 'sd' art view inside the detail modal
   let state = loadState();
+  saveState();
 
   function $(id) { return document.getElementById(id); }
   function lang() { return (I18n && I18n.lang) || document.documentElement.dataset.lang || 'ko'; }
@@ -81,13 +83,22 @@
   function loadState() {
     const d = defaultState();
     let raw = null;
+    let legacy = false;
     try { raw = JSON.parse(global.localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { raw = null; }
+    if (!raw || typeof raw !== 'object') {
+      // v2 migration: keep favorites only; reset filters so returning players
+      // immediately see the full 51 / 51 roster at Lv.1.
+      legacy = true;
+      try { raw = JSON.parse(global.localStorage.getItem(STORE_KEY_V1) || 'null'); } catch (e) { raw = null; }
+    }
     if (!raw || typeof raw !== 'object') return d;
-    if (['all'].concat(H.RARITY_ORDER).indexOf(raw.rarity) >= 0) d.rarity = raw.rarity;
-    if (['all'].concat(H.ELEMENTS).indexOf(raw.element) >= 0) d.element = raw.element;
-    if (['all', 'in', 'out'].indexOf(raw.equipped) >= 0) d.equipped = raw.equipped;
-    if (SORT_KEYS.indexOf(raw.sortBy) >= 0) d.sortBy = raw.sortBy;
-    if (raw.sortDir === 'asc' || raw.sortDir === 'desc') d.sortDir = raw.sortDir;
+    if (!legacy) {
+      if (['all'].concat(H.RARITY_ORDER).indexOf(raw.rarity) >= 0) d.rarity = raw.rarity;
+      if (['all'].concat(H.ELEMENTS).indexOf(raw.element) >= 0) d.element = raw.element;
+      if (['all', 'in', 'out'].indexOf(raw.equipped) >= 0) d.equipped = raw.equipped;
+      if (SORT_KEYS.indexOf(raw.sortBy) >= 0) d.sortBy = raw.sortBy;
+      if (raw.sortDir === 'asc' || raw.sortDir === 'desc') d.sortDir = raw.sortDir;
+    }
     if (Array.isArray(raw.favorites)) {
       const seen = {};
       for (let i = 0; i < raw.favorites.length; i++) {
@@ -100,7 +111,7 @@
   function saveState() {
     try {
       global.localStorage.setItem(STORE_KEY, JSON.stringify({
-        v: 1, rarity: state.rarity, element: state.element, equipped: state.equipped,
+        v: 2, rarity: state.rarity, element: state.element, equipped: state.equipped,
         sortBy: state.sortBy, sortDir: state.sortDir, favorites: state.favorites
       }));
     } catch (e) { /* private mode */ }
@@ -179,7 +190,7 @@
       const el = els['count' + r];
       if (el) el.textContent = String(c[r] || 0);
     });
-    // 18 owned / 51 total in the full 51-hero codex
+    // 51 owned / 51 total in the full 51-hero codex
     const txt = c.all + ' / ' + H.TOTAL_HEROES;
     if (els.owned) els.owned.textContent = txt;
     if (els.count) els.count.textContent = txt;
@@ -222,7 +233,7 @@
     for (let i = 0; i < n; i++) s += '<svg class="st" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + STAR_D + '"/></svg>';
     return s;
   }
-  function cardHtml(h) {
+  function cardHtml(h, eager) {
     const inSlot = H.getTeamSlotOf(h.id);
     const el = H.elementMeta(h.element);
     const name = H.shortName(h.id, lang());
@@ -232,11 +243,11 @@
     return '<div class="' + cls + '" data-hero="' + h.id + '" data-stars="' + h.stars + '" data-rarity="' + h.rarity + '" data-element="' + h.element + '" data-owned="true" role="listitem">' +
       '<button class="rcard-btn" type="button" data-hero="' + h.id + '" aria-pressed="' + (selectedHero === h.id ? 'true' : 'false') + '" aria-label="' + esc(aria) + '" title="' + esc(aria) + '">' +
         '<span class="rc-frame" aria-hidden="true"></span>' +
-        '<span class="rc-art">' + H.cardArtHtml(h.id) + '<span class="rc-shade" aria-hidden="true"></span></span>' +
+        '<span class="rc-art">' + H.cardArtHtml(h.id, { eager: !!eager }) + '<span class="rc-shade" aria-hidden="true"></span></span>' +
         '<span class="rc-stars" aria-hidden="true">' + starsHtml(h.stars) + '</span>' +
-        '<span class="rc-el el-' + h.element + '" style="--el:' + el.badge + '" aria-hidden="true"><img class="rc-el-img" src="' + elArt(h.element) + '" alt="" draggable="false"></span>' +
+        '<span class="rc-el el-' + h.element + '" style="--el:' + el.badge + '" aria-hidden="true"><img class="rc-el-img" src="' + elArt(h.element) + '" alt="" draggable="false" decoding="async"></span>' +
         (inSlot >= 0
-          ? '<span class="rc-team' + (inSlot === 0 ? ' is-leader' : '') + '" aria-hidden="true">' + (inSlot === 0 ? CROWN_SVG : '') + '<b>' + ROMAN[inSlot] + '</b></span>'
+          ? '<span class="rc-team' + (inSlot === 0 ? ' is-leader' : '') + '" aria-hidden="true">' + (inSlot === 0 ? CROWN_SVG : '') + '<b>' + SLOT_LABEL[inSlot] + '</b></span>'
           : '') +
         '<span class="rc-band">' +
           '<span class="rc-lv">Lv.' + h.level + '</span>' +
@@ -251,7 +262,7 @@
   function renderGrid() {
     const list = filteredSorted();
     els.grid.classList.toggle('is-picking', armedSlot >= 0);
-    els.grid.innerHTML = list.map(function (id) { return cardHtml(H.getHero(id)); }).join('');
+    els.grid.innerHTML = list.map(function (id, i) { return cardHtml(H.getHero(id), i < 18); }).join('');
     els.empty.hidden = list.length > 0;
     els.grid.hidden = list.length === 0;
   }
@@ -343,7 +354,7 @@
       '<span class="dm-item"><em>' + esc(t('rosterDetailLevel')) + '</em><b>Lv.' + hero.level + '</b></span>' +
       '<span class="dm-item"><em>' + esc(t('rosterDetailPower')) + '</em><b>' + Number(hero.power).toLocaleString('en-US') + '</b></span>' +
       '<span class="dm-item"><em>' + esc(t('rosterDetailTeam')) + '</em><b>' +
-        esc(slot >= 0 ? fmt(t('rosterDetailTeamIn'), { slot: ROMAN[slot] + (slot === 0 ? ' · ' + t('rosterLeader') : '') }) : t('rosterDetailTeamOut')) +
+        esc(slot >= 0 ? fmt(t('rosterDetailTeamIn'), { slot: SLOT_LABEL[slot] + (slot === 0 ? ' · ' + t('rosterLeader') : '') }) : t('rosterDetailTeamOut')) +
       '</b></span>';
     els.detailStats.innerHTML = SC.statsHtml(hero);
     if (els.detailSkills) els.detailSkills.innerHTML = SC.skillsHtml(heroId);
@@ -380,7 +391,7 @@
     }
     const name = H.shortName(heroId, lang());
     sfxChime();
-    toast(fmt(t(slotIndex === 0 ? 'rosterLeaderPlaced' : 'rosterPlaced'), { name: name, slot: ROMAN[slotIndex] }));
+    toast(fmt(t(slotIndex === 0 ? 'rosterLeaderPlaced' : 'rosterPlaced'), { name: name, slot: SLOT_LABEL[slotIndex] }));
     selectedHero = null; armedSlot = -1;
     renderAll();
   }
@@ -438,6 +449,7 @@
       try { els.lobbyFrame.inert = true; } catch (e) { /* ignore */ }
     }
     document.body.classList.add('roster-open');
+    try { if (global.__veldrin && typeof global.__veldrin.syncMotion === 'function') global.__veldrin.syncMotion(); } catch (e) { /* ignore */ }
     setTimeout(function () {
       try { els.back.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
     }, 140);
@@ -461,6 +473,7 @@
       try { els.lobbyFrame.inert = false; } catch (e) { /* ignore */ }
     }
     document.body.classList.remove('roster-open');
+    try { if (global.__veldrin && typeof global.__veldrin.syncMotion === 'function') global.__veldrin.syncMotion(); } catch (e) { /* ignore */ }
     if (!immediate) {
       try {
         const nav = $('navHeroes');

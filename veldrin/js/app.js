@@ -119,6 +119,7 @@
     const target = el.querySelector('[data-autofocus]') || el.querySelector('.btn-close') || el.querySelector('button');
     if (target) setTimeout(function () { try { target.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }, 60);
     syncDebug();
+    syncMotion();
   }
 
   function closeModal(id) {
@@ -136,12 +137,26 @@
       }, 30);
     }
     syncDebug();
+    syncMotion();
   }
 
   function topModal() { return stack.length ? stack[stack.length - 1].id : null; }
 
   function syncDebug() {
     if (global.__veldrin) global.__veldrin.openModal = topModal();
+  }
+
+  /* ── Motion budget: pause EVERY decorative loop behind opaque screens ──
+     Title FX stops while the lobby or a modal is showing; Lobby FX stops
+     while Roster / Codex / any modal covers it. CSS animations are paused
+     in style.css via the same body classes (modal-open · roster-open · codex-open). */
+  function syncMotion() {
+    const top = topModal();
+    const overlay = document.body.classList.contains('roster-open') || document.body.classList.contains('codex-open');
+    const inLobby = view === 'lobby';
+    document.body.classList.toggle('modal-open', !!top);
+    if (FX) FX.setPaused(inLobby || !!top);
+    if (LobbyFX) LobbyFX.setPaused(!inLobby || overlay || !!top);
   }
 
   /* ── scale the 16:9 frames (title + lobby) + safe-area insets ── */
@@ -604,8 +619,8 @@
       try { layer.inert = false; } catch (e) { /* ignore */ }
       layer.setAttribute('aria-hidden', 'false');
     }
-    FX.setPaused(true);
     if (Lobby) Lobby.enter();
+    syncMotion();
     syncDebug();
   }
 
@@ -622,7 +637,7 @@
       layer.setAttribute('inert', '');
     }
     if (Lobby) Lobby.leave();
-    FX.setPaused(false);
+    syncMotion();
     syncDebug();
   }
 
@@ -661,6 +676,7 @@
       toast: toast,
       showModal: openModal,
       hideModal: closeModal,
+      syncMotion: syncMotion,
       enterLobby: enterLobby,
       leaveLobby: leaveLobby,
       fullscreen: {

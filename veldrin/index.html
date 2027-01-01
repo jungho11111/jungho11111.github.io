@@ -223,8 +223,8 @@
   </style>
 
   <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
-  <link id="cssMain" rel="preload" as="style" href="css/style.css" onload="this.onload=null;this.rel='stylesheet';">
-  <noscript><link rel="stylesheet" href="css/style.css"></noscript>
+  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-perf51" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-perf51"></noscript>
 </head>
 <body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
@@ -761,7 +761,7 @@
 
           <div class="roster-heading">
             <h1 class="roster-title" id="rosterTitle" data-i18n="rosterTitle">영웅 보유 목록</h1>
-            <p class="roster-sub"><span data-i18n="rosterOwned">보유 영웅</span> <b id="rosterOwned">18 / 51</b></p>
+            <p class="roster-sub"><span data-i18n="rosterOwned">보유 영웅</span> <b id="rosterOwned">51 / 51</b></p>
           </div>
 
           <div class="roster-tools">
@@ -784,7 +784,7 @@
             </button>
           </div>
 
-          <span class="roster-count-pill" id="rosterCount" aria-live="polite">18 / 51</span>
+          <span class="roster-count-pill" id="rosterCount" aria-live="polite">51 / 51</span>
 
           <div class="roster-res" aria-hidden="true">
             <span class="roster-pill"><img src="assets/ui/pack544/ico_gold.webp" alt="" width="32" height="32" draggable="false"><b id="rosterGold">12,500</b></span>
@@ -798,7 +798,7 @@
           <div class="rail-rarity" role="tablist" aria-label="Rarity">
             <button class="rail-tab rail-tab-all is-active" type="button" data-rarity="all" role="tab" aria-selected="true">
               <span class="tab-label" data-i18n="rosterRarityAll">전체</span>
-              <span class="tab-count" id="countAll">18</span>
+              <span class="tab-count" id="countAll">51</span>
             </button>
             <button class="rail-tab" type="button" data-rarity="UR" role="tab" aria-selected="false">
               <span class="tab-emblem" aria-hidden="true"><img class="tab-emblem-img" src="assets/ui/pack544/tier_ur.webp" alt="" width="200" height="200" decoding="async" draggable="false"></span>
@@ -813,17 +813,17 @@
             <button class="rail-tab" type="button" data-rarity="SR" role="tab" aria-selected="false">
               <span class="tab-emblem" aria-hidden="true"><img class="tab-emblem-img" src="assets/ui/pack544/tier_sr.webp" alt="" width="200" height="200" decoding="async" draggable="false"></span>
               <span class="tab-label">SR</span>
-              <span class="tab-count" id="countSR">6</span>
+              <span class="tab-count" id="countSR">15</span>
             </button>
             <button class="rail-tab" type="button" data-rarity="R" role="tab" aria-selected="false">
               <span class="tab-emblem" aria-hidden="true"><img class="tab-emblem-img" src="assets/ui/pack544/tier_r.webp" alt="" width="200" height="200" decoding="async" draggable="false"></span>
               <span class="tab-label">R</span>
-              <span class="tab-count" id="countR">3</span>
+              <span class="tab-count" id="countR">19</span>
             </button>
             <button class="rail-tab" type="button" data-rarity="N" role="tab" aria-selected="false">
               <span class="tab-emblem" aria-hidden="true"><img class="tab-emblem-img" src="assets/ui/pack544/tier_n.webp" alt="" width="200" height="200" decoding="async" draggable="false"></span>
               <span class="tab-label">N</span>
-              <span class="tab-count" id="countN">2</span>
+              <span class="tab-count" id="countN">10</span>
             </button>
           </div>
 
@@ -890,7 +890,7 @@
         </main>
         <span class="panel-crest main-crest" aria-hidden="true"></span>
 
-        <!-- Bottom dock: current team I~V + total power -->
+        <!-- Bottom dock: current team 1~5 + total power -->
         <footer class="roster-dock" id="rosterDock">
           <div class="dock-info">
             <div class="dock-team">
@@ -900,9 +900,9 @@
             <div class="dock-power">
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.6 4.4l.8 3-9.4 9.4-2.8-2.8 9.4-9.4zM8.2 12.4l3.4 3.4M6.6 15.4l2.2 2.2-4.4 2 2.2-4.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span data-i18n="rosterPower">전투력</span>
-              <b id="dockPower">116,800</b>
+              <b id="dockPower">8,400</b>
             </div>
-            <div class="dock-hint" id="dockHint" aria-live="polite" data-i18n="rosterSelectHint">영웅을 선택한 뒤 슬롯 I~V를 누르면 배치됩니다</div>
+            <div class="dock-hint" id="dockHint" aria-live="polite" data-i18n="rosterSelectHint">영웅을 선택한 뒤 슬롯 1~5를 누르면 배치됩니다</div>
           </div>
           <div class="dock-slots" id="dockSlots" role="group" aria-label="현재 팀"></div>
           <div class="dock-actions">
@@ -935,9 +935,9 @@
             <h1 class="roster-title" id="codexTitle" data-i18n="codexTitle">영웅 도감</h1>
             <div class="codex-progress" role="group" aria-label="수집 현황" data-i18n-aria="codexProgressAria">
               <span class="codex-prog-label" data-i18n="codexProgress">수집률</span>
-              <b class="codex-prog-count" id="codexCount">18 / 51</b>
-              <span class="codex-prog-bar" aria-hidden="true"><i id="codexBar" style="width:35%"></i></span>
-              <span class="codex-prog-pct" id="codexPct">(35%)</span>
+              <b class="codex-prog-count" id="codexCount">51 / 51</b>
+              <span class="codex-prog-bar" aria-hidden="true"><i id="codexBar" style="width:100%"></i></span>
+              <span class="codex-prog-pct" id="codexPct">(100%)</span>
             </div>
           </div>
 
@@ -1555,18 +1555,18 @@
   </div>
 </div>
 
-<script src="js/splash.js" defer></script>
-<script src="js/i18n.js" defer></script>
-<script src="js/audio.js" defer></script>
-<script src="js/fx.js" defer></script>
-<script src="js/heroes_data.js" defer></script>
-<script src="js/skills_data.js" defer></script>
-<script src="js/heroes.js" defer></script>
-<script src="js/showcase.js" defer></script>
-<script src="js/lobby-fx.js" defer></script>
-<script src="js/lobby.js" defer></script>
-<script src="js/roster.js" defer></script>
-<script src="js/codex.js" defer></script>
-<script src="js/app.js" defer></script>
+<script src="js/splash.js?v=20270102-perf51" defer></script>
+<script src="js/i18n.js?v=20270102-perf51" defer></script>
+<script src="js/audio.js?v=20270102-perf51" defer></script>
+<script src="js/fx.js?v=20270102-perf51" defer></script>
+<script src="js/heroes_data.js?v=20270102-perf51" defer></script>
+<script src="js/skills_data.js?v=20270102-perf51" defer></script>
+<script src="js/heroes.js?v=20270102-perf51" defer></script>
+<script src="js/showcase.js?v=20270102-perf51" defer></script>
+<script src="js/lobby-fx.js?v=20270102-perf51" defer></script>
+<script src="js/lobby.js?v=20270102-perf51" defer></script>
+<script src="js/roster.js?v=20270102-perf51" defer></script>
+<script src="js/codex.js?v=20270102-perf51" defer></script>
+<script src="js/app.js?v=20270102-perf51" defer></script>
 </body>
 </html>

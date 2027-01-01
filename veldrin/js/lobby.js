@@ -236,7 +236,7 @@
       const artLabel = isSd ? t('lobbySdSlot') : t('lobbyIllustrationSlot');
       html +=
         '<button class="hero-card" type="button" data-hero="' + id + '" role="option" aria-selected="false">' +
-          '<span class="hero-card-thumb" data-art-mode="' + hero.artMode + '">' + H.portraitHtml(id) + '</span>' +
+          '<span class="hero-card-thumb" data-art-mode="' + hero.artMode + '">' + H.portraitHtml(id, { lazy: true }) + '</span>' +
           '<span class="hero-card-info">' +
             '<span class="hero-card-name">' + escapeHtml(H.displayName(id, lang())) + '</span>' +
             '<span class="hero-card-tags">' +
@@ -481,7 +481,11 @@
     try { if (LobbyFX) LobbyFX.start(); } catch (e) { /* ignore */ }
     clearInterval(energyTimer);
     energyTimer = setInterval(function () {
-      if (entered) paintEnergy();
+      if (!entered || document.hidden) return;
+      // Skip DOM work while the lobby is covered by Roster / Codex / a modal
+      if (document.body.classList.contains('roster-open') || document.body.classList.contains('codex-open')) return;
+      if (global.__veldrin && global.__veldrin.modal) return;
+      paintEnergy();
     }, 1000);
   }
 

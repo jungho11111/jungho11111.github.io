@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════
    VELDRIN KNIGHTS — Step 0.8 Hero Codex (영웅 도감)
    • Full-viewport 51-hero codex opened from the Lobby 도감 button
-   • Header: ← Lobby · 영웅 도감 · progress bar + 수집률 18 / 51 (35%)
-   • Filters: 전체 (51) / UR (3) / SSR (8) / SR (12) / R (14) / N (14)
+   • Header: ← Lobby · 영웅 도감 · progress bar + 수집률 51 / 51 (100%)
+   • Filters: 전체 (51) / UR (3) / SSR (4) / SR (15) / R (19) / N (10)
      + element chips (pack544 icons) + 보유 / 미보유 segmented toggle
    • 6-column scrollable grid of all 51 codex cards (#01–#51) with the
      5-tier rarity borders (N gray · R blue · SR purple · SSR gold · UR rainbow)
@@ -111,7 +111,7 @@
     }
   }
 
-  function cardHtml(h) {
+  function cardHtml(h, eager) {
     const locked = !h.owned;
     const el = H.elementMeta(h.element);
     const name = H.shortName(h.id, lang());
@@ -122,9 +122,9 @@
     return '<div class="' + cls + '" data-hero="' + h.id + '" data-rarity="' + h.rarity + '" data-element="' + h.element + '" data-owned="' + (locked ? 'false' : 'true') + '" data-codex-no="' + no + '" role="listitem">' +
       '<button class="ccard-btn" type="button" data-hero="' + h.id + '" aria-label="' + esc(aria) + '" title="' + esc(aria) + '">' +
         '<span class="cc-frame" aria-hidden="true"></span>' +
-        '<span class="cc-art">' + H.cardArtHtml(h.id) + '<span class="cc-shade" aria-hidden="true"></span></span>' +
+        '<span class="cc-art">' + H.cardArtHtml(h.id, { eager: !!eager }) + '<span class="cc-shade" aria-hidden="true"></span></span>' +
         '<span class="cc-no" aria-hidden="true">' + no + '</span>' +
-        '<span class="cc-el" style="--el:' + el.badge + '" aria-hidden="true"><img class="cc-el-img" src="' + elArt(h.element) + '" alt="" draggable="false"></span>' +
+        '<span class="cc-el" style="--el:' + el.badge + '" aria-hidden="true"><img class="cc-el-img" src="' + elArt(h.element) + '" alt="" draggable="false" decoding="async"></span>' +
         (locked
           ? '<span class="cc-lock" aria-hidden="true"><img class="cc-lock-img" src="assets/ui/pack544/ico_lock.webp" alt="" draggable="false"><span class="sr-only">?</span></span>'
           : '<span class="cc-own" aria-hidden="true">' + CHECK_SVG + '</span>') +
@@ -138,7 +138,7 @@
 
   function renderGrid() {
     const list = listIds();
-    els.grid.innerHTML = list.map(function (id) { return cardHtml(H.getHero(id)); }).join('');
+    els.grid.innerHTML = list.map(function (id, i) { return cardHtml(H.getHero(id), i < 18); }).join('');
     if (els.empty) els.empty.hidden = list.length > 0;
     if (els.grid) els.grid.hidden = list.length === 0;
     els.main.scrollTop = 0;
@@ -227,6 +227,7 @@
       try { els.lobbyFrame.inert = true; } catch (e) { /* ignore */ }
     }
     document.body.classList.add('codex-open');
+    try { if (global.__veldrin && typeof global.__veldrin.syncMotion === 'function') global.__veldrin.syncMotion(); } catch (e) { /* ignore */ }
     setTimeout(function () {
       try { els.back.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
     }, 140);
@@ -248,6 +249,7 @@
       try { els.lobbyFrame.inert = false; } catch (e) { /* ignore */ }
     }
     document.body.classList.remove('codex-open');
+    try { if (global.__veldrin && typeof global.__veldrin.syncMotion === 'function') global.__veldrin.syncMotion(); } catch (e) { /* ignore */ }
     if (!immediate) {
       try {
         const btn = $('btnCodex');

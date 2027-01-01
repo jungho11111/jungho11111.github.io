@@ -113,6 +113,7 @@
       this.embers = [];
       this.bursts = [];
       this.running = false;
+      this._paused = false;
       this.t = 0;
       this._last = 0;
       this._acc = 0;
@@ -258,6 +259,7 @@
     start() {
       if (this.running || !this._sprites) return;
       this.running = true;
+      this._paused = false;
       this.resize();
       this.rebuild();
       this._last = 0; this._acc = 0;
@@ -268,13 +270,32 @@
 
     stop() {
       this.running = false;
+      this._paused = false;
       if (this._raf && global.cancelAnimationFrame) { try { global.cancelAnimationFrame(this._raf); } catch (e) { /* ignore */ } }
       this._raf = 0;
       if (this.ctx) this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     }
 
+    /* Pause the rAF loop entirely while Roster / Codex / a modal covers the
+       lobby — zero wasted GPU frames behind opaque screens. */
+    setPaused(on) {
+      const next = !!on;
+      if (this._paused === next) return;
+      this._paused = next;
+      if (next) {
+        if (this._raf && global.cancelAnimationFrame) { try { global.cancelAnimationFrame(this._raf); } catch (e) { /* ignore */ } }
+        this._raf = 0;
+        if (this.ctx) { try { this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height); } catch (e) { /* ignore */ } }
+      } else if (this.running && !this._raf && this._sprites) {
+        this._last = 0; this._acc = 0;
+        const self = this;
+        this._loop = function (ts) { self._tick(ts); };
+        this._raf = global.requestAnimationFrame(this._loop);
+      }
+    }
+
     _tick(ts) {
-      if (!this.running) return;
+      if (!this.running || this._paused) { this._raf = 0; return; }
       this._raf = global.requestAnimationFrame(this._loop);
       if (!this.ctx) return;
       if (!this._last) { this._last = ts; return; }
@@ -395,6 +416,7 @@
     stats() {
       return {
         running: this.running,
+        paused: this._paused,
         quality: this.quality,
         fpsTarget: this.fps,
         snow: this.snow.length,

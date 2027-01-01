@@ -8,7 +8,8 @@
 (function (global) {
   'use strict';
 
-  const LOBBY_KEY = 'veldrin.lobby.v1';
+  const LOBBY_KEY = 'veldrin.lobby.v2';
+  const LOBBY_KEY_V1 = 'veldrin.lobby.v1';
 
   /* ── Drop-in art override slots ─────────────────────────────────
      ZERO extra AI images are generated for Step 0.6. The procedural
@@ -69,7 +70,7 @@
   });
   CODEX_IDS.sort(function (a, b) { return HERO_ROSTER[a].codexNo - HERO_ROSTER[b].codexNo; });
 
-  /* Owned heroes (default 18 of 51) — the playable roster. */
+  /* ALL 51 heroes owned (51/51) at Lv.1 — the full playable roster. */
   const ROSTER_IDS = OWNED_IDS.slice();
   const DEFAULT_SLOTS = ['yukihime', 'char_03', 'char_27', 'char_28', 'char_09'];
   const TEAM_SIZE = 5;
@@ -142,7 +143,7 @@
     const stars = Math.max(1, Math.min(7, (h && h.stars) || 1));
     return 'assets/ui/frames/hero_card_' + stars + 'star.png';
   }
-  /* Owned roster — only the 18 owned heroes appear in the Hero Roster grid */
+  /* Owned roster — all 51 owned heroes appear in the Hero Roster grid */
   function getOwnedIds() { return OWNED_IDS.slice(); }
   /* Full 51-hero codex (codex order #01 → #51) */
   function getAllIds() { return CODEX_IDS.slice(); }
@@ -203,8 +204,14 @@
   }
 
   function readRaw() {
-    try { return JSON.parse(global.localStorage.getItem(LOBBY_KEY) || 'null'); }
-    catch (e) { return null; }
+    try {
+      const cur = JSON.parse(global.localStorage.getItem(LOBBY_KEY) || 'null');
+      if (cur && typeof cur === 'object') return cur;
+      // Auto-migrate returning players from the v1 save (51/51 roster, Lv.1)
+      const old = JSON.parse(global.localStorage.getItem(LOBBY_KEY_V1) || 'null');
+      if (old && typeof old === 'object') return old;
+      return null;
+    } catch (e) { return null; }
   }
 
   function sanitize(raw) {
@@ -1013,7 +1020,7 @@
     if (!h) return '';
     if (h.cardArtSrc) {
       const cls = 'hero-svg hero-art-photo' + (h.artMode === 'sd' ? ' hero-art-sd' : '');
-      return '<img class="' + cls + '" data-rarity="' + h.rarity + '" src="' + h.cardArtSrc + '" alt="" draggable="false">';
+      return '<img class="' + cls + '" data-rarity="' + h.rarity + '" src="' + h.cardArtSrc + '" alt="" draggable="false" decoding="async">';
     }
     if (ART_BY_ID[id]) return ART_BY_ID[id];
     return silhouetteSvg(h, true);
@@ -1085,27 +1092,34 @@
      the transparent SD cutout (assets/heroes/sd/char_XX.webp) stays as sdSprite
      for the Detail Modal's SD 전신 toggle & future battle. Procedural SVG only
      remains as a never-hit fallback. */
-  function cardArtHtml(id) {
+  /* opts.eager = true keeps above-the-fold card portraits eager (no lazy wait);
+     every other card portrait is loading="lazy" + decoding="async" so 51-card
+     grids only fetch/decode what is near the viewport. */
+  const IMG_ATTRS = ' width="480" height="384" draggable="false" decoding="async"';
+  function cardArtHtml(id, opts) {
     const h = getHero(id);
     if (!h) return '';
+    const loading = (opts && opts.eager) ? '' : ' loading="lazy" fetchpriority="low"';
+    const attrs = IMG_ATTRS + loading;
     const override = artSlot(id);
-    if (override) return '<img class="rc-art-img" src="' + override + '" alt="" draggable="false">';
+    if (override) return '<img class="rc-art-img" src="' + override + '" alt=""' + attrs + '>';
     const full = FULLBLEED[id];
-    if (full) return '<img class="rc-art-img rc-art-full" src="' + full + '" alt="" draggable="false">';
-    if (h.cardArtSrc) return '<img class="rc-art-img' + (h.artMode === 'sd' ? ' rc-art-sd' : '') + '" src="' + h.cardArtSrc + '" alt="" draggable="false">';
+    if (full) return '<img class="rc-art-img rc-art-full" src="' + full + '" alt=""' + attrs + '>';
+    if (h.cardArtSrc) return '<img class="rc-art-img' + (h.artMode === 'sd' ? ' rc-art-sd' : '') + '" src="' + h.cardArtSrc + '" alt=""' + attrs + '>';
     if (ART_BY_ID[id]) return ART_BY_ID[id].replace('<svg class="hero-svg', '<svg preserveAspectRatio="xMidYMid slice" class="hero-svg rc-svg hero-svg');
     return silhouetteSvg(h);
   }
 
-  function portraitHtml(id) {
+  function portraitHtml(id, opts) {
     const h = getHero(id);
     if (!h) return '';
+    const loading = (opts && opts.lazy) ? ' loading="lazy"' : '';
     const override = artSlot(id);
     if (h.portraitSrc) {
-      return '<img class="portrait-photo' + (h.artMode === 'sd' ? ' portrait-sd' : '') + '" src="' + h.portraitSrc + '" alt="" draggable="false">';
+      return '<img class="portrait-photo' + (h.artMode === 'sd' ? ' portrait-sd' : '') + '" src="' + h.portraitSrc + '" alt="" draggable="false" decoding="async"' + loading + '>';
     }
     if (override) {
-      return '<img class="portrait-photo" src="' + override + '" alt="" draggable="false">';
+      return '<img class="portrait-photo" src="' + override + '" alt="" draggable="false" decoding="async"' + loading + '>';
     }
     if (PORTRAIT_BY_ID[id]) return PORTRAIT_BY_ID[id];
     return silhouetteSvg(h);
@@ -1116,7 +1130,7 @@
   function fullPortraitHtml(id) {
     const src = FULLBLEED[id];
     if (!src) return portraitHtml(id);
-    return '<img class="portrait-photo portrait-full" src="' + src + '" alt="" draggable="false">';
+    return '<img class="portrait-photo portrait-full" src="' + src + '" alt="" width="480" height="384" draggable="false" decoding="async">';
   }
 
   function sdSpriteOf(id) {
