@@ -174,6 +174,8 @@
       : Math.min((vh - si.t - si.b) / 720, (vw - si.l - si.r) / 1280);
     const huSafe = Math.max(0.1, hu);
     if (lobbyFrame) lobbyFrame.style.setProperty('--hu', String(huSafe));
+    const lobbyLayerEl = $('lobbyLayer');
+    if (lobbyLayerEl) lobbyLayerEl.style.setProperty('--hu', String(huSafe));
     // safe-area insets: title frame is scaled by --fs (design px), the lobby
     // frame fills the real viewport unscaled, so it takes the insets in real px
     const inv = 1 / Math.max(0.1, s);

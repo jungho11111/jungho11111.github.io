@@ -1,0 +1,545 @@
+/* ═══════════════════════════════════════════════════════════════
+   VELDRIN KNIGHTS — Step 0.7 Hero Roster & Team Formation
+   • Full-viewport roster screen opened from the Lobby 영웅 / HERO card
+   • Rarity tabs (전체 · SSR · SR · R), element / equipped / sort groups, reset
+   • Live name search across the current locale + sort & direction toggle
+   • Hero cards framed by the official rarity frames
+     (assets/ui/frames/hero_card_1star.png ~ hero_card_7star.png)
+   • Click a hero → click Team Slot I~V to assign / swap (never duplicates)
+   • Slot I (Leader) is live-synced to the Winter Lobby centre hero + avatar
+   • Persistence: localStorage veldrin.roster.v1 (filters · sort · favorites)
+   ═══════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+
+  const H = global.VeldrinHeroes;
+  const I18n = global.VeldrinI18n;
+  const Audio = global.VeldrinAudio;
+  const STORE_KEY = 'veldrin.roster.v1';
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+  const SORT_KEYS = ['rarity', 'level', 'name', 'power'];
+  const SORT_LABEL = { rarity: 'rosterSortRarity', level: 'rosterSortLevel', name: 'rosterSortName', power: 'rosterSortPower' };
+  const EL_LABEL = { all: 'rosterElAll', fire: 'rosterElFire', water: 'rosterElWater', wind: 'rosterElWind', light: 'rosterElLight', dark: 'rosterElDark' };
+  const EQ_LABEL = { all: 'rosterEqAll', in: 'rosterEqIn', out: 'rosterEqOut' };
+  const LOCALE_TAG = { ko: 'ko', en: 'en', ja: 'ja', tw: 'zh-Hant' };
+
+  const STAR_D = 'M12 2.4l2.9 6.2 6.8.8-5 4.6 1.3 6.8L12 17.5 6 20.8l1.3-6.8-5-4.6 6.8-.8z';
+  const CROWN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.2 8.2 7.8 12 12 5l4.2 7 4.6-3.8-1.6 10.2H4.8z" fill="currentColor"/></svg>';
+  const EL_ICON = {
+    fire: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6c1.3 2.6 4.4 4.1 4.4 7.7a4.4 4.4 0 0 1-8.8 0c0-1.5.6-2.6 1.4-3.4.3 1.2 1 1.9 1.7 2.3-.3-2.7.6-5 1.3-6.6z" fill="currentColor"/><path d="M12 12.4c.9 1 1.9 1.7 1.9 3.1a1.9 1.9 0 0 1-3.8 0c0-1.4 1-2.1 1.9-3.1z" fill="#fff" opacity=".55"/></svg>',
+    water: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4c3 3.8 5.4 6.6 5.4 9.6a5.4 5.4 0 0 1-10.8 0c0-3 2.4-5.8 5.4-9.6z" fill="currentColor"/><path d="M9.4 12.4c0 2 1.1 3.4 2.9 3.9" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".6"/></svg>',
+    wind: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.6 9h9.6a2.9 2.9 0 1 0-2.9-2.9M3.6 13h12.8a2.9 2.9 0 1 1-2.9 2.9M5.6 17h5.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>',
+    light: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4l2.5 6.7 6.7 2.5-6.7 2.5L12 20.8l-2.5-6.7L2.8 11.6l6.7-2.5z" fill="currentColor"/></svg>',
+    dark: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.6 3.2a8.6 8.6 0 1 0 6.2 14.6A9.4 9.4 0 0 1 14.6 3.2z" fill="currentColor"/></svg>'
+  };
+
+  let isOpen = false;
+  let bound = false;
+  let els = {};
+  let selectedHero = null;   // hero id highlighted in the grid
+  let armedSlot = -1;        // slot index waiting for a hero pick
+  let openGroup = '';        // accordion: '' | 'element' | 'equipped' | 'sort'
+  let localChange = false;   // true while we call VeldrinHeroes.setSlot ourselves
+  let state = loadState();
+
+  function $(id) { return document.getElementById(id); }
+  function lang() { return (I18n && I18n.lang) || document.documentElement.dataset.lang || 'ko'; }
+  function t(key) { return I18n ? I18n.t(key) : key; }
+  function fmt(tpl, vars) {
+    return String(tpl).replace(/\{(\w+)\}/g, function (m, k) { return vars && vars[k] != null ? vars[k] : m; });
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function buzz(ms) {
+    try {
+      const st = global.__veldrin && global.__veldrin.state;
+      if (st && st.haptics && typeof navigator.vibrate === 'function') navigator.vibrate(ms || 16);
+    } catch (e) { /* ignore */ }
+  }
+  function sfxClick() { try { Audio.click(); } catch (e) { /* ignore */ } buzz(16); }
+  function sfxChime() { try { Audio.chime(); } catch (e) { /* ignore */ } buzz(20); }
+  function toast(msg) {
+    try { if (global.__veldrin && typeof global.__veldrin.toast === 'function') global.__veldrin.toast(msg); } catch (e) { /* ignore */ }
+  }
+
+  /* ── persisted filter / sort / favorite state ─────────────────── */
+  function defaultState() {
+    return { v: 1, rarity: 'all', element: 'all', equipped: 'all', sortBy: 'rarity', sortDir: 'desc', favorites: [], search: '' };
+  }
+  function loadState() {
+    const d = defaultState();
+    let raw = null;
+    try { raw = JSON.parse(global.localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { raw = null; }
+    if (!raw || typeof raw !== 'object') return d;
+    if (['all', 'SSR', 'SR', 'R'].indexOf(raw.rarity) >= 0) d.rarity = raw.rarity;
+    if (['all'].concat(H.ELEMENTS).indexOf(raw.element) >= 0) d.element = raw.element;
+    if (['all', 'in', 'out'].indexOf(raw.equipped) >= 0) d.equipped = raw.equipped;
+    if (SORT_KEYS.indexOf(raw.sortBy) >= 0) d.sortBy = raw.sortBy;
+    if (raw.sortDir === 'asc' || raw.sortDir === 'desc') d.sortDir = raw.sortDir;
+    if (Array.isArray(raw.favorites)) {
+      const seen = {};
+      for (let i = 0; i < raw.favorites.length; i++) {
+        const id = raw.favorites[i];
+        if (H.getHero(id) && !seen[id]) { seen[id] = true; d.favorites.push(id); }
+      }
+    }
+    return d;
+  }
+  function saveState() {
+    try {
+      global.localStorage.setItem(STORE_KEY, JSON.stringify({
+        v: 1, rarity: state.rarity, element: state.element, equipped: state.equipped,
+        sortBy: state.sortBy, sortDir: state.sortDir, favorites: state.favorites
+      }));
+    } catch (e) { /* private mode */ }
+  }
+  function isFavorite(id) { return state.favorites.indexOf(id) >= 0; }
+
+  /* ── filtering & sorting ──────────────────────────────────────── */
+  function teamMap() {
+    const map = {};
+    H.getTeamSlots().forEach(function (id) { if (id) map[id] = true; });
+    return map;
+  }
+  function matchesSearch(h, q) {
+    if (!q) return true;
+    const needle = q.toLowerCase();
+    const names = [h.id, H.shortName(h.id, lang()), H.displayName(h.id, lang())];
+    if (h.short) Object.keys(h.short).forEach(function (k) { names.push(h.short[k]); });
+    if (h.names) Object.keys(h.names).forEach(function (k) { names.push(h.names[k]); });
+    for (let i = 0; i < names.length; i++) {
+      if (names[i] && String(names[i]).toLowerCase().indexOf(needle) >= 0) return true;
+    }
+    return false;
+  }
+  function collator() {
+    try { return new Intl.Collator(LOCALE_TAG[lang()] || 'en', { numeric: true, sensitivity: 'base' }); }
+    catch (e) { return { compare: function (a, b) { return String(a) < String(b) ? -1 : (String(a) > String(b) ? 1 : 0); } }; }
+  }
+  function filteredSorted() {
+    const q = (state.search || '').trim();
+    const team = teamMap();
+    const list = H.getOwnedIds().filter(function (id) {
+      const h = H.getHero(id);
+      if (!h) return false;
+      if (state.rarity !== 'all' && h.rarity !== state.rarity) return false;
+      if (state.element !== 'all' && h.element !== state.element) return false;
+      if (state.equipped === 'in' && !team[id]) return false;
+      if (state.equipped === 'out' && team[id]) return false;
+      return matchesSearch(h, q);
+    });
+    const dir = state.sortDir === 'asc' ? 1 : -1;
+    const order = {};
+    H.getOwnedIds().forEach(function (id, i) { order[id] = i; });
+    const cmp = state.sortBy === 'name' ? collator() : null;
+    list.sort(function (a, b) {
+      const ha = H.getHero(a), hb = H.getHero(b);
+      let d = 0;
+      if (state.sortBy === 'rarity') {
+        d = H.rarityRank(ha.rarity) - H.rarityRank(hb.rarity);
+        if (d === 0) d = ha.stars - hb.stars;
+        if (d === 0) d = ha.power - hb.power;
+      } else if (state.sortBy === 'level') {
+        d = ha.level - hb.level;
+        if (d === 0) d = ha.power - hb.power;
+      } else if (state.sortBy === 'power') {
+        d = ha.power - hb.power;
+      } else if (state.sortBy === 'name') {
+        d = cmp.compare(H.shortName(a, lang()), H.shortName(b, lang()));
+      }
+      d = d * dir;
+      if (d === 0) d = order[a] - order[b];
+      return d;
+    });
+    return list;
+  }
+
+  /* ── painting ─────────────────────────────────────────────────── */
+  function paintResources() {
+    const r = H.getResources();
+    if (els.gold) els.gold.textContent = Number(r.gold).toLocaleString('en-US');
+    if (els.gems) els.gems.textContent = Number(r.gems).toLocaleString('en-US');
+  }
+  function paintCounts() {
+    const c = H.getRosterCounts();
+    if (els.countAll) els.countAll.textContent = String(c.all);
+    if (els.countSSR) els.countSSR.textContent = String(c.SSR);
+    if (els.countSR) els.countSR.textContent = String(c.SR);
+    if (els.countR) els.countR.textContent = String(c.R);
+    const txt = c.all + ' / ' + H.ROSTER_MAX;
+    if (els.owned) els.owned.textContent = txt;
+    if (els.count) els.count.textContent = txt;
+  }
+  function paintRail() {
+    els.view.querySelectorAll('.rail-tab').forEach(function (btn) {
+      const on = btn.getAttribute('data-rarity') === state.rarity;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('#railElementOpts .opt-chip').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.getAttribute('data-element') === state.element);
+    });
+    document.querySelectorAll('#railEquippedOpts .opt-chip').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.getAttribute('data-equipped') === state.equipped);
+    });
+    document.querySelectorAll('#railSortOpts .opt-chip').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.getAttribute('data-sort') === state.sortBy);
+    });
+    els.railElementVal.textContent = t(EL_LABEL[state.element] || 'rosterElAll');
+    els.railEquippedVal.textContent = t(EQ_LABEL[state.equipped] || 'rosterEqAll');
+    els.railSortVal.textContent = t(SORT_LABEL[state.sortBy] || 'rosterSortRarity');
+    els.sortSelect.value = state.sortBy;
+    els.dir.setAttribute('data-dir', state.sortDir);
+    const dirKey = state.sortDir === 'asc' ? 'rosterSortAsc' : 'rosterSortDesc';
+    els.dir.setAttribute('aria-label', t(dirKey));
+    els.dir.setAttribute('title', t(dirKey));
+    ['element', 'equipped', 'sort'].forEach(function (g) {
+      const key = g.charAt(0).toUpperCase() + g.slice(1);
+      const btn = els['rail' + key + 'Btn'];
+      const opts = els['rail' + key + 'Opts'];
+      const open = openGroup === g;
+      btn.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      opts.hidden = !open;
+    });
+  }
+  function starsHtml(n) {
+    let s = '';
+    for (let i = 0; i < n; i++) s += '<svg class="st" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + STAR_D + '"/></svg>';
+    return s;
+  }
+  function cardHtml(h) {
+    const inSlot = H.getTeamSlotOf(h.id);
+    const el = H.elementMeta(h.element);
+    const name = H.shortName(h.id, lang());
+    const fav = isFavorite(h.id);
+    const cls = 'rcard' + (inSlot >= 0 ? ' is-team' : '') + (selectedHero === h.id ? ' is-selected' : '') + (fav ? ' is-fav' : '');
+    const aria = fmt(t('rosterCardAria'), { name: name, rarity: h.rarity, level: h.level });
+    return '<div class="' + cls + '" data-hero="' + h.id + '" data-stars="' + h.stars + '" data-rarity="' + h.rarity + '" data-element="' + h.element + '" role="listitem">' +
+      '<button class="rcard-btn" type="button" data-hero="' + h.id + '" aria-pressed="' + (selectedHero === h.id ? 'true' : 'false') + '" aria-label="' + esc(aria) + '" title="' + esc(aria) + '">' +
+        '<span class="rc-frame" aria-hidden="true"></span>' +
+        '<span class="rc-art">' + H.cardArtHtml(h.id) + '<span class="rc-shade" aria-hidden="true"></span></span>' +
+        '<span class="rc-stars" aria-hidden="true">' + starsHtml(h.stars) + '</span>' +
+        '<span class="rc-el el-' + h.element + '" style="--el:' + el.badge + '" aria-hidden="true">' + (EL_ICON[h.element] || EL_ICON.light) + '</span>' +
+        (inSlot >= 0
+          ? '<span class="rc-team' + (inSlot === 0 ? ' is-leader' : '') + '" aria-hidden="true">' + (inSlot === 0 ? CROWN_SVG : '') + '<b>' + ROMAN[inSlot] + '</b></span>'
+          : '') +
+        '<span class="rc-band">' +
+          '<span class="rc-lv">Lv.' + h.level + '</span>' +
+          '<span class="rc-name">' + esc(name) + '</span>' +
+        '</span>' +
+      '</button>' +
+      '<button class="rc-fav' + (fav ? ' is-on' : '') + '" type="button" data-fav="' + h.id + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + esc(t('rosterFav')) + '" title="' + esc(t('rosterFav')) + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + STAR_D + '"/></svg>' +
+      '</button>' +
+    '</div>';
+  }
+  function renderGrid() {
+    const list = filteredSorted();
+    els.grid.classList.toggle('is-picking', armedSlot >= 0);
+    els.grid.innerHTML = list.map(function (id) { return cardHtml(H.getHero(id)); }).join('');
+    els.empty.hidden = list.length > 0;
+    els.grid.hidden = list.length === 0;
+  }
+  function slotHtml(index, heroId) {
+    const hero = H.getHero(heroId);
+    if (!hero) return '';
+    const name = H.shortName(heroId, lang());
+    const leader = index === 0;
+    const cls = 'dock-slot' + (leader ? ' is-leader' : '') + (armedSlot === index ? ' is-target' : '') + (selectedHero ? ' is-ready' : '');
+    const ariaLabel = (leader ? t('rosterLeader') + ' · ' : '') + name + ' · Lv.' + hero.level;
+    return '<button class="' + cls + '" type="button" data-slot="' + index + '" aria-label="' + esc(ariaLabel) + '" title="' + esc(name + ' · Lv.' + hero.level) + '">' +
+      '<span class="ds-medal">' +
+        '<span class="ds-art">' + H.portraitHtml(heroId) + '</span>' +
+        (leader ? '<span class="ds-crown" aria-hidden="true">' + CROWN_SVG + '</span>' : '') +
+        '<span class="ds-num" aria-hidden="true">' + ROMAN[index] + '</span>' +
+      '</span>' +
+      '<span class="ds-name">' + esc(name) + '</span>' +
+    '</button>';
+  }
+  function renderDock() {
+    const slots = H.getTeamSlots();
+    let html = '';
+    for (let i = 0; i < H.TEAM_SIZE; i++) html += slotHtml(i, slots[i]);
+    els.dockSlots.innerHTML = html;
+    els.dockPower.textContent = Number(H.getTeamPower()).toLocaleString('en-US');
+    paintHint();
+  }
+  function paintHint() {
+    let key = 'rosterSelectHint';
+    if (selectedHero) key = 'rosterAssignHint';
+    else if (armedSlot >= 0) key = 'rosterPickHint';
+    els.dockHint.textContent = t(key);
+    els.dockHint.classList.toggle('is-active', key !== 'rosterSelectHint');
+  }
+  function renderAll() {
+    paintResources();
+    paintCounts();
+    paintRail();
+    renderGrid();
+    renderDock();
+  }
+  function updateI18nFields() {
+    if (els.search) {
+      els.search.placeholder = t('rosterSearchPlaceholder');
+      els.search.setAttribute('aria-label', t('rosterSearchAria'));
+    }
+    if (els.dockSlots) els.dockSlots.setAttribute('aria-label', t('rosterCurrentTeam'));
+  }
+
+  /* ── assignment flow ──────────────────────────────────────────── */
+  function assign(heroId, slotIndex) {
+    const hero = H.getHero(heroId);
+    if (!hero) return;
+    localChange = true;
+    const changed = H.setSlot(slotIndex, heroId);
+    localChange = false;
+    if (!changed) {
+      sfxClick();
+      toast(t('rosterSameHero'));
+      selectedHero = null; armedSlot = -1;
+      renderGrid(); renderDock();
+      return;
+    }
+    const name = H.shortName(heroId, lang());
+    sfxChime();
+    toast(fmt(t(slotIndex === 0 ? 'rosterLeaderPlaced' : 'rosterPlaced'), { name: name, slot: ROMAN[slotIndex] }));
+    selectedHero = null; armedSlot = -1;
+    renderAll();
+  }
+  function onHeroPick(id) {
+    if (!H.getHero(id)) return;
+    if (armedSlot >= 0) { assign(id, armedSlot); return; }
+    sfxClick();
+    selectedHero = (selectedHero === id) ? null : id;
+    renderGrid(); renderDock();
+  }
+  function onSlotClick(index) {
+    if (index < 0 || index >= H.TEAM_SIZE) return;
+    if (selectedHero) { assign(selectedHero, index); return; }
+    sfxClick();
+    armedSlot = (armedSlot === index) ? -1 : index;
+    renderGrid(); renderDock();
+  }
+  function toggleFav(btn) {
+    const id = btn.getAttribute('data-fav');
+    if (!H.getHero(id)) return;
+    const i = state.favorites.indexOf(id);
+    let on;
+    if (i >= 0) { state.favorites.splice(i, 1); on = false; } else { state.favorites.push(id); on = true; }
+    saveState();
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const card = btn.parentNode;
+    if (card) card.classList.toggle('is-fav', on);
+    toast(t(on ? 'rosterFavOn' : 'rosterFavOff'));
+  }
+  function resetFilters() {
+    state.rarity = 'all'; state.element = 'all'; state.equipped = 'all';
+    state.sortBy = 'rarity'; state.sortDir = 'desc'; state.search = '';
+    openGroup = '';
+    if (els.search) els.search.value = '';
+    saveState();
+    renderAll();
+    toast(t('rosterResetDone'));
+  }
+
+  /* ── open / close ─────────────────────────────────────────────── */
+  function open() {
+    if (isOpen) return;
+    if (!bound) init();
+    isOpen = true;
+    selectedHero = null; armedSlot = -1; openGroup = '';
+    renderAll();
+    els.view.removeAttribute('inert');
+    try { els.view.inert = false; } catch (e) { /* ignore */ }
+    els.view.setAttribute('aria-hidden', 'false');
+    void els.view.offsetWidth;
+    els.view.classList.add('is-open');
+    if (els.lobbyFrame) {
+      els.lobbyFrame.setAttribute('inert', '');
+      try { els.lobbyFrame.inert = true; } catch (e) { /* ignore */ }
+    }
+    document.body.classList.add('roster-open');
+    setTimeout(function () {
+      try { els.back.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }, 140);
+  }
+  function el(e) { return e; }
+  function el(e) { return e; }
+  function close(immediate) {
+    if (!isOpen) return;
+    isOpen = false;
+    selectedHero = null; armedSlot = -1;
+    els.view.classList.remove('is-open');
+    els.view.setAttribute('aria-hidden', 'true');
+    els.view.setAttribute('inert', '');
+    try { els.view.inert = true; } catch (e) { /* ignore */ }
+    if (els.lobbyFrame) {
+      els.lobbyFrame.removeAttribute('inert');
+      try { els.lobbyFrame.inert = false; } catch (e) { /* ignore */ }
+    }
+    document.body.classList.remove('roster-open');
+    if (!immediate) {
+      try {
+        const nav = $('navHeroes');
+        if (nav) nav.focus({ preventScroll: true });
+      } catch (e) { /* ignore */ }
+    }
+  }
+  function toggle() { if (isOpen) close(); else open(); }
+
+  /* ── bindings ─────────────────────────────────────────────────── */
+  function init() {
+    if (bound) return;
+    bound = true;
+    els = {
+      view: $('rosterView'),
+      lobbyFrame: $('lobbyFrame'),
+      back: $('rosterBack'),
+      search: $('rosterSearch'),
+      sortSelect: $('rosterSort'),
+      dir: $('rosterDir'),
+      owned: $('rosterOwned'),
+      count: $('rosterCount'),
+      gold: $('rosterGold'),
+      gems: $('rosterGems'),
+      countAll: $('countAll'), countSSR: $('countSSR'), countSR: $('countSR'), countR: $('countR'),
+      railElementBtn: $('railElementBtn'), railElementOpts: $('railElementOpts'), railElementVal: $('railElementVal'),
+      railEquippedBtn: $('railEquippedBtn'), railEquippedOpts: $('railEquippedOpts'), railEquippedVal: $('railEquippedVal'),
+      railSortBtn: $('railSortBtn'), railSortOpts: $('railSortOpts'), railSortVal: $('railSortVal'),
+      reset: $('rosterReset'),
+      grid: $('rosterGrid'),
+      empty: $('rosterEmpty'),
+      dockSlots: $('dockSlots'),
+      dockPower: $('dockPower'),
+      dockHint: $('dockHint')
+    };
+    if (!els.view) return;
+
+    updateI18nFields();
+
+    els.back.addEventListener('click', function () { sfxClick(); close(); });
+
+    // rarity tabs
+    els.view.querySelectorAll('.rail-tab').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const v = btn.getAttribute('data-rarity');
+        if (state.rarity === v) { sfxClick(); return; }
+        sfxClick();
+        state.rarity = v;
+        saveState();
+        renderAll();
+      });
+    });
+
+    // accordion groups
+    function bindGroup(name) {
+      const btn = els['rail' + name + 'Btn'];
+      const opts = els['rail' + name + 'Opts'];
+      btn.addEventListener('click', function () {
+        sfxClick();
+        const g = name.toLowerCase();
+        openGroup = (openGroup === g) ? '' : g;
+        paintRail();
+      });
+      opts.addEventListener('click', function (e) {
+        const chip = e.target.closest ? e.target.closest('.opt-chip') : null;
+        if (!chip) return;
+        sfxClick();
+        if (chip.hasAttribute('data-element')) state.element = chip.getAttribute('data-element');
+        else if (chip.hasAttribute('data-equipped')) state.equipped = chip.getAttribute('data-equipped');
+        else if (chip.hasAttribute('data-sort')) state.sortBy = chip.getAttribute('data-sort');
+        openGroup = '';
+        saveState();
+        renderAll();
+      });
+    }
+    bindGroup('Element');
+    bindGroup('Equipped');
+    bindGroup('Sort');
+
+    els.reset.addEventListener('click', function () { sfxClick(); resetFilters(); });
+
+    // search
+    els.search.addEventListener('input', function () {
+      state.search = els.search.value || '';
+      renderGrid();
+    });
+
+    // top sort select + direction toggle
+    els.sortSelect.addEventListener('change', function () {
+      if (SORT_KEYS.indexOf(els.sortSelect.value) < 0) return;
+      sfxClick();
+      state.sortBy = els.sortSelect.value;
+      saveState();
+      renderAll();
+    });
+    els.dir.addEventListener('click', function () {
+      sfxClick();
+      state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      saveState();
+      renderAll();
+    });
+
+    // grid: hero pick + favorite toggle (delegation)
+    els.grid.addEventListener('click', function (e) {
+      const fav = e.target.closest ? e.target.closest('.rc-fav') : null;
+      if (fav) { e.stopPropagation(); sfxClick(); toggleFav(fav); return; }
+      const card = e.target.closest ? e.target.closest('.rcard-btn') : null;
+      if (!card) return;
+      onHeroPick(card.getAttribute('data-hero'));
+    });
+
+    // dock slots (delegation)
+    els.dockSlots.addEventListener('click', function (e) {
+      const slot = e.target.closest ? e.target.closest('.dock-slot') : null;
+      if (!slot) return;
+      onSlotClick(parseInt(slot.getAttribute('data-slot'), 10));
+    });
+
+    // Escape closes the roster (when no modal is stacked on top)
+    document.addEventListener('keydown', function (e) {
+      if (!isOpen) return;
+      if (e.key === 'Escape' && !(global.__veldrin && global.__veldrin.modal)) {
+        e.preventDefault();
+        sfxClick();
+        close();
+      }
+    });
+
+    // hero registry events (external swaps, resets)
+    H.subscribe(function (ev) {
+      if (localChange) return;
+      if (ev.type === 'hero' || ev.type === 'reset') {
+        renderAll();
+      }
+    });
+
+    // language switched (Settings modal)
+    document.addEventListener('veldrin:lang', function () {
+      updateI18nFields();
+      renderAll();
+    });
+
+    renderAll();
+  }
+
+  global.VeldrinRoster = {
+    init: init,
+    open: open,
+    close: close,
+    toggle: toggle,
+    get isOpen() { return isOpen; },
+    refresh: function () { if (bound) renderAll(); }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})(window);

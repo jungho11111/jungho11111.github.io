@@ -384,8 +384,12 @@
       }, 120);
     });
 
-    // left cards
-    els.navHeroes.addEventListener('click', function () { sfxClick(); openHeroModal(); });
+    // left cards — 영웅 opens the Step 0.7 full-viewport Hero Roster
+    els.navHeroes.addEventListener('click', function () {
+      sfxClick();
+      if (global.VeldrinRoster && typeof global.VeldrinRoster.open === 'function') global.VeldrinRoster.open();
+      else openHeroModal();
+    });
     els.navSummon.addEventListener('click', function () { sfxClick(); openNotice('summon'); });
     els.navShop.addEventListener('click', function () { sfxClick(); openNotice('shop'); });
     els.navGuild.addEventListener('click', function () { sfxClick(); openNotice('guild'); });
@@ -438,7 +442,8 @@
     // hero registry events → live swap everywhere
     H.subscribe(function (ev) {
       if (ev.type === 'hero') {
-        renderHero({ animate: true, resetBubble: true });
+        // Slot I (Leader) drives the lobby stage + avatar; other slots stay in the roster
+        if (ev.leaderChanged !== false) renderHero({ animate: true, resetBubble: true });
       } else if (ev.type === 'nickname') {
         paintNickname();
       } else if (ev.type === 'reset') {
@@ -467,6 +472,7 @@
     paintNickname();
     buildHeroCards();
     renderHero({ animate: false });
+    if (global.VeldrinRoster && typeof global.VeldrinRoster.refresh === 'function') global.VeldrinRoster.refresh();
     try { if (LobbyFX) LobbyFX.start(); } catch (e) { /* ignore */ }
     clearInterval(energyTimer);
     energyTimer = setInterval(function () {
@@ -476,6 +482,7 @@
 
   function leave() {
     entered = false;
+    if (global.VeldrinRoster && typeof global.VeldrinRoster.close === 'function') global.VeldrinRoster.close(true);
     clearInterval(energyTimer);
     energyTimer = 0;
     try { if (LobbyFX) LobbyFX.stop(); } catch (e) { /* ignore */ }

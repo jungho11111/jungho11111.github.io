@@ -1,6 +1,6 @@
-# VELDRIN KNIGHTS — v0.1.0 (Steps 0.1 – 0.6)
+# VELDRIN KNIGHTS — v0.1.0 (Steps 0.1 – 0.7)
 
-Static HTML5 / CSS3 / Vanilla JS title screen + **Step 0.6 Winter Moonlight Shrine Lobby**, served from GitHub Pages:
+Static HTML5 / CSS3 / Vanilla JS title screen + **Step 0.6 Winter Moonlight Shrine Lobby** + **Step 0.7 Hero Roster & Team Formation**, served from GitHub Pages:
 **https://jungho11111.github.io/veldrin/**
 
 ## Scope
@@ -43,6 +43,34 @@ Static HTML5 / CSS3 / Vanilla JS title screen + **Step 0.6 Winter Moonlight Shri
     scaling set by `resizeFrame()`, so 20:9 phones get zero 16:9 letterbox; HUD hugs real edges + safe-area insets.
     On compact landscape phones (≤600px tall) the HUD unit is boosted (design height 514.3 units) for enlarged thumb-friendly
     buttons (~1.3–1.6×), and the speech bubble stays anchored left of the center hero with clear air from the `길드` card.
+- **Step 0.7 Hero Roster & Team Formation (`영웅 보유 목록`, 0 extra AI images)**:
+  - Clicking the Lobby **영웅 / HERO** card opens the full-viewport (`100vw × 100dvh` + safe-area) **Hero Roster** with a smooth
+    transition; the top-left **← Lobby** button returns to the Winter Lobby keeping the current Slot I hero.
+  - **Top bar**: back button, `영웅 보유 목록` title + `보유 영웅 18 / 24` subtitle, live name **search** (matches the current
+    locale + every locale variant), **sort dropdown** (Rarity / Level / Name / Power) with asc/desc direction toggle, roster
+    count pill (`18 / 24`), and compact Gold / Gems pills (≥1400px wide).
+  - **Left filter rail**: rarity tabs `전체 · SSR · SR · R` with live counts (18 / 6 / 7 / 5); accordion groups **속성**
+    (All / Fire / Water / Wind / Light / Dark), **장착** (All / In Team / Unassigned) and **정렬** (typo `징렬` fixed → `정렬`,
+    synced with the top sort dropdown); **초기화** resets every filter, sort and search.
+  - **Hero card grid**: 6 columns on desktop, 5 columns on compact phone landscape (`915×412`). Each card is framed by the
+    user's official rarity frames copied to `assets/ui/frames/hero_card_1star.png` ~ `hero_card_7star.png`
+    (R = 3★, SR = 4★/5★, SSR = 6★/7★). Cards show portrait art (real `icon-512.png` art for 유키히메, existing illustrated art
+    for 설화 · 하루, clean element-tinted placeholder silhouettes for the other 15 holders — zero broken images), element
+    badge, star row, `Lv.` + live localized name, favorite star toggle and a gold **Team Slot badge (`I`~`V`, crown for `I`)**.
+  - **18 owned holders / 24 capacity** (`yukihime · seolhwa · haru · himura · kaguya · mizuha · tsukiyo · shirasaki · sakura ·
+    kurone · aoi · momo · midori · kaede · akane · yukino · neko · nami`), every hero localized in ko · en · ja · tw with
+    lobby dialogue lines.
+  - **Hero → Slot assignment flow**: click/tap a hero to highlight it (dock slots pulse gold), then click any Team Slot
+    `I`~`V` to assign or swap; or click a slot first, then pick a hero. Swapping never duplicates a hero (the outgoing hero
+    trades places with the incoming one).
+  - **Bottom `현재 팀` dock**: 5 ornate medallion slots `I · II · III · IV · V` (leader crown on `I`) + live **전투력** total.
+    **Slot I is the Lobby leader**: `teamSlots[0]` is live-synced to `localStorage` (`veldrin.lobby.v1`), the Lobby centre
+    stage art, profile avatar and dialogue bubble — tapping `←` shows the new leader immediately.
+  - **Persistence**: `veldrin.roster.v1` stores rarity / element / equipped filters, sort key + direction and favorites;
+    `veldrin.lobby.v1` migrates older 3-slot teams to a clean 5-slot permutation (no duplicates).
+  - **Localization**: every label, filter tab, sort option, empty state, aria-label and tooltip uses the existing `i18n`
+    system (ko / en / ja / tw) with zero hardcoded Korean in EN.
+  - **Explicitly excluded**: no VIP, no event banner, no limited-summon banner.
 - **Automatic landscape fullscreen**: `manifest.json` is `display: fullscreen` + `orientation: landscape`; on the first
   touch/mobile gesture and on `GAME START` (any device) the app best-effort calls
   `requestFullscreen({ navigationUI: 'hide' })` (+ `webkitRequestFullscreen` fallback) and `screen.orientation.lock('landscape')`,
@@ -70,6 +98,7 @@ veldrin/
 └─ assets/
    ├─ ui/               approved 17-asset global UI pack as WebP: btn_hero/gacha/shop/guild/adventure.webp,
    │                     ico_gold/gem/energy/mail/settings/menu/attendance/quest/friend/codex/ranking/chat.webp
+   ├─ ui/frames/        official rarity card frames hero_card_1star.png ~ hero_card_7star.png (240×320)
    ├─ bg_title.webp (1920) · bg_title-960.webp · bg_title.jpg fallback
    ├─ logo.webp (1600×812 RGBA cut-out of the CI logo)
    ├─ icon-192.png · icon-512.png · apple-touch-icon.png · favicon-16.png
@@ -90,7 +119,18 @@ const ART_SLOTS = {
 };
 ```
 
-Layout, art-mode badges, portrait, speech bubble and QC labels stay wired automatically.
+Layout, art-mode badges, portrait, speech bubble and QC labels stay wired automatically. The same one-line slot works for
+any of the 18 Step 0.7 roster ids (e.g. `ART_SLOTS.heroes.kaguya = 'assets/heroes/kaguya.webp'`) — roster cards, dock
+medallions, portrait avatar and the Lobby stage all pick it up at once.
+
+## Step 0.7 QA
+`../_qa/capture_veldrin_roster.py` (untracked) drives the live/local build through the roster: 71 checks covering the
+full-viewport transition, official frames per star tier, rarity tabs (SSR/SR/R), element/equipped/sort groups + typo fix,
+reset, Korean/English live search + empty state, sort + direction toggle, favorites/filters/team persistence across reload,
+hero→Slot I~V assign & swap (no duplicates), Slot I live-sync back to the Lobby hero + avatar, EN zero-Korean text, JA/TW
+live text, compact 915×412 @2x layout (5-col grid, zero overflow/overlap), and zero console/page/request errors.
+Deliverable screenshots in `_qa/`: `veldrin_heroes_ultrawide.png`, `veldrin_heroes_desktop.png`, `veldrin_heroes_en.png`,
+`veldrin_heroes_slot1_synced.png`.
 
 ## Local preview
 ```
