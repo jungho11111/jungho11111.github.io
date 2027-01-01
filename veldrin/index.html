@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko" data-quality="high">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <title>VELDRIN KNIGHTS</title>
+  <meta name="description" content="벚꽃과 여우불이 감도는 신사 — VELDRIN KNIGHTS v0.1.0 타이틀 화면">
+  <meta name="theme-color" content="#070a1c">
+  <meta name="color-scheme" content="dark">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="favicon-32.png" sizes="32x32">
+  <link rel="icon" type="image/png" href="assets/favicon-16.png" sizes="16x16">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VELDRIN">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VELDRIN KNIGHTS">
+  <meta property="og:title" content="VELDRIN KNIGHTS">
+  <meta property="og:description" content="벚꽃과 여우불이 감도는 신사 — VELDRIN KNIGHTS v0.1.0 타이틀 화면">
+  <meta property="og:url" content="https://jungho11111.github.io/veldrin/">
+  <meta property="og:image" content="https://jungho11111.github.io/veldrin/assets/icon-512.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:image:alt" content="VELDRIN KNIGHTS app icon">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="VELDRIN KNIGHTS">
+  <meta name="twitter:description" content="벚꽃과 여우불이 감도는 신사 — VELDRIN KNIGHTS v0.1.0 타이틀 화면">
+  <meta name="twitter:image" content="https://jungho11111.github.io/veldrin/assets/icon-512.png">
+
+  <link rel="preload" as="image" href="assets/bg_title.webp" imagesrcset="assets/bg_title-960.webp 960w, assets/bg_title.webp 1920w" imagesizes="100vw" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/logo.webp" type="image/webp">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- Shared SVG paint servers (kept rendered so every modal can reference them) -->
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="goldStroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3d0"/>
+      <stop offset="0.45" stop-color="#eccf83"/>
+      <stop offset="0.72" stop-color="#b8862f"/>
+      <stop offset="1" stop-color="#f1d891"/>
+    </linearGradient>
+    <linearGradient id="goldStroke2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3d0"/>
+      <stop offset="0.5" stop-color="#e8c877"/>
+      <stop offset="1" stop-color="#a8782a"/>
+    </linearGradient>
+    <linearGradient id="goldFill" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0" stop-color="#fff8e0"/>
+      <stop offset="0.4" stop-color="#f1d68c"/>
+      <stop offset="0.72" stop-color="#c08e36"/>
+      <stop offset="1" stop-color="#f6e3a8"/>
+    </linearGradient>
+  </defs>
+</svg>
+<div id="stage" class="stage">
+
+  <!-- ── Living background ─────────────────────────────── -->
+  <div class="bg-wrap" id="bgWrap" aria-hidden="true">
+    <picture>
+      <source type="image/webp" srcset="assets/bg_title-960.webp 960w, assets/bg_title.webp 1920w" sizes="100vw">
+      <img class="bg-img" id="bgImg" src="assets/bg_title.jpg" alt="" draggable="false" decoding="async" fetchpriority="high">
+    </picture>
+    <div class="ambient-lights">
+      <span class="light light-shrine"></span>
+      <span class="light light-fox"></span>
+      <span class="light light-lantern"></span>
+    </div>
+  </div>
+  <div class="scrim scrim-left" aria-hidden="true"></div>
+  <div class="scrim scrim-vignette" aria-hidden="true"></div>
+  <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Portrait hint (lives outside the scaled frame so it stays legible) -->
+  <div class="rotate-hint" aria-hidden="true">
+    <svg viewBox="0 0 24 24" focusable="false">
+      <rect x="7" y="2.5" width="10" height="19" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M19.5 8.5a8 8 0 0 1 0 7M4.5 15.5a8 8 0 0 1 0-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <span data-i18n="rotateHint">가로로 돌리면 더 넓게 즐길 수 있어요</span>
+  </div>
+
+  <!-- ── 16:9 design frame (scaled to fit any viewport) ── -->
+  <div class="frame" id="frame">
+
+    <!-- Top-left: Settings orb -->
+    <button class="orb" id="btnSettings" type="button" aria-haspopup="dialog" aria-controls="modalSettings" aria-label="설정" data-i18n-aria="settings" title="설정" data-i18n-title="settings">
+      <span class="orb-ring" aria-hidden="true"></span>
+      <svg class="orb-gear" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path fill="url(#goldFill)" fill-rule="evenodd" stroke="#5a3d13" stroke-width="0.4" stroke-linejoin="round" d="M8.63 5.24 L9.23 4.98 L9.86 4.76 L10.49 4.60 L10.58 1.90 L11.53 1.81 L12.47 1.81 L13.42 1.90 L13.51 4.60 L13.76 4.66 L14.40 4.84 L15.01 5.08 L15.60 5.36 L16.17 5.70 L18.14 3.85 L18.87 4.46 L19.54 5.13 L20.15 5.86 L18.30 7.83 L18.44 8.06 L18.76 8.63 L19.02 9.23 L19.24 9.86 L19.40 10.49 L22.10 10.58 L22.19 11.53 L22.19 12.47 L22.10 13.42 L19.40 13.51 L19.34 13.76 L19.16 14.40 L18.92 15.01 L18.64 15.60 L18.30 16.17 L20.15 18.14 L19.54 18.87 L18.87 19.54 L18.14 20.15 L16.17 18.30 L15.94 18.44 L15.37 18.76 L14.77 19.02 L14.14 19.24 L13.51 19.40 L13.42 22.10 L12.47 22.19 L11.53 22.19 L10.58 22.10 L10.49 19.40 L10.24 19.34 L9.60 19.16 L8.99 18.92 L8.40 18.64 L7.83 18.30 L5.86 20.15 L5.13 19.54 L4.46 18.87 L3.85 18.14 L5.70 16.17 L5.56 15.94 L5.24 15.37 L4.98 14.77 L4.76 14.14 L4.60 13.51 L1.90 13.42 L1.81 12.47 L1.81 11.53 L1.90 10.58 L4.60 10.49 L4.66 10.24 L4.84 9.60 L5.08 8.99 L5.36 8.40 L5.70 7.83 L3.85 5.86 L4.46 5.13 L5.13 4.46 L5.86 3.85 L7.83 5.70 L8.46 5.33 L9.11 5.02 L9.79 4.78 L10.49 4.60 Z M15.15 12.00 L14.91 10.79 L14.23 9.77 L13.21 9.09 L12.00 8.85 L10.79 9.09 L9.77 9.77 L9.09 10.79 L8.85 12.00 L9.09 13.21 L9.77 14.23 L10.79 14.91 L12.00 15.15 L13.21 14.91 L14.23 14.23 L14.91 13.21 Z"/>
+        <circle cx="12" cy="12" r="5.2" fill="none" stroke="rgba(90,61,19,0.55)" stroke-width="0.55"/>
+      </svg>
+    </button>
+
+    <!-- Top-right: language pill -->
+    <button class="lang-pill" id="btnLang" type="button" aria-label="Language" data-i18n-aria="languageAria" title="Language" data-i18n-title="languageAria">
+      <span class="lang-alt" id="langAlt">EN</span><span class="lang-slash">/</span><span class="lang-cur" id="langCur">KR</span>
+    </button>
+
+    <!-- Logo -->
+    <div class="logo-wrap" id="logoWrap">
+      <div class="logo-glow" aria-hidden="true"></div>
+      <img class="logo-img" id="logoImg" src="assets/logo.webp" width="1600" height="812" alt="VELDRIN KNIGHTS" draggable="false" decoding="async">
+      <div class="logo-shimmer" aria-hidden="true"></div>
+    </div>
+
+    <!-- Left column menu -->
+    <nav class="menu" aria-label="Title menu">
+      <button class="btn-start" id="btnStart" type="button">
+        <span class="btn-start-sheen" aria-hidden="true"></span>
+        <span class="btn-start-label">GAME START</span>
+      </button>
+
+      <button class="btn-google" id="btnGoogle" type="button">
+        <span class="g-badge" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+        </span>
+        <span class="g-text" data-i18n="googleContinue">Google로 계속하기</span>
+      </button>
+
+      <button class="btn-server" id="btnServer" type="button" aria-haspopup="dialog" aria-controls="modalServer">
+        <span class="dot-online" aria-hidden="true"></span>
+        <span class="server-name" id="serverName">GLOBAL-1</span>
+        <svg class="chev" viewBox="0 0 12 8" aria-hidden="true" focusable="false">
+          <path d="M1.2 1.5 6 6.3 10.8 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Bottom-left version line -->
+    <div class="version-line">
+      <span>v0.1.0</span><span class="vd">·</span><span data-i18n="guestModeShort">게스트 모드</span>
+    </div>
+
+    <!-- ══════════ SETTINGS MODAL ══════════ -->
+    <div class="modal-layer" id="modalSettings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+      <div class="scrim-blur" data-close-scrim></div>
+      <div class="panel panel-settings" role="document">
+        <header class="panel-head">
+          <div class="medallion" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <g fill="none" stroke="url(#goldStroke2)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                <circle cx="12" cy="12" r="3.05"/>
+              </g>
+            </svg>
+          </div>
+          <div class="head-text">
+            <h2 class="panel-title" id="settingsTitle" data-i18n="settingsTitle">설정</h2>
+            <p class="panel-kicker">VELDRIN KNIGHTS <span class="version-chip">v0.1.0</span></p>
+          </div>
+          <button class="btn-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2.2 2.2 11.8 11.8M11.8 2.2 2.2 11.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+
+        <div class="settings-grid">
+          <!-- LEFT COLUMN -->
+          <div class="col">
+            <section class="card">
+              <h3 class="card-title">
+                <svg class="ci" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7.5 14.6V4.3l8-1.7v10.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="5.4" cy="14.8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="13.4" cy="13.1" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                <span data-i18n="secSound">사운드</span>
+              </h3>
+
+              <div class="row row-slider">
+                <div class="row-info">
+                  <div class="row-label" id="lblBgm" data-i18n="bgm">배경 음악</div>
+                  <div class="row-sub" data-i18n="bgmSub">잔잔한 바람과 고토의 선율</div>
+                </div>
+                <div class="row-ctrl">
+                  <span class="state-tag" id="tagBgm">ON</span>
+                  <button class="switch" id="swBgm" type="button" role="switch" aria-checked="true" aria-labelledby="lblBgm"><span class="knob"></span></button>
+                </div>
+                <div class="slider-row">
+                  <input class="rng" type="range" id="rngBgm" min="0" max="100" step="1" value="45" aria-label="BGM">
+                  <output class="slider-val" id="valBgm" for="rngBgm">45</output>
+                </div>
+              </div>
+
+              <div class="row-sep"></div>
+
+              <div class="row row-slider">
+                <div class="row-info">
+                  <div class="row-label" id="lblSfx" data-i18n="sfx">효과음</div>
+                  <div class="row-sub" data-i18n="sfxSub">버튼 클릭과 알림음</div>
+                </div>
+                <div class="row-ctrl">
+                  <span class="state-tag" id="tagSfx">ON</span>
+                  <button class="switch" id="swSfx" type="button" role="switch" aria-checked="true" aria-labelledby="lblSfx"><span class="knob"></span></button>
+                </div>
+                <div class="slider-row">
+                  <input class="rng" type="range" id="rngSfx" min="0" max="100" step="1" value="70" aria-label="SFX">
+                  <output class="slider-val" id="valSfx" for="rngSfx">70</output>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <h3 class="card-title">
+                <svg class="ci" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="6.6" y="2.4" width="6.8" height="15.2" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 7.2v5.6M17 7.2v5.6M1.6 8.8v2.4M18.4 8.8v2.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span data-i18n="secFeedback">피드백</span>
+              </h3>
+
+              <div class="row">
+                <div class="row-info">
+                  <div class="row-label" id="lblHaptics" data-i18n="haptics">진동</div>
+                  <div class="row-sub" data-i18n="hapticsSub">버튼을 누를 때 짧게 진동합니다</div>
+                </div>
+                <div class="row-ctrl">
+                  <span class="state-tag" id="tagHaptics">ON</span>
+                  <button class="switch" id="swHaptics" type="button" role="switch" aria-checked="true" aria-labelledby="lblHaptics"><span class="knob"></span></button>
+                </div>
+              </div>
+
+              <div class="row-sep"></div>
+
+              <div class="row">
+                <div class="row-info">
+                  <div class="row-label" id="lblPush" data-i18n="push">알림</div>
+                  <div class="row-sub" data-i18n="pushSub">업데이트 소식 받기 · 권한 요청은 다음 업데이트에서 연결됩니다</div>
+                </div>
+                <div class="row-ctrl">
+                  <span class="state-tag" id="tagPush">OFF</span>
+                  <button class="switch" id="swPush" type="button" role="switch" aria-checked="false" aria-labelledby="lblPush"><span class="knob"></span></button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- RIGHT COLUMN -->
+          <div class="col">
+            <section class="card">
+              <h3 class="card-title">
+                <svg class="ci" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2.4" y="3.4" width="15.2" height="10.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.8 16.6h6.4M10 13.8v2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span data-i18n="secDisplay">디스플레이</span>
+              </h3>
+
+              <div class="row row-stack">
+                <div class="row-label" data-i18n="quality">그래픽 품질</div>
+                <div class="seg" id="segQuality" role="radiogroup" aria-label="Graphics quality" data-i18n-aria="quality">
+                  <button type="button" class="seg-btn" data-value="high" role="radio" aria-checked="true" data-i18n="qHigh">높음</button>
+                  <button type="button" class="seg-btn" data-value="medium" role="radio" aria-checked="false" data-i18n="qMed">보통</button>
+                  <button type="button" class="seg-btn" data-value="low" role="radio" aria-checked="false" data-i18n="qLow">절전</button>
+                </div>
+              </div>
+
+              <div class="row row-stack">
+                <div class="row-label" data-i18n="frame">프레임</div>
+                <div class="seg seg-2" id="segFps" role="radiogroup" aria-label="Frame rate">
+                  <button type="button" class="seg-btn" data-value="30" role="radio" aria-checked="false">30 fps</button>
+                  <button type="button" class="seg-btn" data-value="60" role="radio" aria-checked="true">60 fps</button>
+                </div>
+              </div>
+
+              <div class="row row-stack">
+                <div class="row-label" data-i18n="language">언어</div>
+                <div class="seg seg-lang" id="segLang" role="radiogroup" aria-label="Language">
+                  <button type="button" class="seg-btn" data-value="ko" role="radio" aria-checked="true">한국어</button>
+                  <button type="button" class="seg-btn" data-value="en" role="radio" aria-checked="false">English</button>
+                  <button type="button" class="seg-btn" data-value="ja" role="radio" aria-checked="false">日本語</button>
+                  <button type="button" class="seg-btn" data-value="tw" role="radio" aria-checked="false">繁中</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <h3 class="card-title">
+                <svg class="ci" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="7" r="3.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.4 17c.7-3.2 3.4-5 6.6-5s5.9 1.8 6.6 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span data-i18n="secAccount">계정 연동</span>
+              </h3>
+
+              <div class="guest-card">
+                <div class="guest-avatar" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.6 19 5v6.1c0 4.5-2.9 8.1-7 10.3-4.1-2.2-7-5.8-7-10.3V5l7-2.4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 11.6l2.2 2.3 4-4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="guest-info">
+                  <div class="guest-name"><span data-i18n="guestMode">게스트 모드</span><span class="chip chip-live"><span class="mini-dot"></span><span data-i18n="active">활성</span></span></div>
+                  <div class="guest-sub" data-i18n="guestSub">이 브라우저에만 저장된 로컬 게스트입니다</div>
+                </div>
+              </div>
+
+              <div class="account-actions">
+                <button class="btn-mini btn-mini-gold" id="btnGoogleInfo" type="button">
+                  <svg class="mini-g" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                  </svg>
+                  <span data-i18n="linkGoogle">Google 연동 안내</span>
+                </button>
+                <button class="btn-mini btn-mini-danger" id="btnResetData" type="button">
+                  <svg class="mini-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.6 4.3h10.8M6.3 4.3V3.1c0-.5.4-.8.8-.8h1.8c.4 0 .8.3.8.8v1.2M4.2 4.3l.6 8.3c0 .6.5 1 1.1 1h4.2c.6 0 1.1-.4 1.1-1l.6-8.3M6.7 6.8v4.3M9.3 6.8v4.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span data-i18n="resetData">데이터 초기화</span>
+                </button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <footer class="panel-foot">
+          <span class="foot-brand">VELDRIN KNIGHTS <b>v0.1.0</b></span>
+          <span class="foot-sep">·</span>
+          <span data-i18n="footNote">Steps 0.1–0.5 · Title Screen</span>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ══════════ SERVER MODAL ══════════ -->
+    <div class="modal-layer" id="modalServer" role="dialog" aria-modal="true" aria-labelledby="serverTitle" hidden>
+      <div class="scrim-blur" data-close-scrim></div>
+      <div class="panel panel-server" role="document">
+        <header class="panel-head">
+          <div class="medallion" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><g fill="none" stroke="url(#goldStroke2)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.6 2.5 3.9 5.4 3.9 8.6s-1.3 6.1-3.9 8.6c-2.6-2.5-3.9-5.4-3.9-8.6s1.3-6.1 3.9-8.6z"/></g></svg>
+          </div>
+          <div class="head-text">
+            <h2 class="panel-title" id="serverTitle" data-i18n="serverTitle">서버 선택</h2>
+            <p class="panel-kicker" data-i18n="serverSub">지금 플레이할 수 있는 서버를 선택하세요</p>
+          </div>
+          <button class="btn-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2.2 2.2 11.8 11.8M11.8 2.2 2.2 11.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+
+        <div class="server-list" id="serverList" role="listbox" aria-labelledby="serverTitle">
+          <button class="srv is-active" type="button" data-server="GLOBAL-1" role="option" aria-selected="true">
+            <span class="srv-beacon"><span class="dot-online"></span></span>
+            <span class="srv-text">
+              <span class="srv-name">GLOBAL-1</span>
+              <span class="srv-sub"><span data-i18n="serverSmooth">원활</span><span class="srv-dot">·</span><span data-i18n="serverRecommended">권장</span></span>
+            </span>
+            <span class="srv-check" aria-hidden="true">
+              <svg viewBox="0 0 18 18" focusable="false"><circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.2 9.4 7.9 12l4.9-5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </button>
+
+          <button class="srv is-locked" type="button" data-server="GLOBAL-2" role="option" aria-selected="false" aria-disabled="true">
+            <span class="srv-beacon srv-lock">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3.2" y="7.2" width="9.6" height="6.6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 7.2V5.3a2.5 2.5 0 0 1 5 0v1.9" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+            </span>
+            <span class="srv-text">
+              <span class="srv-name">GLOBAL-2</span>
+            </span>
+            <span class="srv-chip" data-i18n="serverPreparing">준비 중</span>
+          </button>
+
+          <button class="srv is-locked" type="button" data-server="GLOBAL-3" role="option" aria-selected="false" aria-disabled="true">
+            <span class="srv-beacon srv-lock">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3.2" y="7.2" width="9.6" height="6.6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 7.2V5.3a2.5 2.5 0 0 1 5 0v1.9" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+            </span>
+            <span class="srv-text">
+              <span class="srv-name">GLOBAL-3</span>
+            </span>
+            <span class="srv-chip" data-i18n="serverPreparing">준비 중</span>
+          </button>
+
+          <button class="srv is-locked" type="button" data-server="ASIA-1" role="option" aria-selected="false" aria-disabled="true">
+            <span class="srv-beacon srv-lock">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3.2" y="7.2" width="9.6" height="6.6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 7.2V5.3a2.5 2.5 0 0 1 5 0v1.9" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+            </span>
+            <span class="srv-text">
+              <span class="srv-name">ASIA-1</span>
+            </span>
+            <span class="srv-chip" data-i18n="serverPreparing">준비 중</span>
+          </button>
+        </div>
+
+        <p class="server-note" data-i18n="serverNote">추가 서버는 다음 업데이트에서 열립니다</p>
+      </div>
+    </div>
+
+    <!-- ══════════ GAME START NOTICE MODAL ══════════ -->
+    <div class="modal-layer" id="modalStart" role="dialog" aria-modal="true" aria-labelledby="startTitle" hidden>
+      <div class="scrim-blur" data-close-scrim></div>
+      <div class="panel panel-notice" role="document">
+        <div class="notice-glow" aria-hidden="true"></div>
+        <div class="medallion medallion-lg" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <g fill="none" stroke="url(#goldStroke2)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 16.5 3.2 7.6l4.6 3.6L12 4.8l4.2 6.4 4.6-3.6-.8 8.9z"/>
+              <path d="M4.6 19.2h14.8"/>
+              <circle cx="12" cy="13.4" r="1.15" fill="url(#goldStroke2)" stroke="none"/>
+            </g>
+          </svg>
+        </div>
+        <div class="notice-chip" data-i18n="startNoticeChip">STEP 0.6 · 준비 중</div>
+        <h2 class="notice-title" id="startTitle" data-i18n="startNoticeTitle">다음 장을 준비하고 있습니다</h2>
+        <div class="flourish" aria-hidden="true">
+          <svg viewBox="0 0 220 14" focusable="false"><path d="M2 7h78M140 7h78" stroke="currentColor" stroke-width="1" fill="none"/><path d="M110 1.6 115.6 7 110 12.4 104.4 7z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="97" cy="7" r="1.4" fill="currentColor"/><circle cx="123" cy="7" r="1.4" fill="currentColor"/></svg>
+        </div>
+        <p class="notice-body" data-i18n="startNoticeBody">캐릭터 생성과 로비(Step 0.6)는 다음 업데이트에서 열립니다.
+지금은 v0.1.0의 타이틀 화면을 먼저 감상해 주세요.</p>
+        <div class="notice-actions">
+          <button class="btn-primary" type="button" data-close>
+            <span data-i18n="startNoticeCta">타이틀 화면으로</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ GOOGLE SIGN-IN INFO MODAL ══════════ -->
+    <div class="modal-layer" id="modalGoogle" role="dialog" aria-modal="true" aria-labelledby="googleTitle" hidden>
+      <div class="scrim-blur" data-close-scrim></div>
+      <div class="panel panel-notice" role="document">
+        <div class="medallion medallion-lg" aria-hidden="true">
+          <svg viewBox="0 0 48 48" class="g-med" focusable="false">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+        </div>
+        <div class="notice-chip" data-i18n="googleChip">계정 연동 안내</div>
+        <h2 class="notice-title" id="googleTitle" data-i18n="googleTitle">Google 계정 연동 안내</h2>
+        <div class="flourish" aria-hidden="true">
+          <svg viewBox="0 0 220 14" focusable="false"><path d="M2 7h78M140 7h78" stroke="currentColor" stroke-width="1" fill="none"/><path d="M110 1.6 115.6 7 110 12.4 104.4 7z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="97" cy="7" r="1.4" fill="currentColor"/><circle cx="123" cy="7" r="1.4" fill="currentColor"/></svg>
+        </div>
+        <p class="notice-body" data-i18n="googleBody1">v0.1.0에는 아직 Google OAuth 백엔드가 연결되어 있지 않습니다.</p>
+        <p class="notice-body notice-body-dim" data-i18n="googleBody2">실제 Google 계정으로 로그인된 것처럼 표시하지 않습니다. 대신 이 기기에만 저장되는 게스트로 계속 이용할 수 있습니다.</p>
+        <p class="guest-state-line"><span class="mini-dot"></span><span data-i18n="googleGuestState">현재 게스트 모드로 이용 중입니다</span></p>
+        <div class="notice-actions notice-actions-split">
+          <button class="btn-ghost" type="button" data-close><span data-i18n="close">닫기</span></button>
+          <button class="btn-primary" type="button" id="btnGuestContinue"><span data-i18n="googleCtaGuest">게스트로 계속하기</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ RESET CONFIRM MODAL ══════════ -->
+    <div class="modal-layer" id="modalReset" role="dialog" aria-modal="true" aria-labelledby="resetTitle" hidden>
+      <div class="scrim-blur" data-close-scrim></div>
+      <div class="panel panel-notice panel-compact" role="document">
+        <div class="medallion medallion-lg medallion-danger" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 6.6h15.6M9.6 6.6V4.8c0-.7.5-1.2 1.2-1.2h2.4c.7 0 1.2.5 1.2 1.2v1.8M6.4 6.6l.9 12.2c0 .8.7 1.4 1.5 1.4h6.4c.8 0 1.5-.6 1.5-1.4l.9-12.2M10.1 10.3v6.2M13.9 10.3v6.2"/></g></svg>
+        </div>
+        <h2 class="notice-title" id="resetTitle" data-i18n="resetTitle">데이터를 초기화할까요?</h2>
+        <p class="notice-body" data-i18n="resetBody">이 기기에 저장된 설정(사운드·화면·언어)과 게스트 정보가 모두 삭제되며 되돌릴 수 없습니다.</p>
+        <div class="notice-actions notice-actions-split">
+          <button class="btn-ghost" type="button" data-close><span data-i18n="resetCancel">취소</span></button>
+          <button class="btn-danger" type="button" id="btnResetConfirm"><span data-i18n="resetConfirm">초기화</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="sr-only" id="srLive" aria-live="polite"></div>
+  </div>
+</div>
+
+<script src="js/i18n.js" defer></script>
+<script src="js/audio.js" defer></script>
+<script src="js/fx.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
