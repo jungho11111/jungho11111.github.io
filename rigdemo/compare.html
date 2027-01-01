@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f1424">
+<title>관절 본 vs 4컷 스프라이트 — 동시 비교</title>
+<style>
+:root {
+  --bg: #0d1120;
+  --panel: #151b2e;
+  --line: #2b3558;
+  --txt: #eef2ff;
+  --sub: #93a0c4;
+  --btn: #232c4c;
+  --btn-hi: #2f3b66;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%;
+  background: #0a0e19; color: var(--txt);
+  font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  overflow: hidden; overscroll-behavior: none; touch-action: manipulation;
+  -webkit-user-select: none; user-select: none;
+}
+#app {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--bg);
+}
+
+/* ---------- top bar ---------- */
+#topbar {
+  flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 12px 5px;
+  gap: 8px;
+}
+.title { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+.title > div { min-width: 0; overflow: hidden; }
+.logo { font-size: 20px; line-height: 1; flex: 0 0 auto; filter: drop-shadow(0 0 8px rgba(255,200,71,.45)); }
+h1 { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: -0.2px; white-space: nowrap; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
+#subtitle { margin: 1px 0 0; font-size: 10px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#modechip {
+  flex: 0 0 auto;
+  font-size: 11.5px; font-weight: 800; color: #0d1120;
+  background: linear-gradient(180deg, #ffe08a, #ffbe33);
+  border-radius: 999px; padding: 5px 11px;
+  box-shadow: 0 2px 10px rgba(255,190,51,.3);
+  white-space: nowrap;
+}
+
+/* ---------- cards ---------- */
+#cards {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-rows: 1fr 1fr; gap: 6px;
+  padding: 0 8px;
+}
+.card {
+  position: relative; min-height: 0;
+  border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 0 40px rgba(0,0,0,.35);
+  transition: background .3s;
+}
+.card canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#app[data-bg="dark"] .card {
+  background: radial-gradient(120% 95% at 50% 40%, #2a3866 0%, #182142 44%, #0c1122 100%);
+}
+#app[data-bg="light"] .card {
+  background: radial-gradient(120% 95% at 50% 40%, #ffffff 0%, #e9eef9 55%, #cfd8ec 100%);
+}
+#app[data-bg="grid"] .card {
+  background:
+    linear-gradient(rgba(103,216,255,.085) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(103,216,255,.085) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(rgba(103,216,255,.16) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, rgba(103,216,255,.16) 1px, transparent 1px) 0 0 / 120px 120px,
+    radial-gradient(120% 95% at 50% 35%, #16203c 0%, #0b1020 70%, #070a14 100%);
+}
+.badge {
+  position: absolute; left: 8px; top: 8px;
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 10px 4px 5px; border-radius: 999px;
+  background: rgba(8,12,24,.74); border: 1px solid rgba(255,255,255,.12);
+  backdrop-filter: blur(4px); pointer-events: none;
+}
+.badge .num {
+  width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 12px; font-weight: 900; color: #0d1120;
+}
+.badge .n1 { background: linear-gradient(180deg, #ffe08a, #ffbe33); }
+.badge .n2 { background: linear-gradient(180deg, #9be8ff, #3fb8e8); }
+.badge b { display: block; font-size: 12px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.1; color: #eef2ff; }
+.badge i { display: block; font-size: 9.5px; font-style: normal; color: #93a0c4; line-height: 1.15; }
+.live {
+  position: absolute; right: 8px; top: 8px;
+  font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums;
+  color: #cfe6ff; background: rgba(8,12,24,.68);
+  border: 1px solid rgba(255,255,255,.1);
+  padding: 4px 8px; border-radius: 999px;
+  pointer-events: none; white-space: nowrap;
+}
+
+/* ---------- control panel ---------- */
+#panel {
+  flex: 0 0 auto;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(21,27,46,0), rgba(21,27,46,.9) 20%, #121829 100%);
+}
+.row { display: flex; gap: 6px; }
+.row > .btn, .seg { flex: 1; min-width: 0; }
+.seg { display: flex; gap: 6px; }
+.seg .btn { flex: 1; min-width: 0; }
+.r-opt .seg { flex: 1.7; }
+.r-opt #btnVfx { flex: 1; }
+.btn {
+  appearance: none; border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--btn-hi), var(--btn));
+  color: var(--txt); border-radius: 13px;
+  min-height: 44px; padding: 3px 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px; cursor: pointer; font-family: inherit;
+  font-size: 12px; font-weight: 700; letter-spacing: -0.2px; white-space: nowrap;
+  box-shadow: 0 2px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.07);
+  transition: transform .06s, filter .15s, border-color .15s, background .15s;
+}
+.btn:active { transform: translateY(1px) scale(.97); filter: brightness(1.15); }
+.r-act .btn { min-height: 52px; }
+.btn .ic { font-size: 17px; line-height: 1.05; }
+.btn .lb { font-size: 12.5px; font-weight: 800; }
+.btn.act.active {
+  border-color: #ffd25e;
+  background: linear-gradient(180deg, #ffcf5c, #f0a41e);
+  color: #1b1402;
+  box-shadow: 0 0 0 1px rgba(255,210,94,.35), 0 4px 18px rgba(255,180,40,.38), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.btn.opt.active, .btn.tog.on {
+  border-color: #58d5ff;
+  background: linear-gradient(180deg, #1e4d66, #163a55);
+  color: #d9f6ff;
+  box-shadow: 0 0 0 1px rgba(88,213,255,.35), 0 0 16px rgba(88,213,255,.28), inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+/* ---------- landscape: side-by-side cards ---------- */
+@media (orientation: landscape) {
+  #cards { grid-template-rows: 1fr; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 10px; }
+  #panel { flex-direction: row; align-items: stretch; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+  #panel .r-act { flex: 1.55; }
+  #panel .r-opt { flex: 1.15; }
+  #panel .r-bg { flex: 1; }
+  #subtitle { display: none; }
+  .r-act .btn { min-height: 44px; }
+  .btn { min-height: 44px; border-radius: 12px; }
+  .btn .ic { font-size: 15px; }
+  .btn .lb { font-size: 12px; }
+}
+@media (min-width: 900px) and (orientation: landscape) {
+  #topbar { padding: 10px 18px 6px; }
+  h1 { font-size: 18px; }
+  #subtitle { display: block; font-size: 11.5px; }
+  #cards { padding: 0 14px; gap: 12px; }
+  .card { border-radius: 20px; }
+  #panel { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); gap: 10px; }
+  .btn { min-height: 52px; border-radius: 14px; }
+  .r-act .btn { min-height: 54px; }
+  .btn .ic { font-size: 19px; }
+  .btn .lb { font-size: 13.5px; }
+  .r-act .btn { font-size: 14px; }
+  .badge b { font-size: 14px; }
+  .badge i { font-size: 10.5px; }
+  .badge .num { width: 22px; height: 22px; font-size: 13px; }
+  .live { font-size: 11.5px; padding: 5px 10px; }
+}
+@media (max-width: 350px) {
+  h1 { font-size: 12.5px; }
+  #subtitle { display: none; }
+  .btn .lb { font-size: 11px; }
+  .badge i { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="app" data-bg="dark">
+  <header id="topbar">
+    <div class="title">
+      <span class="logo">🆚</span>
+      <div>
+        <h1>관절 본 vs 4컷 스프라이트</h1>
+        <p id="subtitle">① 관절 리그 vs ② 4컷 스프라이트 · 같은 타이밍 동시 비교</p>
+      </div>
+    </div>
+    <div id="modechip">동시 대기</div>
+  </header>
+
+  <main id="cards">
+    <div class="card" id="cardRig">
+      <canvas id="cvRig"></canvas>
+      <div class="badge"><span class="num n1">①</span><div><b>8파츠 관절 본 리그</b><i>은/네이비 기사 · 9본 회전</i></div></div>
+      <div class="live" id="liveRig">어깨 +0° · 손목 +0°</div>
+    </div>
+    <div class="card" id="cardSpr">
+      <canvas id="cvSpr"></canvas>
+      <div class="badge"><span class="num n2">②</span><div><b>4컷 스프라이트 전환</b><i>금발 사자방패 기사 · f0~f3</i></div></div>
+      <div class="live" id="liveSpr">f0 · x +0px</div>
+    </div>
+  </main>
+
+  <section id="panel">
+    <div class="row r-act">
+      <button class="btn act" data-mode="idle"><span class="ic">🧍</span><span class="lb">동시 대기</span></button>
+      <button class="btn act" data-mode="attack"><span class="ic">⚔️</span><span class="lb">동시 공격</span></button>
+      <button class="btn act" data-mode="combo"><span class="ic">🔁</span><span class="lb">동시 연타</span></button>
+    </div>
+    <div class="row r-opt">
+      <div class="seg" id="segSpeed">
+        <button class="btn opt spd" data-speed="0.25">🐢 0.25×</button>
+        <button class="btn opt spd" data-speed="0.5">🐇 0.5×</button>
+        <button class="btn opt spd" data-speed="1">⚡ 1×</button>
+      </div>
+      <button class="btn tog" id="btnVfx"><span class="ic">✨</span><span class="lb">VFX ON</span></button>
+    </div>
+    <div class="row r-bg">
+      <button class="btn opt bgbtn" data-bg="dark">🌙 다크</button>
+      <button class="btn opt bgbtn" data-bg="light">☀️ 밝음</button>
+      <button class="btn opt bgbtn" data-bg="grid">▦ 격자</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ------------------------------------------------------------------ DOM
+  const $ = (s) => document.querySelector(s);
+  const appEl = $('#app');
+  const canvasR = $('#cvRig');
+  const canvasS = $('#cvSpr');
+  const ctxR = canvasR.getContext('2d');
+  const ctxS = canvasS.getContext('2d');
+  const liveR = $('#liveRig');
+  const liveS = $('#liveSpr');
+  const modechip = $('#modechip');
+  const vfxBtn = $('#btnVfx');
+
+  // ------------------------------------------------------------------ math
+  const I = [1, 0, 0, 1, 0, 0];
+  function mm(a, b) {
+    return [
+      a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1],
+      a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3],
+      a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5],
+    ];
+  }
+  function mApply(m, x, y) { return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; }
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const ease = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+  const easeOut = (u) => { u = clamp(u, 0, 1); return 1 - (1 - u) * (1 - u); };
+
+  // deterministic PRNG for reproducible impact sparks
+  let seed = 20270101;
+  function rnd() { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }
+
+  // ------------------------------------------------------------------ shared state
+  const S = {
+    mode: 'idle',          // idle | attack | combo
+    speed: 1,              // 0.25 | 0.5 | 1
+    bg: 'dark',            // dark | light | grid
+    vfx: true,
+    t: 0,                  // anim-local time (seconds, already speed-scaled)
+    cycleIndex: 0,
+    hitstop: 0,            // anim-seconds of shared freeze
+    frozen: false,
+    shakeT: 0, shakeDur: 1, shakeAmp: 0, shakePhase: 0,
+    flashA: 0, flashColor: '210,240,255',
+  };
+
+  const ATTACK_DUR = 1.0;
+  const IMPACT_T = 0.425;
+  const RIG_VIEW = { cx: 462, cy: 540, h: 1366, w: 1150 };
+  const K_SPR = 950 / 600;   // sprite source px per rig world unit (equal on-screen height)
+
+  const RIG = { imgs: {}, bones: [], boneByName: {}, order: [], parts: {} };
+  const sprImgs = [];
+  const SPR_FILES = [
+    'assets/sprite_knight/f0.png',
+    'assets/sprite_knight/f1.png',
+    'assets/sprite_knight/f2.png',
+    'assets/sprite_knight/f3.png',
+  ];
+
+  const RIGFX = { pts: [], parts: [], lastTh: null };
+  const SPRFX = { parts: [] };
+
+  // ------------------------------------------------------------------ rig poses (same data as index.html demo)
+  const BONE_NAMES = ['pelvis', 'torso', 'head', 'arm_front', 'sword', 'arm_back', 'cape', 'leg_front', 'leg_back'];
+  function fullPose(p) {
+    const out = {};
+    for (const b of BONE_NAMES) {
+      const v = (p && p[b]) || [0, 0, 0];
+      out[b] = [v[0] || 0, v[1] || 0, v[2] || 0];
+    }
+    return out;
+  }
+  const EASE = {
+    lin: (u) => u,
+    inout: (u) => u * u * (3 - 2 * u),
+    in: (u) => u * u,
+    in3: (u) => u * u * u,
+    out: (u) => 1 - (1 - u) * (1 - u),
+    out3: (u) => 1 - Math.pow(1 - u, 3),
+  };
+  function evalKeys(keys, t) {
+    const n = keys.length;
+    if (t <= keys[0].t) return fullPose(keys[0].pose);
+    if (t >= keys[n - 1].t) return fullPose(keys[n - 1].pose);
+    let i = 1;
+    while (i < n && keys[i].t < t) i++;
+    const a = keys[i - 1], b = keys[i];
+    let u = (t - a.t) / Math.max(1e-6, b.t - a.t);
+    u = clamp(u, 0, 1);
+    u = (EASE[b.ease || 'inout'] || EASE.inout)(u);
+    const out = {};
+    for (const bn of BONE_NAMES) {
+      const pa = a.pose[bn] || [0, 0, 0], pb = b.pose[bn] || [0, 0, 0];
+      out[bn] = [lerp(pa[0], pb[0], u), lerp(pa[1], pb[1], u), lerp(pa[2], pb[2], u)];
+    }
+    return out;
+  }
+
+  function idlePose(t) {
+    const w = 2 * Math.PI / 2.6, p = t * w, s = Math.sin;
+    return fullPose({
+      pelvis: [0.5 * s(p - 0.3), 0, 1.4 * s(p)],
+      torso: [0.9 * s(p - 0.5), 0, 1.0 * s(p - 0.35)],
+      head: [1.2 * s(p - 0.9), 0, 0.9 * s(p - 0.75)],
+      arm_front: [1.9 * s(p - 0.8), 0, 0],
+      arm_back: [-1.7 * s(p - 0.8), 0, 0],
+      sword: [2.4 * s(p - 1.25), 0, 0],
+      cape: [2.6 * s(p - 1.05) + 1.3 * s(2 * p - 0.4), 0, 0],
+      leg_front: [0, 0, 0],
+      leg_back: [0, 0, 0],
+    });
+  }
+
+  const ATTACK_KEYS = [
+    { t: 0.00, pose: {}, ease: 'inout' },
+    { t: 0.24, ease: 'out', pose: {
+      pelvis: [-3, -12, 3], torso: [-8, 0, -2], head: [5, 0, 0],
+      arm_front: [130, 0, 0], sword: [-106, 0, 0], arm_back: [24, 0, 0], cape: [8, 0, 0],
+      leg_front: [9, 0, 0], leg_back: [-8, 0, 0] } },
+    { t: 0.29, ease: 'inout', pose: {
+      pelvis: [-4, -14, 3], torso: [-10, 0, -2], head: [6, 0, 0],
+      arm_front: [140, 0, 0], sword: [-113, 0, 0], arm_back: [26, 0, 0], cape: [10, 0, 0],
+      leg_front: [10, 0, 0], leg_back: [-9, 0, 0] } },
+    { t: 0.345, ease: 'in', pose: {
+      pelvis: [0, -6, 5], torso: [-2, 0, -1], head: [2, 0, 0],
+      arm_front: [168, 0, 0], sword: [-65, 0, 0], arm_back: [4, 0, 0], cape: [16, 0, 0],
+      leg_front: [2, 0, 0], leg_back: [-1, 0, 0] } },
+    { t: 0.385, ease: 'lin', pose: {
+      pelvis: [2, 4, 7], torso: [5, 0, 1], head: [-1, 0, 0],
+      arm_front: [205, 0, 0], sword: [-66, 0, 0], arm_back: [-10, 0, 0], cape: [18, 0, 0],
+      leg_front: [-4, 0, 0], leg_back: [3, 0, 0] } },
+    { t: 0.42, ease: 'in', pose: {
+      pelvis: [5, 20, 9], torso: [12, 0, 3], head: [-3, 0, 0],
+      arm_front: [262, 0, 0], sword: [-101, 0, 0], arm_back: [-32, 0, 0], cape: [23, 0, 0],
+      leg_front: [-17, 0, 0], leg_back: [14, 0, 0] } },
+    { t: 0.48, ease: 'out', pose: {
+      pelvis: [5, 24, 9], torso: [15, 0, 3], head: [-3, 0, 0],
+      arm_front: [278, 0, 0], sword: [-116, 0, 0], arm_back: [-36, 0, 0], cape: [21, 0, 0],
+      leg_front: [-18, 0, 0], leg_back: [15, 0, 0] } },
+    { t: 0.74, ease: 'inout', pose: {
+      pelvis: [3, 18, 5], torso: [8, 0, 2], head: [-1, 0, 0],
+      arm_front: [318, 0, 0], sword: [-101, 0, 0], arm_back: [-14, 0, 0], cape: [10, 0, 0],
+      leg_front: [-10, 0, 0], leg_back: [9, 0, 0] } },
+    { t: 1.00, ease: 'inout', pose: {
+      pelvis: [0, 0, 0], torso: [0, 0, 0], head: [0, 0, 0],
+      arm_front: [360, 0, 0], sword: [-360, 0, 0], arm_back: [0, 0, 0], cape: [0, 0, 0],
+      leg_front: [0, 0, 0], leg_back: [0, 0, 0] } },
+  ];
+
+  function evalPose(kind, t) {
+    if (kind === 'idle') return idlePose(t);
+    return evalKeys(ATTACK_KEYS, t);
+  }
+
+  // ------------------------------------------------------------------ rig world matrices
+  function computeWorld(pose) {
+    const M = {};
+    for (const b of RIG.bones) {
+      const p = pose[b.name] || [0, 0, 0];
+      const ang = p[0], tx = p[1], ty = p[2];
+      const piv = b.pivot;
+      const c = Math.cos(ang * Math.PI / 180), s = Math.sin(ang * Math.PI / 180);
+      const local = [c, s, -s, c, piv[0] + tx - (c * piv[0] - s * piv[1]), piv[1] + ty - (s * piv[0] + c * piv[1])];
+      const par = b.parent ? M[b.parent] : I;
+      M[b.name] = mm(par, local);
+    }
+    return M;
+  }
+  const SWORD_TIP_REST = [180, 335];
+  const SWORD_GRIP_REST = [288, 768];
+  function bladeInfo(M) {
+    const af = RIG.boneByName.arm_front;
+    const S0 = mApply(M.arm_front, af.pivot[0], af.pivot[1]);
+    const tip = mApply(M.sword, SWORD_TIP_REST[0], SWORD_TIP_REST[1]);
+    const grip = mApply(M.sword, SWORD_GRIP_REST[0], SWORD_GRIP_REST[1]);
+    const th = Math.atan2(tip[1] - S0[1], tip[0] - S0[0]);
+    const R = Math.hypot(tip[0] - S0[0], tip[1] - S0[1]);
+    return { S: S0, tip, grip, th, R };
+  }
+  const PART_BONE = {
+    cape: 'cape', leg_back: 'leg_back', leg_front: 'leg_front', torso: 'torso',
+    arm_back: 'arm_back', head: 'head', arm_front: 'arm_front', sword: 'sword',
+  };
+
+  // ------------------------------------------------------------------ sprite poses (4 frames)
+  // f0: ready idle · f1: step-in lean · f2: sword raised overhead · f3: slash impact
+  function sprState(mode, lt) {
+    if (mode === 'idle') {
+      const per = 2.6, p = ((lt % per) + per) % per;
+      const w = 2 * Math.PI * p / per;
+      const br = Math.sin(w);
+      const bob = -3.2 * (0.5 - 0.5 * Math.cos(w));
+      const sc = 1 + 0.012 * br;
+      let a1 = 0;
+      if (p > 1.30 && p < 1.44) a1 = (p - 1.30) / 0.14;
+      else if (p >= 1.44 && p <= 1.92) a1 = 1;
+      else if (p > 1.92 && p < 2.06) a1 = 1 - (p - 1.92) / 0.14;
+      return { frames: [[0, 1 - a1], [1, a1]], dx: 3 * a1, bob, sc };
+    }
+    // attack / combo timeline (1.0s, impact at IMPACT_T — same beat as the rig: windup 0.24~0.31, swing 0.31~0.42)
+    if (lt < 0.16) { const u = lt / 0.16; return { frames: [[1, 1]], dx: lerp(-10, 3, easeOut(u)), bob: -1.5 * ease(u), sc: 0.992 }; }
+    if (lt < 0.36) { const u = (lt - 0.16) / 0.20; return { frames: [[2, 1]], dx: lerp(3, 0, ease(u)), bob: lerp(-1.5, -5, ease(u)), sc: lerp(0.992, 1.012, ease(u)) }; }
+    if (lt < 0.68) {
+      let dx;
+      if (lt < 0.44) { const u = (lt - 0.36) / 0.08; dx = lerp(0, 30, 1 - Math.pow(1 - u, 2)); }
+      else { const u = (lt - 0.44) / 0.24; dx = lerp(30, 24, ease(u)); }
+      return { frames: [[3, 1]], dx, bob: 0, sc: 1 };
+    }
+    if (lt < 0.85) { const u = (lt - 0.68) / 0.17; return { frames: [[1, 1]], dx: lerp(24, 8, ease(u)), bob: 0, sc: 1 }; }
+    const u = (lt - 0.85) / 0.15;
+    return { frames: [[0, 1]], dx: lerp(8, 0, ease(u)), bob: 0, sc: 1 };
+  }
+  function sprGhostAlpha(lt) {
+    if (lt < 0.36 || lt > 0.60) return 0;
+    if (lt < 0.43) return ease((lt - 0.36) / 0.07) * 0.46;
+    return clamp(1 - (lt - 0.445) / 0.155, 0, 1) * 0.46;
+  }
+
+  // ------------------------------------------------------------------ FX helpers
+  function resetAll() {
+    RIGFX.pts = []; RIGFX.parts = []; RIGFX.lastTh = null;
+    SPRFX.parts = [];
+    S.hitstop = 0; S.shakeT = 0; S.shakeAmp = 0; S.shakePhase = 0; S.flashA = 0;
+    seed = 20270101;
+  }
+  function resetCycleFx() { RIGFX.pts = []; RIGFX.lastTh = null; }
+
+  function spawnSparks(arr, x, y, n, o) {
+    o = o || {};
+    const sp0 = o.sp0 || 380, sp1 = o.sp1 || 1250;
+    for (let i = 0; i < n; i++) {
+      const a = (o.dir !== undefined) ? o.dir + (rnd() - 0.5) * (o.spread || Math.PI * 2) : rnd() * Math.PI * 2;
+      const sp = lerp(sp0, sp1, Math.pow(rnd(), 1.6));
+      arr.push({
+        x, y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (o.up || 0),
+        life: lerp(o.life0 || 0.18, o.life1 || 0.5, rnd()), max: 0.5,
+        size: lerp(o.size0 || 3, o.size1 || 7, rnd()),
+        col: o.col || '255,220,120', g: o.g !== undefined ? o.g : 900, drag: 0.985,
+      });
+    }
+  }
+  function updateParts(arr, dt) {
+    for (let i = arr.length - 1; i >= 0; i--) {
+      const p = arr[i];
+      p.life -= dt;
+      if (p.life <= 0) { arr.splice(i, 1); continue; }
+      p.vy += (p.g || 0) * dt;
+      p.vx *= (p.drag || 1); p.vy *= (p.drag || 1);
+      p.x += p.vx * dt; p.y += p.vy * dt;
+    }
+  }
+  function ageFx(sdt) {
+    for (const p of RIGFX.pts) p.age += sdt;
+    while (RIGFX.pts.length && RIGFX.pts[0].age > 0.20) RIGFX.pts.shift();
+    updateParts(RIGFX.parts, sdt);
+    updateParts(SPRFX.parts, sdt);
+  }
+  function sampleRigTrail(lt) {
+    const M = computeWorld(evalPose('attack', lt));
+    const b = bladeInfo(M);
+    let th = b.th;
+    if (RIGFX.lastTh !== null) {
+      let d = th - RIGFX.lastTh;
+      while (d > Math.PI) { th -= 2 * Math.PI; d = th - RIGFX.lastTh; }
+      while (d < -Math.PI) { th += 2 * Math.PI; d = th - RIGFX.lastTh; }
+    }
+    RIGFX.lastTh = th;
+    RIGFX.pts.push({ th, R: b.R, S: b.S, age: 0 });
+    if (RIGFX.pts.length > 60) RIGFX.pts.shift();
+  }
+
+  function doImpact(lt) {
+    if (!S.vfx) return;
+    const big = (S.mode === 'combo' && (S.cycleIndex % 2 === 1));
+    S.flashA = 0.22; S.flashColor = '210,240,255';
+    S.shakeAmp = big ? 11 : 9; S.shakeDur = 0.32; S.shakeT = 0.32; S.shakePhase = 0;
+    S.hitstop = 0.06;
+    // ① joint rig — blade spark at 80% toward tip (world units)
+    const M = computeWorld(evalPose('attack', lt));
+    const b = bladeInfo(M);
+    const ix = lerp(b.S[0], b.tip[0], 0.80), iy = lerp(b.S[1], b.tip[1], 0.80);
+    spawnSparks(RIGFX.parts, ix, iy, big ? 36 : 30, { col: '190,235,255', sp0: 420, sp1: 1500, life0: 0.16, life1: 0.48, g: 900, size0: 3, size1: 7 });
+    spawnSparks(RIGFX.parts, ix, iy, big ? 18 : 14, { col: '255,225,140', sp0: 260, sp1: 900, life0: 0.2, life1: 0.5, g: 900, size0: 2, size1: 5 });
+    // ② sprite — spark at the sword-tip end of the slash arc (source px = world unit / 1.583)
+    const st = sprState('attack', lt);
+    const sx0 = 446 + st.dx, sy0 = 510;
+    spawnSparks(SPRFX.parts, sx0, sy0, big ? 40 : 34, { col: '175,235,255', sp0: 280, sp1: 1020, life0: 0.16, life1: 0.48, g: 568, size0: 3.0, size1: 6.6, dir: -0.1, spread: 2.6 });
+    spawnSparks(SPRFX.parts, sx0, sy0, big ? 20 : 16, { col: '255,225,140', sp0: 170, sp1: 600, life0: 0.2, life1: 0.5, g: 568, size0: 2.2, size1: 4.8, dir: -0.1, spread: 2.6 });
+  }
+
+  function updateShake(sdt) {
+    if (S.shakeT > 0) {
+      S.shakeT = Math.max(0, S.shakeT - sdt);
+      S.shakePhase += sdt;
+      if (S.shakeT <= 0) S.shakeAmp = 0;
+    }
+    if (S.flashA > 0) S.flashA = Math.max(0, S.flashA - sdt * 4.0);
+  }
+  function shakeOffset() {
+    if (S.shakeT <= 0 || S.shakeDur <= 0) return [0, 0];
+    const k = S.shakeAmp * (S.shakeT / S.shakeDur);
+    return [k * Math.sin(S.shakePhase * 2.1 * 60 * 0.35), k * Math.cos(S.shakePhase * 2.7 * 60 * 0.35)];
+  }
+
+  // ------------------------------------------------------------------ timeline
+  function curLt() {
+    if (S.mode === 'idle') return S.t;
+    if (S.mode === 'attack') return Math.min(S.t, ATTACK_DUR);
+    return S.t % ATTACK_DUR;
+  }
+
+  function advance(dt) {
+    const sdt = dt * S.speed;
+    updateShake(sdt);
+    if (S.hitstop > 0) { S.hitstop = Math.max(0, S.hitstop - sdt); return; }
+    const prev = S.t;
+    S.t += sdt;
+    if (S.mode === 'idle') { ageFx(sdt); return; }
+
+    if (S.mode === 'attack' && S.t >= ATTACK_DUR) {
+      resetCycleFx();
+      S.mode = 'idle'; S.t = 0;
+      ageFx(sdt);
+      updateUI();
+      return;
+    }
+    const prevLt = prev % ATTACK_DUR;
+    const lt = S.t % ATTACK_DUR;
+    if (S.mode === 'combo' && Math.floor(S.t / ATTACK_DUR) > Math.floor(prev / ATTACK_DUR)) {
+      S.cycleIndex++;
+      resetCycleFx();
+      updateUI();
+    }
+    if (lt > prevLt && prevLt < IMPACT_T && lt >= IMPACT_T) doImpact(lt);
+    ageFx(sdt);
+    if (S.vfx && lt >= 0.29 && lt <= 0.50) sampleRigTrail(lt);
+  }
+
+  // ------------------------------------------------------------------ rig drawing ①
+  function fitScale(W, H) { return Math.min(H / RIG_VIEW.h, W / RIG_VIEW.w); }
+
+  function rigView(W, H) {
+    const s = fitScale(W, H);
+    const [shx, shy] = shakeOffset();
+    return [s, 0, 0, s, W / 2 - RIG_VIEW.cx * s + shx * s, H / 2 - RIG_VIEW.cy * s + shy * s];
+  }
+
+  function drawShadowRig(view, pose) {
+    const px = 462 + pose.pelvis[1];
+    const lift = Math.max(0, -pose.pelvis[2]);
+    const rx = 168 - lift * 0.22;
+    const a = Math.max(0.08, 0.36 - lift * 0.0011);
+    ctxR.save();
+    ctxR.setTransform(view[0], view[1], view[2], view[3], view[4], view[5]);
+    ctxR.translate(px, 1074);
+    ctxR.scale(1, 0.26);
+    const g = ctxR.createRadialGradient(0, 0, rx * 0.2, 0, 0, rx);
+    g.addColorStop(0, 'rgba(4,6,14,' + a + ')');
+    g.addColorStop(1, 'rgba(4,6,14,0)');
+    ctxR.fillStyle = g;
+    ctxR.beginPath(); ctxR.arc(0, 0, rx, 0, Math.PI * 2); ctxR.fill();
+    ctxR.restore();
+  }
+
+  function drawPartsRig(view, M) {
+    for (const name of RIG.order) {
+      const p = RIG.parts[name];
+      const img = RIG.imgs[name];
+      if (!img) continue;
+      const T = mm(view, M[PART_BONE[name]]);
+      ctxR.setTransform(T[0], T[1], T[2], T[3], T[4], T[5]);
+      ctxR.drawImage(img, p.x, p.y, p.w, p.h);
+    }
+  }
+
+  function drawTrailRig(view) {
+    const pts = RIGFX.pts, n = pts.length;
+    if (n < 3) return;
+    const newest = pts[n - 1];
+    const am = clamp(1 - newest.age / 0.20, 0, 1);
+    if (am <= 0.01) return;
+    const S0 = newest.S;
+    const c = ctxR;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.setTransform(view[0], view[1], view[2], view[3], view[4], view[5]);
+    c.lineCap = 'butt';
+    const K = 5, wid = 150;
+    for (let k = 0; k < K; k++) {
+      const i1 = n - 1;
+      const i0 = Math.max(1, Math.ceil(n - 1 - (k + 1) * (n - 1) / K));
+      if (i1 - i0 < 0) continue;
+      const a = pts[i0 - 1], b = pts[i1];
+      const u = 1 - k / K;
+      const R1 = b.R * 0.855;
+      c.strokeStyle = 'rgba(150,228,255,' + (0.085 * am * u) + ')';
+      c.lineWidth = wid * (0.52 + 0.48 * u);
+      c.beginPath(); c.arc(S0[0], S0[1], R1, a.th, b.th, false); c.stroke();
+      c.strokeStyle = 'rgba(205,245,255,' + (0.20 * am * u) + ')';
+      c.lineWidth = 72 * (0.4 + 0.6 * u);
+      c.beginPath(); c.arc(S0[0], S0[1], R1 * 1.045, a.th, b.th, false); c.stroke();
+    }
+    const j0 = Math.max(1, Math.ceil(n - 1 - 0.32 * (n - 1)));
+    if (j0 < n - 1) {
+      const a = pts[j0 - 1], b = pts[n - 1];
+      c.strokeStyle = 'rgba(255,255,255,' + (0.82 * am) + ')';
+      c.lineWidth = 21;
+      c.beginPath(); c.arc(S0[0], S0[1], b.R * 1.005, a.th, b.th, false); c.stroke();
+    }
+    c.restore();
+  }
+
+  function drawSparks(c, parts) {
+    if (!parts.length) return;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.lineCap = 'round';
+    for (const p of parts) {
+      const u = clamp(p.life / p.max, 0, 1);
+      const sp = Math.hypot(p.vx, p.vy);
+      const len = clamp(sp * 0.028, 4, 42);
+      const ang = Math.atan2(p.vy, p.vx);
+      c.strokeStyle = 'rgba(' + p.col + ',' + Math.min(1, u * 1.6) + ')';
+      c.lineWidth = p.size * (0.5 + u * 0.7);
+      c.beginPath();
+      c.moveTo(p.x, p.y);
+      c.lineTo(p.x - Math.cos(ang) * len, p.y - Math.sin(ang) * len);
+      c.stroke();
+      c.fillStyle = 'rgba(255,255,255,' + (u * 0.8) + ')';
+      c.beginPath(); c.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
+
+  function drawRig() {
+    const W = canvasR.width, H = canvasR.height;
+    if (!W || !H) return;
+    const c = ctxR;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, W, H);
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = 'high';
+    const view = rigView(W, H);
+    const kind = S.mode === 'idle' ? 'idle' : 'attack';
+    const lt = curLt();
+    const pose = evalPose(kind, lt);
+    const M = computeWorld(pose);
+    drawShadowRig(view, pose);
+    drawPartsRig(view, M);
+    if (S.vfx) {
+      drawTrailRig(view);
+      c.setTransform(view[0], view[1], view[2], view[3], view[4], view[5]);
+      drawSparks(c, RIGFX.parts);
+    }
+    if (S.flashA > 0.005) {
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.fillStyle = 'rgba(' + S.flashColor + ',' + (S.flashA * 0.4) + ')';
+      c.fillRect(0, 0, W, H);
+    }
+  }
+
+  // ------------------------------------------------------------------ sprite drawing ②
+  function sprView(W, H) {
+    const s = fitScale(W, H);
+    const sSpr = s * K_SPR;
+    const feetY = H / 2 + (1075 - RIG_VIEW.cy) * s;
+    const [shx, shy] = shakeOffset();
+    return { s, sSpr, tx: W / 2 - 256 * sSpr + shx * s, ty: feetY - 640 * sSpr + shy * s };
+  }
+
+  function applySquash(c, sy) {
+    if (Math.abs(sy - 1) < 1e-4) return;
+    const sx = 1 / Math.sqrt(sy);
+    c.translate(256, 640); c.scale(sx, sy); c.translate(-256, -640);
+  }
+
+  function drawSprShadow(c, cx, cy, rx) {
+    c.save();
+    c.translate(cx, cy + 4); c.scale(1, 0.24);
+    const g = c.createRadialGradient(0, 0, rx * 0.2, 0, 0, rx);
+    g.addColorStop(0, 'rgba(4,6,14,0.36)');
+    g.addColorStop(1, 'rgba(4,6,14,0)');
+    c.fillStyle = g;
+    c.beginPath(); c.arc(0, 0, rx, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
+  function drawSpr() {
+    const W = canvasS.width, H = canvasS.height;
+    if (!W || !H) return;
+    const c = ctxS;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, W, H);
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = 'high';
+    const v = sprView(W, H);
+    const lt = curLt();
+    const st = sprState(S.mode, lt);
+    if (!sprImgs[0]) return;
+
+    // ground shadow (local source px)
+    c.setTransform(v.sSpr, 0, 0, v.sSpr, v.tx, v.ty);
+    drawSprShadow(c, 256 + st.dx * 0.55, 634, 142);
+
+    // ghost afterimages on slash (VFX only)
+    const ga = S.vfx && S.mode !== 'idle' ? sprGhostAlpha(lt) : 0;
+    if (ga > 0.01 && sprImgs[3]) {
+      for (let i = 2; i >= 1; i--) {
+        c.save();
+        c.translate(st.dx - i * 20, st.bob * 0.5);
+        applySquash(c, st.sc);
+        c.globalAlpha = ga * (0.6 / i);
+        c.drawImage(sprImgs[3], 0, 0, 512, 640);
+        c.restore();
+      }
+    }
+
+    // main sprite frame(s)
+    c.save();
+    c.translate(st.dx, st.bob);
+    applySquash(c, st.sc);
+    for (const fr of st.frames) {
+      const a = fr[1];
+      if (a <= 0.001) continue;
+      const img = sprImgs[fr[0]];
+      if (!img) continue;
+      c.globalAlpha = a;
+      c.drawImage(img, 0, 0, 512, 640);
+    }
+    c.restore();
+
+    if (S.vfx) {
+      c.setTransform(v.sSpr, 0, 0, v.sSpr, v.tx, v.ty);
+      drawSparks(c, SPRFX.parts);
+    }
+    if (S.flashA > 0.005) {
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.fillStyle = 'rgba(' + S.flashColor + ',' + (S.flashA * 0.4) + ')';
+      c.fillRect(0, 0, W, H);
+    }
+  }
+
+  // ------------------------------------------------------------------ draw / live labels
+  function draw() { drawRig(); drawSpr(); updateLive(); }
+
+  let lastLiveR = '', lastLiveS = '';
+  function normDeg(d) { d = ((d + 180) % 360 + 360) % 360 - 180; return Math.round(d); }
+  function updateLive() {
+    const lt = curLt();
+    const kind = S.mode === 'idle' ? 'idle' : 'attack';
+    const pose = evalPose(kind, lt);
+    const a = normDeg(pose.arm_front[0]), sw = normDeg(pose.sword[0]);
+    const tr = '어깨 ' + (a >= 0 ? '+' : '') + a + '° · 손목 ' + (sw >= 0 ? '+' : '') + sw + '°';
+    if (tr !== lastLiveR) { liveR.textContent = tr; lastLiveR = tr; }
+    const st = sprState(S.mode, lt);
+    let idx = 0, best = -1;
+    for (const fr of st.frames) { if (fr[1] > best) { best = fr[1]; idx = fr[0]; } }
+    const ts = 'f' + idx + ' · x ' + (st.dx >= 0 ? '+' : '') + st.dx.toFixed(0) + 'px';
+    if (ts !== lastLiveS) { liveS.textContent = ts; lastLiveS = ts; }
+  }
+
+  // ------------------------------------------------------------------ UI
+  function updateUI() {
+    appEl.dataset.bg = S.bg;
+    document.querySelectorAll('.btn.act').forEach((b) => b.classList.toggle('active', b.dataset.mode === S.mode));
+    document.querySelectorAll('.btn.spd').forEach((b) => b.classList.toggle('active', parseFloat(b.dataset.speed) === S.speed));
+    document.querySelectorAll('.btn.bgbtn').forEach((b) => b.classList.toggle('active', b.dataset.bg === S.bg));
+    vfxBtn.classList.toggle('on', S.vfx);
+    vfxBtn.querySelector('.lb').textContent = S.vfx ? 'VFX ON' : 'VFX OFF';
+    vfxBtn.querySelector('.ic').textContent = S.vfx ? '✨' : '🚫';
+    const names = { idle: '동시 대기', attack: '동시 공격', combo: '동시 연타' };
+    modechip.textContent = S.mode === 'combo' ? ('동시 연타 ×' + (S.cycleIndex + 1)) : names[S.mode];
+  }
+
+  function startMode(mode) {
+    resetAll();
+    S.mode = mode; S.t = 0; S.cycleIndex = 0; S.frozen = false;
+    updateUI(); draw();
+  }
+  function setSpeed(v) { S.speed = v; updateUI(); }
+  function setBg(v) { S.bg = v; updateUI(); }
+  function setVfx(v) { S.vfx = !!v; if (!S.vfx) { RIGFX.pts = []; RIGFX.parts = []; SPRFX.parts = []; S.flashA = 0; S.shakeT = 0; S.shakeAmp = 0; S.hitstop = 0; } updateUI(); }
+
+  function bindUi() {
+    document.querySelectorAll('.btn.act').forEach((b) => b.addEventListener('click', () => startMode(b.dataset.mode)));
+    document.querySelectorAll('.btn.spd').forEach((b) => b.addEventListener('click', () => setSpeed(parseFloat(b.dataset.speed))));
+    document.querySelectorAll('.btn.bgbtn').forEach((b) => b.addEventListener('click', () => setBg(b.dataset.bg)));
+    vfxBtn.addEventListener('click', () => setVfx(!S.vfx));
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === '1') startMode('idle');
+      else if (k === '2') startMode('attack');
+      else if (k === '3') startMode('combo');
+      else if (k === 'q') setSpeed(0.25);
+      else if (k === 'w') setSpeed(0.5);
+      else if (k === 'e') setSpeed(1);
+      else if (k === 'b') setBg(S.bg === 'dark' ? 'light' : S.bg === 'light' ? 'grid' : 'dark');
+      else if (k === 'v') setVfx(!S.vfx);
+    });
+  }
+
+  // ------------------------------------------------------------------ canvas sizing
+  const DPR = () => Math.min(window.devicePixelRatio || 1, 2.5);
+  function fitCanvas(c) {
+    const r = c.getBoundingClientRect();
+    const w = Math.round(r.width * DPR()), h = Math.round(r.height * DPR());
+    if (w > 0 && h > 0 && (c.width !== w || c.height !== h)) { c.width = w; c.height = h; }
+  }
+  function fitAll() { fitCanvas(canvasR); fitCanvas(canvasS); }
+  function bindResize() {
+    const ro = new ResizeObserver(() => { fitAll(); draw(); });
+    ro.observe($('#cardRig')); ro.observe($('#cardSpr'));
+    window.addEventListener('resize', () => { fitAll(); draw(); });
+    window.addEventListener('orientationchange', () => setTimeout(() => { fitAll(); draw(); }, 150));
+  }
+
+  // ------------------------------------------------------------------ main loop
+  let lastTs = 0;
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    if (S.frozen) return;
+    if (!lastTs) lastTs = ts;
+    let dt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    if (dt > 0.05) dt = 0.05;
+    advance(dt);
+    draw();
+  }
+
+  // ------------------------------------------------------------------ boot
+  async function boot() {
+    bindUi();
+    bindResize();
+    const res = await fetch('assets/rig.json');
+    const data = await res.json();
+    RIG.bones = data.bones; RIG.order = data.order; RIG.parts = data.parts;
+    for (const b of RIG.bones) RIG.boneByName[b.name] = b;
+    const rigNames = Object.keys(RIG.parts);
+    await Promise.all([
+      ...rigNames.map((n) => new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => { RIG.imgs[n] = im; resolve(); };
+        im.onerror = () => reject(new Error('rig image load failed: ' + n));
+        im.src = 'assets/' + RIG.parts[n].file;
+      })),
+      ...SPR_FILES.map((src, i) => new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => { sprImgs[i] = im; resolve(); };
+        im.onerror = () => reject(new Error('sprite image load failed: ' + src));
+        im.src = src;
+      })),
+    ]);
+    fitAll();
+    updateUI(); draw();
+    window.__cmp.ready = true;
+    requestAnimationFrame(loop);
+  }
+
+  // ------------------------------------------------------------------ test API
+  window.__cmp = {
+    ready: false, state: S,
+    setMode: (m) => startMode(m),
+    setSpeed, setBg, setVfx,
+    freeze: (v) => { S.frozen = !!v; },
+    renderAt(mode, T, opts) {
+      opts = opts || {};
+      if (opts.bg) S.bg = opts.bg;
+      if (opts.speed !== undefined) S.speed = opts.speed;
+      if (opts.vfx !== undefined) S.vfx = !!opts.vfx;
+      S.frozen = true;
+      resetAll();
+      S.mode = mode; S.t = 0; S.cycleIndex = 0;
+      if (opts.cycleIndex) S.cycleIndex = opts.cycleIndex;
+      const step = 1 / 120;
+      let cur = 0, guard = 0;
+      while (cur < T - 1e-9 && guard < 400000) {
+        advance(Math.min(step, T - cur));
+        cur += step; guard++;
+      }
+      updateUI(); draw();
+      return { mode: S.mode, t: S.t, cycleIndex: S.cycleIndex };
+    },
+    draw,
+    info() {
+      const lt = curLt();
+      const kind = S.mode === 'idle' ? 'idle' : 'attack';
+      const pose = evalPose(kind, lt);
+      const M = computeWorld(pose);
+      const b = bladeInfo(M);
+      const st = sprState(S.mode, lt);
+      return {
+        mode: S.mode, t: S.t, lt, cycleIndex: S.cycleIndex,
+        armFront: pose.arm_front[0], sword: pose.sword[0],
+        bladeTip: b.tip, bladeGrip: b.grip, bladeS: b.S,
+        sprFrames: st.frames, sprDx: st.dx,
+        canvas: { rig: [canvasR.width, canvasR.height], spr: [canvasS.width, canvasS.height] },
+        rigView: rigView(canvasR.width, canvasR.height),
+        sprView: sprView(canvasS.width, canvasS.height),
+      };
+    },
+  };
+
+  boot().catch((e) => {
+    console.error('boot failed', e);
+    modechip.textContent = '로딩 실패';
+  });
+})();
+</script>
+</body>
+</html>
