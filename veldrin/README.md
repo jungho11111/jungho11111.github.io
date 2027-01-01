@@ -33,6 +33,16 @@ Static HTML5 / CSS3 / Vanilla JS title screen + **Step 0.6 Winter Moonlight Shri
     honours the Settings modal Graphics Quality (`high` 120/18 · `medium` 62/9 · `low` 22/0) and Frame rate (30/60).
   - **Persistence** (`localStorage` `veldrin.lobby.v1`): `teamSlots`, `nickname`, resources, energy recovery clock.
   - **Localization**: ko · en · ja · tw for the whole lobby, notices, hero names and dialogue lines.
+- **Global 17-asset UI pack integration (approved `veldrin_global_ui_pack/`, WebP in `assets/ui/`)**:
+  - Left rail cards `btn_hero · btn_gacha · btn_shop · btn_guild` (illustrated square cards with hover lift + gold glow + press scale)
+    with live localized labels (`영웅/뽑기/상점/길드` · `HERO/GACHA/SHOP/GUILD` · `英雄/召喚/ショップ/ギルド` · `英雄/召喚/商店/公會`) inside the dark lower band.
+  - Bottom-center `btn_adventure` CTA (~2.15:1) with live localized title + `STAGE 1-1 진행 중` ribbon text (crisp dark-gold outline + subtle scrim).
+  - Resource pills use `ico_gold · ico_gem · ico_energy`; top-right `ico_mail · ico_settings · ico_menu` (mail red dot via CSS);
+    bottom medals `ico_attendance · ico_quest · ico_friend · ico_codex` and `ico_ranking · ico_chat` with live localized labels.
+  - **Edge-anchored full-viewport HUD**: `.lobby-frame` now fills the real viewport (100vw × 100dvh) with `--hu` (HUD unit)
+    scaling set by `resizeFrame()`, so 20:9 phones get zero 16:9 letterbox; HUD hugs real edges + safe-area insets.
+    On compact landscape phones (≤600px tall) the HUD unit is boosted (design height 514.3 units) for enlarged thumb-friendly
+    buttons (~1.3–1.6×), and the speech bubble stays anchored left of the center hero with clear air from the `길드` card.
 - **Automatic landscape fullscreen**: `manifest.json` is `display: fullscreen` + `orientation: landscape`; on the first
   touch/mobile gesture and on `GAME START` (any device) the app best-effort calls
   `requestFullscreen({ navigationUI: 'hide' })` (+ `webkitRequestFullscreen` fallback) and `screen.orientation.lock('landscape')`,
@@ -56,8 +66,10 @@ veldrin/
 ├─ js/heroes.js        HERO_ROSTER, ART_SLOTS, veldrin.lobby.v1 state, setRepresentativeHero, procedural hero art
 ├─ js/lobby-fx.js      winter lobby Canvas 2D snow + blue foxfire embers + tap snow burst
 ├─ js/lobby.js         lobby HUD, hero stage, hero formation modal, menu drawer, notices, rename, energy timer
-├─ js/app.js           state, view transitions (title ⇄ lobby), modals, fullscreen, safe-area scaling
+├─ js/app.js           state, view transitions (title ⇄ lobby), modals, fullscreen, safe-area scaling (title --fs · lobby --hu)
 └─ assets/
+   ├─ ui/               approved 17-asset global UI pack as WebP: btn_hero/gacha/shop/guild/adventure.webp,
+   │                     ico_gold/gem/energy/mail/settings/menu/attendance/quest/friend/codex/ranking/chat.webp
    ├─ bg_title.webp (1920) · bg_title-960.webp · bg_title.jpg fallback
    ├─ logo.webp (1600×812 RGBA cut-out of the CI logo)
    ├─ icon-192.png · icon-512.png · apple-touch-icon.png · favicon-16.png
@@ -87,6 +99,11 @@ python3 -m http.server 8080 -d veldrin
 ```
 
 ## QA
+`../_qa/capture_veldrin_ui_final.py` (untracked) verifies the 17-asset UI integration + edge-anchored 20:9 HUD:
+915×412 @2x ultrawide, 1920×1080 desktop, EN (zero Korean), JA/TW live text, all 17 WebP assets loaded, zero overlap
+(including speech bubble vs left rail), zero overflow, enlarged mobile buttons, hero Slot-1 swap, Settings/Menu notices,
+and zero console/page/request errors. Screenshots: `_qa/veldrin_final_lobby_ultrawide.png`, `_qa/veldrin_final_lobby_desktop.png`,
+`_qa/veldrin_final_lobby_en.png`.
 `../_qa/capture_veldrin_lobby.py` (untracked) drives headless Chromium through the splash (not skippable) → title
 (Steps 0.1–0.5 intact) → `GAME START` → lobby: default hero, HUD layout/overlap/overflow, no VIP/event/summon-UP text,
 hero modal live swap (Yukihime → Seolhwa → Haru), tap dialogue cycle, nickname edit + persistence, notices, Settings modal

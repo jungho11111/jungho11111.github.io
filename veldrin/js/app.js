@@ -160,15 +160,26 @@
     const s = Math.min(vw / 1280, vh / 720);
     const fs = String(Math.max(0.1, s));
     frame.style.setProperty('--fs', fs);
-    if (lobbyFrame) lobbyFrame.style.setProperty('--fs', fs);
     if (stage) stage.style.setProperty('--fs', fs);
-    // safe-area insets (notch / home bar) converted from screen px to 1280×720 design px
+    // Lobby HUD unit (--hu): the lobby fills the real viewport edge-to-edge
+    // (100vw × 100dvh) instead of a letterboxed 16:9 frame. On compact landscape
+    // phones (≤600px tall) the unit is boosted 1.4× for chunky thumb-friendly
+    // buttons (design height 514.3 units), while the design width is kept
+    // ≥1113 units so the HUD never crowds. Safe-area insets (notch / home bar)
+    // are subtracted first so nothing collides when they are present.
     const si = readSafeInsets();
+    const compact = vh <= 600 && vw > vh;
+    const hu = compact
+      ? Math.min((vh - si.t - si.b) / 514.3, (vw - si.l - si.r) / 1113)
+      : Math.min((vh - si.t - si.b) / 720, (vw - si.l - si.r) / 1280);
+    const huSafe = Math.max(0.1, hu);
+    if (lobbyFrame) lobbyFrame.style.setProperty('--hu', String(huSafe));
+    // safe-area insets: title frame is scaled by --fs (design px), the lobby
+    // frame fills the real viewport unscaled, so it takes the insets in real px
     const inv = 1 / Math.max(0.1, s);
     ['t', 'r', 'b', 'l'].forEach(function (k) {
-      const v = (si[k] * inv).toFixed(2) + 'px';
-      frame.style.setProperty('--safe-' + k, v);
-      if (lobbyFrame) lobbyFrame.style.setProperty('--safe-' + k, v);
+      frame.style.setProperty('--safe-' + k, (si[k] * inv).toFixed(2) + 'px');
+      if (lobbyFrame) lobbyFrame.style.setProperty('--safe-' + k, si[k].toFixed(2) + 'px');
     });
   }
 
