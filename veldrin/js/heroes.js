@@ -59,6 +59,7 @@
       portraitSrc: d.portrait || null,
       cardArtSrc: d.cardArt || null,
       sdSprite: d.sdSprite || null,
+      illust: d.illust || null,
       lobbyArt: null,
       slot: 0
     };

@@ -27,6 +27,7 @@
     "portrait": "assets/heroes/sd/char_01.webp",
     "cardArt": "assets/heroes/sd/char_01.webp",
     "sdSprite": "assets/heroes/sd/char_01.webp",
+    "illust": "assets/heroes/illust_01_farmer.webp",
     "names": {
       "ko": "농민 소년",
       "en": "Farmer Boy",
@@ -115,6 +116,7 @@
     "portrait": "assets/heroes/sd/char_03.webp",
     "cardArt": "assets/heroes/sd/char_03.webp",
     "sdSprite": "assets/heroes/sd/char_03.webp",
+    "illust": "assets/heroes/illust_03_wandering_blade.webp",
     "names": {
       "ko": "떠돌이 검사",
       "en": "Wandering Swordsman",
@@ -168,6 +170,7 @@
     "portrait": "assets/heroes/sd/char_04.webp",
     "cardArt": "assets/heroes/sd/char_04.webp",
     "sdSprite": "assets/heroes/sd/char_04.webp",
+    "illust": "assets/heroes/illust_04_apprentice_miko.webp",
     "names": {
       "ko": "견습 무녀",
       "en": "Apprentice Miko",
@@ -221,6 +224,7 @@
     "portrait": "assets/heroes/sd/char_05.webp",
     "cardArt": "assets/heroes/sd/char_05.webp",
     "sdSprite": "assets/heroes/sd/char_05.webp",
+    "illust": "assets/heroes/illust_05_master_ninja.webp",
     "names": {
       "ko": "성인 닌자",
       "en": "Master Ninja",
@@ -274,6 +278,7 @@
     "portrait": "assets/heroes/yukihime.webp",
     "cardArt": "assets/heroes/yukihime.webp",
     "sdSprite": "assets/heroes/sd/char_06.webp",
+    "illust": "assets/heroes/yukihime.webp",
     "names": {
       "ko": "여우귀 무녀 유키히메",
       "en": "Yukihime the Fox-Eared Miko",
@@ -766,6 +771,7 @@
     "portrait": "assets/heroes/sd/char_18.webp",
     "cardArt": "assets/heroes/sd/char_18.webp",
     "sdSprite": "assets/heroes/sd/char_18.webp",
+    "illust": "assets/heroes/illust_18_deer_miko.webp",
     "names": {
       "ko": "사슴 무녀",
       "en": "Deer Miko",
@@ -1117,6 +1123,7 @@
     "portrait": "assets/heroes/sd/char_27.webp",
     "cardArt": "assets/heroes/sd/char_27.webp",
     "sdSprite": "assets/heroes/sd/char_27.webp",
+    "illust": "assets/heroes/illust_27_sakura_spirit.webp",
     "names": {
       "ko": "벚꽃 정령",
       "en": "Cherry Blossom Spirit",

@@ -268,3 +268,25 @@ fullscreen auto-attempt stubs + toggle state, safe-area insets, 844×390 mobile 
 Deliverable screenshots land in `_qa/` (untracked, never committed):
 `veldrin_lobby_desktop.png`, `veldrin_lobby_hero_swap.png`, `veldrin_lobby_mobile.png`.
 `../_qa/capture_veldrin.py` / `capture_veldrin_splash.py` cover the earlier Steps 0.1–0.5 and splash checks.
+
+## Step 0.10 — UI 544 Grand Visual Overhaul + fantasy serif type + UR/SSR 5 illustrations
+- **5 user-approved UR/SSR high-res illustrations** (max 900px · WebP q88) wired into each hero's `illust` field:
+  `illust_03_wandering_blade.webp` (#03 떠돌이 검사) · `illust_27_sakura_spirit.webp` (#27 벚꽃 정령) ·
+  `illust_04_apprentice_miko.webp` (#04 견습 무녀) · `illust_05_master_ninja.webp` (#05 성인 닌자) ·
+  `illust_18_deer_miko.webp` (#18 사슴 무녀). Roster / Codex detail modals open directly on the
+  high-res `일러스트` view and the `SD 전신` toggle flips to `assets/heroes/sd/char_XX.webp`.
+- **UI 544 ornate frames** (sources `veldrin_ui544/raw/`, cleaned of green chroma fringe, trimmed &
+  optimised to `assets/ui/pack544/frames/`):
+  `ui_154` → 9-slice panel frame `panel154.webp` + top crest `panel154_crest.webp` on the Roster grid,
+  filter rail, team dock, Codex grid and both Detail Modal shells;
+  `ui_165` → 3-slice dropdown `dd165_l/m/r` (속성 · 장착 · 정렬 · 등급순, baked gold chevron);
+  `ui_166` → 3-slice search bar `search166_l/m/r` (baked magnifier);
+  `ui_152` → pill `pill152_l/m/r/c` (초기화 · 18/51 counter · 일러스트/SD 전신 toggles);
+  `ui_167` → button `btn167_l/m/r` (상세 정보 · 닫기); team CTA → `cta_l/m/r` (팀 편성 in modal);
+  `ui_178` → diamond close plate `close178.webp`; `ui_158` → team slot ring `ring158.webp`;
+  `ui_508–543` → 36 circular skill icons `skill_508..543.webp` mapped by role + element.
+- **Typography**: Google Fonts `Cinzel` (600/700/900) + `Noto Serif KR` (600/700/900) with graceful
+  serif fallback; champagne-gold gradient display headings + `text-shadow: 0 1px 2px rgba(0,0,0,.85)`.
+- **QA**: `../_qa/capture_veldrin_ui544.py` (`--live` supported) — 44 checks + 4 deliverable screenshots
+  (`veldrin_ui544_roster_ultrawide.png`, `veldrin_ui544_roster_desktop.png`,
+  `veldrin_ui544_modal_deer_miko.png`, `veldrin_ui544_modal_wandering_en.png`).

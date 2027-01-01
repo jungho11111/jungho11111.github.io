@@ -32,6 +32,11 @@
   <meta name="twitter:description" content="벚꽃과 여우불이 감도는 신사 — VELDRIN KNIGHTS v0.1.0 타이틀 화면">
   <meta name="twitter:image" content="https://jungho11111.github.io/veldrin/assets/icon-512.png">
 
+  <!-- ══════════ Fantasy RPG typography — Noto Serif KR (KR) + Cinzel (Latin/digits) ══════════ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Serif+KR:wght@600;700;900&display=swap">
+
   <link rel="preload" as="image" href="assets/bg_title.webp" imagesrcset="assets/bg_title-960.webp 960w, assets/bg_title.webp 1920w" imagesizes="100vw" type="image/webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/logo.webp" type="image/webp">
 
@@ -789,6 +794,7 @@
 
         <!-- Left filter rail -->
         <aside class="roster-rail" id="rosterRail" aria-label="Filters">
+          <span class="panel-crest rail-crest" aria-hidden="true"></span>
           <div class="rail-rarity" role="tablist" aria-label="Rarity">
             <button class="rail-tab rail-tab-all is-active" type="button" data-rarity="all" role="tab" aria-selected="true">
               <span class="tab-label" data-i18n="rosterRarityAll">전체</span>
@@ -882,6 +888,7 @@
             <p class="empty-hint" data-i18n="rosterEmptyHint">필터를 바꾸거나 초기화를 눌러 보세요</p>
           </div>
         </main>
+        <span class="panel-crest main-crest" aria-hidden="true"></span>
 
         <!-- Bottom dock: current team I~V + total power -->
         <footer class="roster-dock" id="rosterDock">
@@ -970,6 +977,7 @@
             <p class="empty-hint" data-i18n="codexEmptyHint">필터를 바꿔 보세요</p>
           </div>
         </main>
+        <span class="panel-crest main-crest codex-crest" aria-hidden="true"></span>
 
       </div>
     </section>

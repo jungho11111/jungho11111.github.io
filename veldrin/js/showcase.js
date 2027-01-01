@@ -18,11 +18,42 @@
 
   /* High-res illustrations that are approved and ready today.
      • char_01 농민 소년 : assets/heroes/illust_01_farmer.webp (720×960 · 3:4)
-     • yukihime        : assets/heroes/yukihime.webp (512×409 · 1.25:1) */
+     • char_03 떠돌이 검사 / char_27 벚꽃 정령 / char_04 견습 무녀 /
+       char_05 성인 닌자 / char_18 사슴 무녀 : UI 544 UR·SSR 5인 고퀄 일러스트
+     • yukihime        : assets/heroes/yukihime.webp (512×409 · 1.25:1)
+     Each hero record may also carry its own `illust` path (heroes_data.js). */
   const ILUST = {
     char_01: 'assets/heroes/illust_01_farmer.webp',
+    char_03: 'assets/heroes/illust_03_wandering_blade.webp',
+    char_04: 'assets/heroes/illust_04_apprentice_miko.webp',
+    char_05: 'assets/heroes/illust_05_master_ninja.webp',
+    char_18: 'assets/heroes/illust_18_deer_miko.webp',
+    char_27: 'assets/heroes/illust_27_sakura_spirit.webp',
     yukihime: 'assets/heroes/yukihime.webp'
   };
+
+  /* UI 544 circular RPG skill icons (ui_508..ui_543) matched by role + element. */
+  const SKILL_ICON_DIR = 'assets/ui/pack544/frames/skill_';
+  const SKILL_ICON = {
+    attacker: { s1: 508, s2: { fire: 525, water: 541, wind: 515, light: 522, dark: 532 } },
+    tank:     { s1: 529, s2: { fire: 519, water: 517, wind: 521, light: 521, dark: 519 } },
+    healer:   { s1: { water: 533, default: 510 }, s2: 534 },
+    mage:     { s1: { fire: 525, water: 533, wind: 515, light: 522, dark: 532 }, s2: 537 },
+    support:  { s1: 531, s2: 529 },
+    assassin: { s1: 513, s2: 530 },
+    archer:   { s1: 514, s2: 527 }
+  };
+  function pickSkillIcon(spec, el) {
+    if (typeof spec === 'number') return spec;
+    if (spec && typeof spec === 'object') return spec[el] || spec.default || 0;
+    return 0;
+  }
+  function skillIconId(hero, slot) {
+    const row = hero && SKILL_ICON[hero.role];
+    if (!row) return 508;
+    return pickSkillIcon(row['s' + slot], hero.element) || 508;
+  }
+  function skillIconSrc(hero, slot) { return SKILL_ICON_DIR + skillIconId(hero, slot) + '.webp'; }
 
   function t(key, lg) { return I18n ? I18n.t(key, lg) : key; }
   function esc(s) {
@@ -33,7 +64,10 @@
   function lang() { return (I18n && I18n.lang) || document.documentElement.dataset.lang || 'ko'; }
 
   /* ── art views ───────────────────────────────────────────────── */
-  function illustSrc(id) { return ILUST[id] || null; }
+  function illustSrc(id) {
+    const h = H.getHero(id);
+    return (h && h.illust) || ILUST[id] || null;
+  }
   function sdSrc(id) {
     const h = H.getHero(id);
     if (!h) return '';
@@ -132,7 +166,7 @@
     return skills(id, lg).map(function (s) {
       const slotKey = s.slot === 1 ? 'detailSkill1' : 'detailSkill2';
       return '<div class="skill-card" data-slot="' + s.slot + '" style="--sk:' + accent + '">' +
-        '<span class="skill-badge" aria-hidden="true"><b>' + s.slot + '</b></span>' +
+        '<span class="skill-badge" aria-hidden="true"><img class="skill-ico" src="' + esc(skillIconSrc(hero, s.slot)) + '" alt="" draggable="false" decoding="async"></span>' +
         '<div class="skill-body">' +
           '<div class="skill-row">' +
             '<span class="skill-slot">' + esc(t(slotKey)) + '</span>' +
@@ -163,6 +197,9 @@
     statsHtml: statsHtml,
     skills: skills,
     skillsHtml: skillsHtml,
+    skillIconId: skillIconId,
+    skillIconSrc: skillIconSrc,
+    ILUST: ILUST,
     defaultView: defaultView,
     illustSrc: illustSrc,
     fullSrc: fullSrc,

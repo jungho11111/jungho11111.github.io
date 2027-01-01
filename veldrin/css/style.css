@@ -28,8 +28,8 @@
              "Apple SD Gothic Neo", "Malgun Gothic", "Hiragino Sans", "Yu Gothic",
              "PingFang TC", "Microsoft JhengHei", "WenQuanYi Zen Hei",
              system-ui, -apple-system, "Segoe UI", Roboto, "Liberation Sans", Arial, sans-serif;
-  --font-serif: "Cinzel", "Trajan Pro", "Cormorant Garamond", "Noto Serif KR", "Noto Serif CJK KR",
-                "Noto Serif", Georgia, "Liberation Serif", "Times New Roman", serif;
+  --font-serif: "Cinzel", "Noto Serif KR", "Noto Serif CJK KR", "Trajan Pro", Georgia, "Times New Roman", serif;
+  --font-rpg: "Cinzel", "Noto Serif KR", "Noto Serif CJK KR", Georgia, "Times New Roman", serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -3416,4 +3416,419 @@ body.codex-open .toast { top: auto; bottom: calc(var(--hu) * 146px + var(--safe-
 
   .showcase-info .codex-bio { display: none; }
   .showcase-info .codex-modal-state { padding: calc(var(--u) * 4px) calc(var(--u) * 7px); font-size: calc(var(--u) * 8.5px); }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   STEP 0.10 · UI 544 GRAND VISUAL OVERHAUL
+   — real UI 544 ornate frames, rings & icons + fantasy serif type —
+   Panels   : ui_154 9-slice (frames/panel154.webp + panel154_crest.webp)
+   Selects  : ui_165 3-slice (frames/dd165_l/m/r)
+   Search   : ui_166 3-slice (frames/search166_l/m/r)
+   Buttons  : ui_167 3-slice (frames/btn167_l/m/r)
+   Pills    : ui_152 3-slice (frames/pill152_l/m/r + gem)
+   Team CTA : roster_btn_team_cta 3-slice (frames/cta_l/m/r)
+   Close    : ui_178 diamond plate (frames/close178.webp)
+   Rings    : ui_158 (frames/ring158.webp)
+   Skills   : ui_508–543 (frames/skill_###.webp)
+   Type     : Cinzel (Latin/digits) + Noto Serif KR (Hangul)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 1. Ornate panel frames — ui_154 9-slice. border-width stays 0 so the
+      grid geometry is untouched; the frame paints inward over the padding. ── */
+.roster-inner,
+.codex-inner { --frm: calc(var(--hu) * 22px); }
+
+.roster-rail,
+.roster-main,
+.roster-dock {
+  border: 0;
+  border-radius: calc(var(--hu) * 4px);
+  border-image-source: url(../assets/ui/pack544/frames/panel154.webp);
+  border-image-slice: 140 100 86 100 fill;
+  border-image-width: var(--frm);
+  border-image-outset: 0;
+  border-image-repeat: stretch;
+  background-color: #0c1326;
+  background-image: none;
+  box-shadow: 0 calc(var(--hu) * 8px) calc(var(--hu) * 24px) rgba(0, 0, 0, 0.45);
+}
+
+/* left filter rail */
+.roster-rail {
+  --frm: calc(var(--hu) * 20px);
+  padding: calc(var(--hu) * 26px) calc(var(--hu) * 13px) calc(var(--hu) * 14px);
+  gap: calc(var(--hu) * 4px);
+}
+/* hero grid panel */
+.roster-main { padding: calc(var(--hu) * 22px) calc(var(--hu) * 24px); }
+/* bottom team dock */
+.roster-dock {
+  --frm: calc(var(--hu) * 20px);
+  padding: calc(var(--hu) * 14px) calc(var(--hu) * 20px);
+}
+.roster-dock::before { display: none; }
+.roster-dock::after {
+  content: ""; position: absolute; left: 50%; top: calc(var(--frm) * 0.04);
+  width: calc(var(--frm) * 1.92); height: calc(var(--frm) * 0.74);
+  transform: translateX(-50%);
+  background: url(../assets/ui/pack544/frames/panel154_crest.webp) center / 100% 100% no-repeat;
+  pointer-events: none; z-index: 3;
+  filter: drop-shadow(0 calc(var(--hu) * 1px) calc(var(--hu) * 3px) rgba(0, 0, 0, 0.62));
+}
+
+/* top-centre diamond crest overlay (ui_154 ornament) */
+.panel-crest {
+  display: block; pointer-events: none; z-index: 3;
+  width: calc(var(--frm, 20px) * 1.92);
+  height: calc(var(--frm, 20px) * 0.74);
+  background: url(../assets/ui/pack544/frames/panel154_crest.webp) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 calc(var(--hu) * 1px) calc(var(--hu) * 3px) rgba(0, 0, 0, 0.62));
+}
+.rail-crest { position: absolute; left: 50%; top: calc(var(--frm) * 0.04); transform: translateX(-50%); }
+.main-crest { grid-area: main; align-self: start; justify-self: center; margin-top: calc(var(--frm) * 0.04); }
+
+/* ── 2. ui_165 ornate dropdown frame (gold chevron baked into right cap) ── */
+.rail-row,
+.roster-sortbox {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-image:
+    url(../assets/ui/pack544/frames/dd165_l.webp),
+    url(../assets/ui/pack544/frames/dd165_r.webp),
+    url(../assets/ui/pack544/frames/dd165_m.webp);
+  background-position: left center, right center, center;
+  background-size: auto 100%, auto 100%, 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: 0 calc(var(--hu) * 2px) calc(var(--hu) * 6px) rgba(0, 0, 0, 0.38);
+}
+.rail-row:hover, .roster-sortbox:hover { filter: brightness(1.12) drop-shadow(0 0 calc(var(--hu) * 5px) rgba(255, 210, 120, 0.4)); }
+.rail-row.is-open { border: 0; box-shadow: 0 calc(var(--hu) * 2px) calc(var(--hu) * 6px) rgba(0, 0, 0, 0.38); filter: brightness(1.12) drop-shadow(0 0 calc(var(--hu) * 6px) rgba(255, 210, 120, 0.55)); }
+.roster-sortbox:focus-within { border: 0; filter: brightness(1.12) drop-shadow(0 0 calc(var(--hu) * 6px) rgba(255, 210, 120, 0.5)); }
+.rail-row { padding: 0 calc(var(--hu) * 22px) 0 calc(var(--hu) * 9px); gap: calc(var(--hu) * 4px); }
+.rail-row .rr-label { font-size: calc(var(--hu) * 11px); }
+.rail-row .rr-val { font-size: calc(var(--hu) * 9.5px); letter-spacing: 0; }
+html[data-lang="ja"] .rail-row { gap: calc(var(--hu) * 3px); }
+html[data-lang="ja"] .rail-row .rr-label { font-size: calc(var(--hu) * 9.5px); letter-spacing: 0; }
+html[data-lang="ja"] .rail-row .rr-val { font-size: calc(var(--hu) * 8.5px); }
+.rail-row .rr-chev { display: none; }
+.roster-sortbox { padding: 0 calc(var(--hu) * 38px) 0 calc(var(--hu) * 20px); min-width: calc(var(--hu) * 114px); }
+.roster-sortbox .sort-ico, .roster-sortbox .sort-chev { display: none; }
+.roster-sortbox select { padding: 0; width: 100%; min-width: 0; }
+
+/* ── 3. ui_166 ornate search bar (baked magnifier glass in right cap) ── */
+.roster-search {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-image:
+    url(../assets/ui/pack544/frames/search166_l.webp),
+    url(../assets/ui/pack544/frames/search166_r.webp),
+    url(../assets/ui/pack544/frames/search166_m.webp);
+  background-position: left center, right center, center;
+  background-size: auto 100%, auto 100%, 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: none;
+  padding: 0 calc(var(--hu) * 34px) 0 calc(var(--hu) * 16px);
+}
+.roster-search > svg { display: none; }
+.roster-search:focus-within { border: 0; box-shadow: none; filter: drop-shadow(0 0 calc(var(--hu) * 6px) rgba(255, 214, 120, 0.5)); }
+.roster-search input { width: calc(var(--hu) * 168px); }
+
+/* ── 4. ui_152 ornate gold pill (초기화 · 18 / 51 counter · modal toggles) ── */
+.rail-reset,
+.roster-count-pill,
+.art-toggle-btn {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-image:
+    url(../assets/ui/pack544/frames/pill152_c.webp),
+    url(../assets/ui/pack544/frames/pill152_l.webp),
+    url(../assets/ui/pack544/frames/pill152_r.webp),
+    url(../assets/ui/pack544/frames/pill152_m.webp);
+  background-position: center top, left center, right center, center;
+  background-size: auto 28%, auto 100%, auto 100%, 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: none;
+}
+.rail-reset { padding: 0 calc(var(--hu) * 12px); }
+.roster-count-pill { padding: 0 calc(var(--hu) * 24px); min-width: calc(var(--hu) * 96px); justify-content: center; }
+.roster-count-pill:hover, .rail-reset:hover { filter: brightness(1.16) drop-shadow(0 0 calc(var(--hu) * 5px) rgba(255, 210, 120, 0.45)); }
+
+/* ── 5. ui_167 ornate gold bevel button (상세 정보 · 닫기) ── */
+.dock-detail,
+.detail-act:not(.primary) {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-image:
+    url(../assets/ui/pack544/frames/btn167_l.webp),
+    url(../assets/ui/pack544/frames/btn167_r.webp),
+    url(../assets/ui/pack544/frames/btn167_m.webp);
+  background-position: left center, right center, center;
+  background-size: auto 100%, auto 100%, 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: none;
+}
+.dock-detail { padding: 0 calc(var(--hu) * 20px); min-width: calc(var(--hu) * 112px); justify-content: center; }
+.dock-detail svg { display: none; }
+.dock-detail:hover, .detail-act:not(.primary):hover { filter: brightness(1.16) drop-shadow(0 0 calc(var(--hu) * 5px) rgba(255, 210, 120, 0.45)); }
+.detail-act:not(.primary) { padding: 0 calc(var(--u) * 14px); }
+
+/* ── 6. Modal shell — ui_154 frame + crest + ui_178 close plate ── */
+.panel-showcase {
+  --frm-m: calc(var(--u) * 24px);
+  border: 0;
+  border-radius: calc(var(--u) * 6px);
+  border-image-source: url(../assets/ui/pack544/frames/panel154.webp);
+  border-image-slice: 140 100 86 100 fill;
+  border-image-width: var(--frm-m);
+  border-image-outset: 0;
+  border-image-repeat: stretch;
+  background: #0c1326;
+  padding: calc(var(--u) * 22px) calc(var(--u) * 22px) calc(var(--u) * 20px);
+  box-shadow: 0 calc(var(--u) * 18px) calc(var(--u) * 50px) rgba(0, 0, 0, 0.62), 0 0 calc(var(--u) * 40px) rgba(80, 130, 255, 0.1);
+  overflow: hidden;
+}
+.panel-showcase::before { display: none; }
+.panel-showcase::after {
+  content: ""; position: absolute; left: 50%; top: calc(var(--frm-m) * 0.04);
+  width: calc(var(--frm-m) * 1.92); height: calc(var(--frm-m) * 0.74);
+  transform: translateX(-50%);
+  background: url(../assets/ui/pack544/frames/panel154_crest.webp) center / 100% 100% no-repeat;
+  pointer-events: none; z-index: 5;
+  filter: drop-shadow(0 calc(var(--u) * 2px) calc(var(--u) * 4px) rgba(0, 0, 0, 0.65));
+}
+.panel-showcase .panel-head {
+  border-bottom: 1px solid rgba(240, 214, 150, 0.22);
+  padding-bottom: calc(var(--u) * 9px);
+  margin-bottom: calc(var(--u) * 11px);
+}
+.panel-showcase .btn-close {
+  width: calc(var(--u) * 34px);
+  height: calc(var(--u) * 34px);
+  padding: 0; border: 0; border-radius: 0;
+  background: url(../assets/ui/pack544/frames/close178.webp) center / contain no-repeat;
+  color: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 calc(var(--u) * 2px) calc(var(--u) * 5px) rgba(0, 0, 0, 0.65));
+  transition: filter 0.18s ease, transform 0.2s ease;
+}
+.panel-showcase .btn-close svg { display: none; }
+.panel-showcase .btn-close:hover {
+  background: url(../assets/ui/pack544/frames/close178.webp) center / contain no-repeat;
+  border: 0; transform: scale(1.08);
+  filter: brightness(1.18) drop-shadow(0 0 calc(var(--u) * 8px) rgba(255, 214, 120, 0.55));
+}
+.panel-showcase .btn-close:active { transform: scale(0.94); }
+
+/* art view toggle — real ui_152 gold pills */
+.art-toggle {
+  background: rgba(6, 9, 24, 0.42);
+  border: 1px solid rgba(232, 200, 119, 0.22);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.art-toggle-btn { padding: 0 calc(var(--u) * 30px); color: #e6d8b4; }
+.art-toggle-btn.is-active {
+  background-color: transparent;
+  background-image:
+    url(../assets/ui/pack544/frames/pill152_c.webp),
+    url(../assets/ui/pack544/frames/pill152_l.webp),
+    url(../assets/ui/pack544/frames/pill152_r.webp),
+    url(../assets/ui/pack544/frames/pill152_m.webp);
+  background-position: center top, left center, right center, center;
+  background-size: auto 28%, auto 100%, auto 100%, 100% 100%;
+  background-repeat: no-repeat;
+  color: #fff6dc;
+  box-shadow: none;
+  filter: brightness(1.16) saturate(1.08) drop-shadow(0 0 calc(var(--u) * 7px) rgba(255, 210, 120, 0.5));
+}
+.art-toggle-btn:not(.is-active) { filter: brightness(0.78) saturate(0.8); }
+.art-toggle-btn:not(.is-active):hover { filter: brightness(0.98) saturate(0.95); color: #fff3d0; }
+
+/* modal action buttons — 팀 편성 uses the ornate team CTA 3-slice, 닫기 uses ui_167 */
+.detail-act.primary {
+  --btn-h: calc(var(--u) * 40px);
+  height: var(--btn-h);
+  border: 0; border-radius: 0;
+  background-color: transparent;
+  background-image:
+    url(../assets/ui/pack544/frames/cta_l.webp),
+    url(../assets/ui/pack544/frames/cta_r.webp),
+    url(../assets/ui/pack544/frames/cta_m.webp);
+  background-position: left center, right center, center;
+  background-size: auto 100%, auto 100%, 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: none;
+  padding: 0 0 0 calc(var(--btn-h) * 0.82);
+  color: #fff8e6;
+  text-shadow: 0 1px 2px rgba(60, 10, 8, 0.95), 0 0 calc(var(--u) * 8px) rgba(255, 214, 140, 0.45);
+  filter: drop-shadow(0 calc(var(--u) * 3px) calc(var(--u) * 6px) rgba(0, 0, 0, 0.45));
+}
+.detail-act.primary:hover { filter: brightness(1.1) drop-shadow(0 calc(var(--u) * 3px) calc(var(--u) * 8px) rgba(255, 180, 90, 0.4)); }
+.detail-act.primary:active { transform: scale(0.975); }
+
+/* ── 7. Skill cards + real ui_508–543 circular skill icons ── */
+.skill-card {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(120deg, rgba(26, 38, 78, 0.96) 0%, rgba(11, 17, 42, 0.97) 58%, rgba(16, 25, 58, 0.96) 100%) padding-box,
+    linear-gradient(150deg, #f6dfa0 0%, #b88a3c 34%, #6b4f22 60%, #f3d790 100%) border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 246, 214, 0.16), 0 calc(var(--u) * 2px) calc(var(--u) * 8px) rgba(0, 0, 0, 0.35);
+}
+.skill-badge {
+  width: calc(var(--u) * 36px);
+  height: calc(var(--u) * 36px);
+  border-radius: 50%;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+}
+.skill-badge .skill-ico {
+  width: 100%; height: 100%; display: block; object-fit: contain;
+  filter: drop-shadow(0 calc(var(--u) * 2px) calc(var(--u) * 4px) rgba(0, 0, 0, 0.6)) drop-shadow(0 0 calc(var(--u) * 7px) var(--sk, rgba(255, 207, 92, 0.4)));
+}
+
+/* ── 8. Team slot portraits framed by the ui_158 ornate gold ring ── */
+.ds-medal {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+}
+.ds-medal::before {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 128%; height: 141%;
+  transform: translate(-50%, -50%);
+  background: url(../assets/ui/pack544/frames/ring158.webp) center / 100% 100% no-repeat;
+  pointer-events: none; z-index: 0;
+  filter: drop-shadow(0 calc(var(--hu) * 2px) calc(var(--hu) * 4px) rgba(0, 0, 0, 0.6)) drop-shadow(0 0 calc(var(--hu) * 6px) var(--tr-glow, rgba(232, 200, 119, 0.4)));
+}
+.ds-art {
+  position: relative; z-index: 1;
+  width: 76%; height: 76%;
+  padding: 0;
+  box-shadow: 0 0 0 1px rgba(8, 10, 22, 0.85), inset 0 0 calc(var(--hu) * 5px) rgba(0, 0, 0, 0.55);
+}
+.ds-num, .ds-crown { z-index: 2; }
+.dock-slot[data-rarity="UR"] .ds-medal,
+.dock-slot[data-rarity="SSR"] .ds-medal,
+.dock-slot[data-rarity="SR"] .ds-medal,
+.dock-slot.is-leader .ds-medal,
+.dock-slot.is-target .ds-medal { box-shadow: none; background: transparent; }
+.dock-slot.is-target .ds-medal::before { filter: drop-shadow(0 0 calc(var(--hu) * 3px) #ffe08a) drop-shadow(0 0 calc(var(--hu) * 10px) rgba(255, 214, 120, 0.85)); }
+.dock-slot:hover .ds-medal::before { filter: drop-shadow(0 calc(var(--hu) * 2px) calc(var(--hu) * 4px) rgba(0, 0, 0, 0.6)) drop-shadow(0 0 calc(var(--hu) * 9px) rgba(255, 215, 130, 0.75)); }
+
+.ds-name { max-width: calc(var(--hu) * 106px); }
+
+/* ── 9. Fantasy RPG typography — champagne-gold display headings ── */
+.roster-title,
+.panel-showcase .panel-title,
+.showcase-info .detail-name {
+  font-family: var(--font-rpg);
+  font-weight: 900;
+  letter-spacing: 0.045em;
+  background-image: linear-gradient(180deg, #fffdf4 0%, #f9ecc4 40%, #e9c979 74%, #c9953c 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: #f6e2a6;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 7px rgba(255, 214, 130, 0.2));
+}
+.dock-cta-label {
+  font-family: var(--font-rpg);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  background-image: linear-gradient(180deg, #fffdf4 0%, #ffeec0 46%, #f3cf85 80%, #d9a94e 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: #fff6e0;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 1px 2px rgba(54, 10, 8, 0.95)) drop-shadow(0 0 calc(var(--hu) * 8px) rgba(255, 214, 140, 0.35));
+}
+
+/* serif across headings, buttons, tabs, names, labels & stat text */
+.roster-back, .rail-reset, .dock-detail, .dock-team, .dock-power b, .roster-count-pill,
+.roster-pill, .roster-sub, .roster-sub b,
+.rail-tab .tab-label, .rail-tab .tab-count, .rail-row .rr-label, .rail-row .rr-val,
+.roster-sortbox select, .roster-search input,
+.rc-name, .rc-lv, .rc-team, .cc-name, .cc-state, .cc-no,
+.ctab-label, .ctab-count, .cseg-btn, .cel-chip,
+.codex-prog-label, .codex-prog-count, .codex-prog-pct, .empty-title,
+.ds-num, .ds-name,
+.art-toggle-btn, .detail-act,
+.showcase-info .detail-rarity, .showcase-info .detail-el,
+.detail-meta .dm-item em, .detail-meta .dm-item b,
+.detail-stats-head, .sstat-k, .sstat-v,
+.skill-slot, .skill-name, .skill-cd,
+.panel-kicker, .sa-soon-badge {
+  font-family: var(--font-rpg);
+}
+.roster-back, .rail-reset, .dock-detail, .art-toggle-btn, .detail-act,
+.rail-row .rr-label, .rail-tab .tab-label, .roster-count-pill,
+.roster-sortbox select, .roster-search input, .dock-team,
+.skill-name, .ds-name, .rc-name, .cc-name, .ctab-label, .cseg-btn, .cel-chip {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+.roster-sub, .roster-sub b, .roster-count-pill, .rail-tab .tab-count, .dock-power b,
+.codex-prog-count, .codex-prog-pct, .sstat-v, .dm-item b, .ds-num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+.detail-stats-head {
+  color: #f0d490;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+.sstat-k { color: #e7d6ad; letter-spacing: 0.02em; }
+.sstat-v { color: #fff3d4; }
+.showcase-info .detail-rarity { letter-spacing: 0.08em; }
+.showcase-info .detail-name { letter-spacing: 0.03em; }
+
+/* ── 10. Compact phone landscape (915×412 · 20:9) tuning ── */
+@media (max-height: 600px) and (orientation: landscape) {
+  .roster-inner, .codex-inner { --frm: calc(var(--hu) * 22px); }
+  .roster-rail { --frm: calc(var(--hu) * 13px); padding: calc(var(--hu) * 18px) calc(var(--hu) * 8px) calc(var(--hu) * 9px); gap: calc(var(--hu) * 2px); }
+  .rail-tab { height: calc(var(--hu) * 26px); }
+  .rail-row { height: calc(var(--hu) * 36px); padding: 0 calc(var(--hu) * 25px) 0 calc(var(--hu) * 9px); gap: calc(var(--hu) * 3px); }
+  html[data-lang="ja"] .rail-row .rr-label { font-size: calc(var(--hu) * 13px); }
+  html[data-lang="ja"] .rail-row .rr-val { font-size: calc(var(--hu) * 9px); }
+  .rail-reset { height: calc(var(--hu) * 34px); padding: 0 calc(var(--hu) * 12px); }
+  .roster-main { --frm: calc(var(--hu) * 22px); padding: calc(var(--hu) * 18px) calc(var(--hu) * 14px); }
+  .roster-grid { grid-template-columns: repeat(6, calc(var(--hu) * 121px)); gap: calc(var(--hu) * 6px); }
+  .roster-dock { --frm: calc(var(--hu) * 14px); padding: calc(var(--hu) * 8px) calc(var(--hu) * 10px); }
+  .roster-search { padding: 0 calc(var(--hu) * 38px) 0 calc(var(--hu) * 20px); }
+  .roster-search input { width: calc(var(--hu) * 168px); }
+  .roster-sortbox { min-width: calc(var(--hu) * 138px); padding: 0 calc(var(--hu) * 36px) 0 calc(var(--hu) * 22px); }
+  .roster-count-pill { min-width: calc(var(--hu) * 100px); padding: 0 calc(var(--hu) * 24px); }
+  .dock-detail { padding: 0 calc(var(--hu) * 18px); min-width: calc(var(--hu) * 112px); }
+
+  .panel-showcase {
+    --frm-m: calc(var(--u) * 18px);
+    padding: calc(var(--u) * 11px) calc(var(--u) * 14px) calc(var(--u) * 9px);
+  }
+  .panel-showcase .panel-head { padding-bottom: calc(var(--u) * 3px); margin-bottom: calc(var(--u) * 5px); }
+  .showcase-info { gap: calc(var(--u) * 3px); }
+  .showcase-info .detail-tier { width: calc(var(--u) * 27px); height: calc(var(--u) * 27px); }
+  .showcase-info .detail-meta { padding: calc(var(--u) * 3px) calc(var(--u) * 7px); }
+  .stat-grid { gap: calc(var(--u) * 3px) calc(var(--u) * 6px); }
+  .skill-cards { gap: calc(var(--u) * 4px); }
+  .skill-card { padding: calc(var(--u) * 3px) calc(var(--u) * 7px) calc(var(--u) * 4px) calc(var(--u) * 9px); }
+  .showcase-info .codex-modal-state { padding: calc(var(--u) * 3px) calc(var(--u) * 7px); }
+  .panel-showcase .btn-close { width: calc(var(--u) * 30px); height: calc(var(--u) * 30px); }
+  .panel-showcase .btn-close:hover { transform: scale(1.06); }
+  .art-toggle-btn { padding: 0 calc(var(--u) * 30px); }
+  .detail-act.primary { --btn-h: calc(var(--u) * 30px); }
+  .skill-badge { width: calc(var(--u) * 30px); height: calc(var(--u) * 30px); }
+  .ds-medal::before { width: 132%; height: 145%; }
+}
+
+/* desktop-width hero card names: long EN names fit the ornate framed grid */
+@media (min-width: 1500px) {
+  .rc-name { font-size: 6.7cqw; letter-spacing: 0; }
 }
