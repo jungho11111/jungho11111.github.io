@@ -1,0 +1,195 @@
+{
+ "canvas": [
+  864,
+  1152
+ ],
+ "order": [
+  "cape",
+  "leg_back",
+  "leg_front",
+  "torso",
+  "arm_back",
+  "head",
+  "arm_front",
+  "sword"
+ ],
+ "parts": {
+  "leg_back": {
+   "file": "parts/leg_back.png",
+   "x": 450,
+   "y": 723,
+   "w": 161,
+   "h": 316
+  },
+  "leg_front": {
+   "file": "parts/leg_front.png",
+   "x": 285,
+   "y": 735,
+   "w": 189,
+   "h": 329
+  },
+  "torso": {
+   "file": "parts/torso.png",
+   "x": 319,
+   "y": 423,
+   "w": 273,
+   "h": 419
+  },
+  "arm_back": {
+   "file": "parts/arm_back.png",
+   "x": 525,
+   "y": 465,
+   "w": 150,
+   "h": 381
+  },
+  "head": {
+   "file": "parts/head.png",
+   "x": 265,
+   "y": 123,
+   "w": 356,
+   "h": 395
+  },
+  "arm_front": {
+   "file": "parts/arm_front.png",
+   "x": 229,
+   "y": 467,
+   "w": 169,
+   "h": 371
+  },
+  "cape": {
+   "file": "parts/cape.png",
+   "x": 128,
+   "y": 490,
+   "w": 500,
+   "h": 438
+  },
+  "sword": {
+   "file": "parts/sword.png",
+   "x": 161,
+   "y": 335,
+   "w": 193,
+   "h": 523
+  }
+ },
+ "bones": [
+  {
+   "name": "pelvis",
+   "parent": null,
+   "pivot": [
+    462,
+    730
+   ]
+  },
+  {
+   "name": "torso",
+   "parent": "pelvis",
+   "pivot": [
+    460,
+    716
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "torso",
+   "pivot": [
+    474,
+    492
+   ]
+  },
+  {
+   "name": "arm_back",
+   "parent": "torso",
+   "pivot": [
+    575,
+    558
+   ]
+  },
+  {
+   "name": "arm_front",
+   "parent": "torso",
+   "pivot": [
+    342,
+    552
+   ]
+  },
+  {
+   "name": "sword",
+   "parent": "arm_front",
+   "pivot": [
+    288,
+    768
+   ]
+  },
+  {
+   "name": "cape",
+   "parent": "torso",
+   "pivot": [
+    470,
+    505
+   ]
+  },
+  {
+   "name": "leg_front",
+   "parent": "pelvis",
+   "pivot": [
+    382,
+    790
+   ]
+  },
+  {
+   "name": "leg_back",
+   "parent": "pelvis",
+   "pivot": [
+    520,
+    795
+   ]
+  }
+ ],
+ "pivots": {
+  "cape": [
+   470,
+   505
+  ],
+  "pelvis": [
+   462,
+   730
+  ],
+  "torso": [
+   460,
+   716
+  ],
+  "head": [
+   474,
+   492
+  ],
+  "arm_front": [
+   342,
+   552
+  ],
+  "arm_back": [
+   575,
+   558
+  ],
+  "sword": [
+   288,
+   768
+  ],
+  "leg_front": [
+   382,
+   790
+  ],
+  "leg_back": [
+   520,
+   795
+  ]
+ },
+ "sword": {
+  "attach_bone": "sword",
+  "grip": [
+   288.0,
+   768.0
+  ],
+  "tilt_deg": -14.0,
+  "scale": 0.55
+ }
+}
