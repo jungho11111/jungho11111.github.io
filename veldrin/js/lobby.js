@@ -400,7 +400,11 @@
       if (global.VeldrinRoster && typeof global.VeldrinRoster.open === 'function') global.VeldrinRoster.open();
       else openHeroModal();
     });
-    els.navSummon.addEventListener('click', function () { sfxClick(); openNotice('summon'); });
+    els.navSummon.addEventListener('click', function () {
+      sfxClick();
+      if (global.VeldrinGacha && typeof global.VeldrinGacha.open === 'function') global.VeldrinGacha.open();
+      else openNotice('summon');
+    });
     els.navShop.addEventListener('click', function () { sfxClick(); openNotice('shop'); });
     els.navGuild.addEventListener('click', function () { sfxClick(); openNotice('guild'); });
 
@@ -459,6 +463,8 @@
       if (ev.type === 'hero') {
         // Slot I (Leader) drives the lobby stage + avatar; other slots stay in the roster
         if (ev.leaderChanged !== false) renderHero({ animate: true, resetBubble: true });
+      } else if (ev.type === 'resources') {
+        paintResources();
       } else if (ev.type === 'nickname') {
         paintNickname();
       } else if (ev.type === 'reset') {
@@ -488,12 +494,13 @@
     buildHeroCards();
     renderHero({ animate: false });
     if (global.VeldrinRoster && typeof global.VeldrinRoster.refresh === 'function') global.VeldrinRoster.refresh();
+    if (global.VeldrinGacha && typeof global.VeldrinGacha.refresh === 'function') global.VeldrinGacha.refresh();
     try { if (LobbyFX) LobbyFX.start(); } catch (e) { /* ignore */ }
     clearInterval(energyTimer);
     energyTimer = setInterval(function () {
       if (!entered || document.hidden) return;
       // Skip DOM work while the lobby is covered by Roster / Codex / a modal
-      if (document.body.classList.contains('roster-open') || document.body.classList.contains('codex-open')) return;
+      if (document.body.classList.contains('roster-open') || document.body.classList.contains('codex-open') || document.body.classList.contains('gacha-open')) return;
       if (global.__veldrin && global.__veldrin.modal) return;
       paintEnergy();
     }, 1000);
@@ -502,6 +509,7 @@
   function leave() {
     entered = false;
     if (global.VeldrinRoster && typeof global.VeldrinRoster.close === 'function') global.VeldrinRoster.close(true);
+    if (global.VeldrinGacha && global.VeldrinGacha.isOpen && typeof global.VeldrinGacha.close === 'function') global.VeldrinGacha.close(true);
     clearInterval(energyTimer);
     energyTimer = 0;
     try { if (LobbyFX) LobbyFX.stop(); } catch (e) { /* ignore */ }

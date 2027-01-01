@@ -3,6 +3,17 @@
 Static HTML5 / CSS3 / Vanilla JS title screen + **Step 0.6 Winter Moonlight Shrine Lobby** + **Step 0.7 Hero Roster & Team Formation** + **Step 0.8 51-Hero Master Roster · 5-Tier Rarity (UR~N) · Full Hero Codex** + **Official 51-Hero Real Portrait Pass**, served from GitHub Pages:
 **https://jungho11111.github.io/veldrin/**
 
+## Step 0.15 — Hero Summon (영웅 소환 · GACHA) — current
+- **Entry**: Lobby left-rail `뽑기` button (subtitle now `영웅 소환` / `Summon`) opens the full-screen `#gachaView` (`js/gacha.js?v=20270102-gacha1`); lobby HUD becomes `inert`, Lobby FX / FX particles pause.
+- **3-tab left rail**: `픽업 소환` (yukihime close-up face inside `ring158` using `assets/heroes/yukihime.webp` · `object-fit: cover; object-position: 50% 22%`, `UR 0.05% · UP`) · `일반 소환` (3 UR trio: 유키히메 · 떠돌이 검사 · 벚꽃 정령, `51명 전체`) · `장비 소환` (locked/muted, `준비 중` badge → toast `장비 소환은 추후 업데이트됩니다!`).
+- **Showcase**: pickup = `standing/yukihime_v2.webp` on a glowing magic floor circle with petals & blue foxfire sparks, `tier_ur`, `PICK UP · UR 0.05%`, `여우귀 무녀 유키히메`, `천장 100회 도달 시 유키히메 100% 확정`, amber-gold pity gauge (`천장 X / 100`, `확정까지 Y회`), decimal rate ribbon, separate standard pity gauge.
+- **Locked rates**: `UR 0.05% · SSR 1.95% · SR 15% · R 35% · N 48%` (sum `100.00%`). 10-pull: guarantees at least 1 `SR+` (SR/SSR/UR ratio preserved). Hard pity `100` per banner: **pickup → 100th pull = yukihime 100%** (natural UR: 50% yukihime / 50% char_03·char_27; counter resets on yukihime); **standard → 100th pull = random UR of the 3** (counter resets on any UR).
+- **Prices & starter gems (user steering)**: `1회 소환 200` · `10회 소환 1,800` (10% off) · default gems **18,000** (= exactly 100 single pulls, also granted once to returning saves) · top-bar test refill **`+1,800`**.
+- **Duplicates**: `localStorage veldrin.gacha.v1` tracks `copies[heroId]` starting at 1 for all 51 heroes (`copies += 1` per pull), `totalPulls`, `pity{pickup,standard}`, `history[]` (last 100). Result cards show `×N`; Hero Detail modal shows `보유 ×N` when copies > 1.
+- **Cinematic pull**: Canvas 2D rotating magic circle → rarity-coloured vertical beam (UR prism / SSR gold / SR violet / R sapphire / N silver) with WebAudio summon chime → `UR`/`SSR` reveal splash (yukihime standing cutout · hero `illust_*.webp` · else full-bleed `p_XX.webp`, tier crest, name, stars, `보유 ×N`, tap to continue) → 3D `rotateY` flip result grid (1 big card or 5×2 full-bleed `p_XX.webp` cards) with `다시 1회/10회 소환` + `확인`; `건너뛰기` skip on every stage.
+- **Modals**: `확률표` (exact rates + all 51 per-hero rates + rules, ui_154 frame, ui_178 close) and `소환 기록` (last 100 pulls, newest first). All 4 locales `ko/en/ja/tw` with zero Korean leakage outside KO.
+- **QA**: `../_qa/capture_veldrin_gacha.py` (`--live` → `_qa/veldrin_gacha_live_qa_report.json` + screenshots `veldrin_gacha_live_phone.png`, `veldrin_gacha_result10_phone.png`, `veldrin_gacha_rates_modal.png`, `veldrin_gacha_live_en.png`).
+
 ## Official 51-Hero Real Portrait Roster (current — supersedes the Step 0.8 placeholder notes below)
 - **Source of truth**: `veldrin_sd_51/manifest.json` — exactly **51 heroes** with the official Korean names and official rarity counts **UR 3 · SSR 4 · SR 15 · R 19 · N 10** (plus natural EN / JA / TW names, roles and 4-locale bios with zero Korean leakage outside KO).
   - UR (3): 여우귀 무녀 유키히메 `#06` · 떠돌이 검사 `#03` · 벚꽃 정령 `#27`

@@ -204,7 +204,8 @@
       nickname: '',
       teamSlots: DEFAULT_SLOTS.slice(),
       gold: 12500,
-      gems: 1200,
+      gems: 18000,
+      gachaStarter: true,
       energy: { value: 120, max: 120, updatedAt: Date.now(), regenMs: 60000 },
       stage: '1-1'
     };
@@ -252,6 +253,10 @@
     }
     if (typeof raw.gold === 'number' && isFinite(raw.gold)) d.gold = Math.max(0, Math.round(raw.gold));
     if (typeof raw.gems === 'number' && isFinite(raw.gems)) d.gems = Math.max(0, Math.round(raw.gems));
+    // Hero Summon starter grant (2027-01-02): new AND returning saves start with
+    // 18,000 gems = exactly 100 single pulls, enough to reach the 100-pull hard pity.
+    if (raw.gachaStarter !== true) d.gems = Math.max(d.gems, 18000);
+    d.gachaStarter = true;
     if (raw.energy && typeof raw.energy === 'object') {
       const max = (typeof raw.energy.max === 'number' && raw.energy.max > 0) ? Math.round(raw.energy.max) : 120;
       let val = (typeof raw.energy.value === 'number' && isFinite(raw.energy.value)) ? Math.round(raw.energy.value) : max;
@@ -333,6 +338,25 @@
   /* ── resources & energy ───────────────────────────────────────── */
   function getResources() {
     return { gold: state.gold, gems: state.gems, stage: state.stage };
+  }
+
+  /* ── gem wallet (Hero Summon spends / test refill adds) ───────── */
+  function addGems(n) {
+    n = Math.round(Number(n) || 0);
+    if (!n) return state.gems;
+    state.gems = Math.max(0, state.gems + n);
+    save();
+    emit('resources', { gems: state.gems, delta: n });
+    return state.gems;
+  }
+  function spendGems(n) {
+    n = Math.round(Number(n) || 0);
+    if (n <= 0) return true;
+    if (state.gems < n) return false;
+    state.gems -= n;
+    save();
+    emit('resources', { gems: state.gems, delta: -n });
+    return true;
   }
 
   // Bring the energy value up to date with elapsed regeneration.
@@ -1210,6 +1234,8 @@
     getNickname: getNickname,
     setNickname: setNickname,
     getResources: getResources,
+    addGems: addGems,
+    spendGems: spendGems,
     tickEnergy: tickEnergy,
     formatEnergyTimer: formatEnergyTimer,
     resetAll: resetAll,

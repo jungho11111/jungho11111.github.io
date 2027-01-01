@@ -223,8 +223,8 @@
   </style>
 
   <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
-  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-standing1" onload="this.onload=null;this.rel='stylesheet';">
-  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-standing1"></noscript>
+  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-gacha1" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-gacha1"></noscript>
 </head>
 <body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
@@ -637,7 +637,7 @@
           </span>
           <span class="res-body">
             <span class="res-label" data-i18n="lobbyGems">젬</span>
-            <span class="res-val" id="resGems">1,200</span>
+            <span class="res-val" id="resGems">18,000</span>
           </span>
           <button class="res-add" type="button" data-res="gems" aria-label="충전" data-i18n-aria="lobbyAdd">+</button>
         </div>
@@ -682,7 +682,7 @@
           <span class="nav-scrim" aria-hidden="true"></span>
           <span class="nav-text">
             <span class="nav-label" data-i18n="lobbyNavSummon">뽑기</span>
-            <span class="nav-sub" data-i18n="lobbyNavSummonSub">준비 중</span>
+            <span class="nav-sub" data-i18n="lobbyNavSummonSub">영웅 소환</span>
           </span>
         </button>
         <button class="nav-card nav-shop" id="navShop" type="button">
@@ -788,7 +788,7 @@
 
           <div class="roster-res" aria-hidden="true">
             <span class="roster-pill"><img src="assets/ui/pack544/ico_gold.webp" alt="" width="32" height="32" draggable="false"><b id="rosterGold">12,500</b></span>
-            <span class="roster-pill"><img src="assets/ui/pack544/ico_gem.webp" alt="" width="32" height="32" draggable="false"><b id="rosterGems">1,200</b></span>
+            <span class="roster-pill"><img src="assets/ui/pack544/ico_gem.webp" alt="" width="32" height="32" draggable="false"><b id="rosterGems">18,000</b></span>
           </div>
         </header>
 
@@ -982,6 +982,202 @@
       </div>
     </section>
 
+    <!-- ══════════ STEP 0.15 · HERO SUMMON (영웅 소환 · GACHA) — pickup · standard · gear (locked) ══════════ -->
+    <section class="gacha-view" id="gachaView" role="region" aria-labelledby="gachaTitle" aria-hidden="true" inert>
+      <div class="gacha-bg" aria-hidden="true"></div>
+      <div class="gacha-shade" aria-hidden="true"></div>
+      <div class="gacha-stage" id="gachaStage">
+        <div class="gacha-ambient" aria-hidden="true">
+          <span class="gacha-moon"></span>
+          <span class="gacha-halo"></span>
+          <div class="gacha-petals" id="gachaPetals"></div>
+        </div>
+
+        <!-- Top bar: back · title · rates · history · gems · test refill -->
+        <header class="gacha-top">
+          <div class="gacha-topleft">
+            <button class="gacha-back" id="gachaBack" type="button" aria-label="로비로 돌아가기" data-i18n-aria="rosterBackAria" title="로비로 돌아가기" data-i18n-title="rosterBackAria">
+              <img class="gacha-back-ico" src="assets/ui/pack544/ico_back.webp" alt="" width="192" height="192" draggable="false" decoding="async">
+              <span data-i18n="rosterBack">로비</span>
+            </button>
+            <span class="gacha-sep" aria-hidden="true"></span>
+            <div class="gacha-headline">
+              <h1 class="gacha-title" id="gachaTitle" data-i18n="gachaTitle">영웅 소환</h1>
+              <span class="gacha-kicker" data-i18n="gachaKicker">HERO SUMMON</span>
+            </div>
+          </div>
+          <div class="gacha-tools">
+            <button class="gacha-tool" id="gachaRatesBtn" type="button" aria-haspopup="dialog" aria-controls="modalGachaRates"><span data-i18n="gachaRates">확률표</span></button>
+            <button class="gacha-tool" id="gachaHistoryBtn" type="button" aria-haspopup="dialog" aria-controls="modalGachaHistory"><span data-i18n="gachaHistory">소환 기록</span></button>
+            <div class="gacha-gems" id="gachaGemsPill">
+              <img class="gg-ico" src="assets/ui/pack544/ico_gem.webp" alt="" width="197" height="197" draggable="false" decoding="async">
+              <span class="gg-label" data-i18n="gachaGems">보유 젬</span>
+              <b class="gg-val" id="gachaGems">18,000</b>
+            </div>
+            <button class="gacha-refill" id="gachaRefill" type="button" aria-label="테스트용 젬 1,800 충전" data-i18n-aria="gachaRefillAria"><span data-i18n="gachaRefill">+1,800</span></button>
+          </div>
+        </header>
+
+        <!-- Left banner rail: pickup (active) · standard · gear (locked) -->
+        <nav class="gacha-rail" id="gachaRail" role="tablist" aria-label="소환 배너" data-i18n-aria="gachaRailAria">
+          <button class="gb-tab gb-tab-pickup is-active" id="gachaTabPickup" type="button" role="tab" aria-selected="true" data-banner="pickup">
+            <span class="gb-crest" aria-hidden="true"></span>
+            <span class="gb-medal" aria-hidden="true">
+              <span class="gb-face"><img class="gb-face-img" src="assets/heroes/yukihime.webp" alt="" width="512" height="409" draggable="false" decoding="async"></span>
+            </span>
+            <span class="gb-text">
+              <span class="gb-kicker">PICK UP</span>
+              <span class="gb-name" data-i18n="gachaPickup">픽업 소환</span>
+              <span class="gb-sub"><i class="gb-dot" aria-hidden="true"></i><span data-i18n="gachaPickupSub">UR 0.05% · UP</span></span>
+            </span>
+          </button>
+          <button class="gb-tab gb-tab-standard" id="gachaTabStandard" type="button" role="tab" aria-selected="false" data-banner="standard">
+            <span class="gb-crest" aria-hidden="true"></span>
+            <span class="gb-emblem" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.4 19.4 9.8 12 17.2 4.6 9.8z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 6 16.2 9.8 12 13.6 7.8 9.8z" fill="currentColor"/></svg>
+            </span>
+            <span class="gb-text">
+              <span class="gb-kicker">STANDARD</span>
+              <span class="gb-name" data-i18n="gachaStandard">일반 소환</span>
+              <span class="gb-sub gb-sub-plain" data-i18n="gachaStandardSub">51명 전체</span>
+            </span>
+          </button>
+          <button class="gb-tab gb-tab-gear" id="gachaTabGear" type="button" aria-label="장비 소환 · 준비 중" data-i18n-aria="gachaGearAria">
+            <span class="gb-crest" aria-hidden="true"></span>
+            <span class="gb-emblem gb-emblem-gear" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M19.2 4.8 20 7.8l-8.6 8.6-2.8-2.8 8.6-8.6zM8.8 13.8l2.6 2.6M7.2 15.6l2.4 2.4-3.8 1.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="15.2" y="15.4" width="5.2" height="4" rx="0.9" fill="currentColor"/><path d="M16.2 15.4v-1.2a1.6 1.6 0 0 1 3.2 0v1.2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+            </span>
+            <span class="gb-text">
+              <span class="gb-name gb-name-gear" data-i18n="gachaGear">장비 소환</span>
+              <span class="gb-badge" data-i18n="gachaGearBadge">준비 중</span>
+            </span>
+          </button>
+        </nav>
+
+        <!-- Pickup banner showcase: yukihime standing cutout + live pity gauge -->
+        <section class="gacha-show gacha-show-pickup is-active" id="gachaShowPickup" data-banner="pickup">
+          <div class="gs-art" aria-hidden="true">
+            <span class="gs-floor"></span>
+            <span class="gs-halo"></span>
+            <img class="gs-hero" id="gachaPickupArt" src="assets/heroes/standing/yukihime_v2.webp" alt="" width="741" height="1050" draggable="false" decoding="async">
+            <span class="gs-sparks" id="gachaSparks"></span>
+          </div>
+          <div class="gs-info">
+            <div class="gs-badge-row">
+              <img class="gs-tier" src="assets/ui/pack544/tier_ur.webp" alt="" width="200" height="200" draggable="false" decoding="async">
+              <span class="gs-pill gs-pill-pickup" data-i18n="gachaPickupBadge">PICK UP · UR 0.05%</span>
+            </div>
+            <h2 class="gs-title" id="gachaPickupName">여우귀 무녀 유키히메</h2>
+            <p class="gs-line" id="gachaPickupLine">천장 100회 도달 시 유키히메 100% 확정</p>
+            <div class="gs-pity">
+              <div class="gs-pity-head">
+                <span class="gs-pity-lbl" data-i18n="gachaPityLabel">천장</span>
+                <b class="gs-pity-num" id="gachaPickupPity">0</b>
+                <span class="gs-pity-max">/ 100</span>
+                <span class="gs-pity-left" id="gachaPickupLeft">확정까지 100회</span>
+              </div>
+              <div class="gs-gauge" id="gachaPickupGauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <i class="gs-gauge-fill" id="gachaPickupFill"></i>
+                <i class="gs-gauge-mark" id="gachaPickupMark"></i>
+              </div>
+            </div>
+            <div class="gs-ribbon"><span class="gr-ur">UR 0.05%</span><span class="gr-dot">·</span><span class="gr-ssr">SSR 1.95%</span><span class="gr-dot">·</span><span class="gr-sr">SR 15%</span><span class="gr-dot">·</span><span class="gr-r">R 35%</span><span class="gr-dot">·</span><span class="gr-n">N 48%</span></div>
+          </div>
+        </section>
+
+        <!-- Standard banner showcase: all 3 UR heroes + separate pity gauge -->
+        <section class="gacha-show gacha-show-standard" id="gachaShowStandard" data-banner="standard">
+          <div class="gs-art gs-art-std" aria-hidden="true">
+            <span class="gs-floor gs-floor-std"></span>
+            <div class="gs-trio" id="gachaTrio"></div>
+            <span class="gs-sparks" id="gachaSparksStd"></span>
+          </div>
+          <div class="gs-info">
+            <div class="gs-badge-row">
+              <img class="gs-tier" src="assets/ui/pack544/tier_ur.webp" alt="" width="200" height="200" draggable="false" decoding="async">
+              <span class="gs-pill gs-pill-std" data-i18n="gachaStandardBadge">STANDARD · UR 0.05%</span>
+            </div>
+            <h2 class="gs-title" id="gachaStandardName" data-i18n="gachaStandard">일반 소환</h2>
+            <p class="gs-line" data-i18n="gachaStandardLine">천장 100회 도달 시 UR 3명 중 1명 확정</p>
+            <div class="gs-pity">
+              <div class="gs-pity-head">
+                <span class="gs-pity-lbl" data-i18n="gachaPityLabel">천장</span>
+                <b class="gs-pity-num" id="gachaStandardPity">0</b>
+                <span class="gs-pity-max">/ 100</span>
+                <span class="gs-pity-left" id="gachaStandardLeft">확정까지 100회</span>
+              </div>
+              <div class="gs-gauge" id="gachaStandardGauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <i class="gs-gauge-fill" id="gachaStandardFill"></i>
+                <i class="gs-gauge-mark" id="gachaStandardMark"></i>
+              </div>
+            </div>
+            <div class="gs-ribbon"><span class="gr-ur">UR 0.05%</span><span class="gr-dot">·</span><span class="gr-ssr">SSR 1.95%</span><span class="gr-dot">·</span><span class="gr-sr">SR 15%</span><span class="gr-dot">·</span><span class="gr-r">R 35%</span><span class="gr-dot">·</span><span class="gr-n">N 48%</span></div>
+          </div>
+        </section>
+
+        <!-- Bottom CTA bar -->
+        <footer class="gacha-bottom">
+          <p class="gacha-note"><span class="gn-diamond" aria-hidden="true"></span><span data-i18n="gachaNote">10회 시 SR 이상 1명 확정 · 중복 시 보유 수량(×N) 누적</span></p>
+          <div class="gacha-actions">
+            <button class="gacha-btn gacha-btn-one" id="gachaPull1" type="button">
+              <span class="gab-label" data-i18n="gachaPull1">1회 소환</span>
+              <span class="gab-cost"><img src="assets/ui/pack544/ico_gem.webp" alt="" width="197" height="197" draggable="false" decoding="async"><b id="gachaCost1">200</b></span>
+            </button>
+            <button class="gacha-btn gacha-btn-ten" id="gachaPull10" type="button">
+              <span class="gab-label" data-i18n="gachaPull10">10회 소환</span>
+              <span class="gab-cost"><img src="assets/ui/pack544/ico_gem.webp" alt="" width="197" height="197" draggable="false" decoding="async"><b id="gachaCost10">1,800</b></span>
+            </button>
+          </div>
+        </footer>
+      </div>
+
+      <!-- Cinematic pull sequence: rotating magic circle + rarity beam → UR/SSR reveal splash → 3D flip result grid -->
+      <div class="gacha-seq" id="gachaSeq" hidden>
+        <canvas class="gseq-canvas" id="gachaBeamCanvas" aria-hidden="true"></canvas>
+        <div class="gseq-beam-glow" id="gseqBeamGlow" aria-hidden="true"></div>
+        <div class="gseq-beam-line" id="gseqBeamLine" aria-hidden="true"></div>
+        <div class="gseq-beam-meta" id="gseqBeamMeta">
+          <span class="gseq-beam-kicker" data-i18n="gachaSummonKicker">SUMMON</span>
+          <b class="gseq-beam-rarity" id="gseqBeamRarity">UR</b>
+          <span class="gseq-beam-text" data-i18n="gachaBeamText">소환진이 빛납니다…</span>
+        </div>
+        <div class="gseq-stage">
+          <div class="gseq-splash" id="gseqSplash" hidden>
+            <div class="gsp-veil" aria-hidden="true"></div>
+            <div class="gsp-rays" aria-hidden="true"></div>
+            <div class="gsp-halo" aria-hidden="true"></div>
+            <div class="gsp-parts" id="gseqSplashParts" aria-hidden="true"></div>
+            <div class="gsp-art" id="gseqSplashArt"></div>
+            <div class="gsp-info">
+              <img class="gsp-tier" id="gseqSplashTier" src="assets/ui/pack544/tier_ur.webp" alt="" width="200" height="200" draggable="false" decoding="async">
+              <span class="gsp-kicker" id="gseqSplashKicker"></span>
+              <h2 class="gsp-name" id="gseqSplashName"></h2>
+              <span class="gsp-stars" id="gseqSplashStars"></span>
+              <span class="gsp-copies" id="gseqSplashCopies"></span>
+            </div>
+            <span class="gsp-tap" id="gseqSplashTap"><span data-i18n="gachaTapContinue">탭하여 계속</span><i aria-hidden="true">▸</i></span>
+          </div>
+
+          <div class="gseq-result" id="gseqResult" hidden>
+            <div class="gres-bg" aria-hidden="true"></div>
+            <header class="gres-head">
+              <h2 class="gres-title" data-i18n="gachaResultTitle">소환 결과</h2>
+              <span class="gres-sub" id="gseqResultSub"></span>
+            </header>
+            <div class="gres-grid" id="gseqResultGrid"></div>
+            <div class="gres-actions">
+              <button class="gres-again" id="gseqAgain" type="button"><span id="gseqAgainLabel">다시 10회 소환</span></button>
+              <button class="gres-confirm" id="gseqConfirm" type="button"><span data-i18n="gachaConfirm">확인</span></button>
+            </div>
+          </div>
+        </div>
+        <button class="gseq-skip" id="gseqSkip" type="button">
+          <span data-i18n="gachaSkip">건너뛰기</span>
+          <svg viewBox="0 0 18 12" aria-hidden="true" focusable="false"><path d="M1.4 1.6 7.4 6 1.4 10.4zM8.2 1.6 14.2 6 8.2 10.4zM15.6 3v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </section>
+
     <!-- ══════════ STEP 0.14 · OPEN-STAGE HERO DETAIL (moonlit winter shrine backdrop · standing hero · slim fixed ui_154 panel) ══════════ -->
     <div class="modal-layer detail-layer" id="modalHeroDetail" role="dialog" aria-modal="true" aria-labelledby="heroDetailName" hidden>
       <div class="detail-backdrop" aria-hidden="true">
@@ -1007,6 +1203,7 @@
                 <span class="dp-stars" id="heroDetailStars"></span>
                 <span class="dp-el" id="heroDetailEl"></span>
                 <span class="dp-lv">Lv.<b id="heroDetailLevel">1</b></span>
+                <span class="dp-copies" id="heroDetailCopies" hidden></span>
               </div>
             </div>
             <button class="dp-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
@@ -1070,6 +1267,60 @@
             <button class="dp-close2" type="button" data-close><span data-i18n="close">닫기</span></button>
           </div>
         </section>
+      </div>
+    </div>
+
+    <!-- ══════════ HERO SUMMON · RATES MODAL (확률표) ══════════ -->
+    <div class="modal-layer gacha-modal" id="modalGachaRates" role="dialog" aria-modal="true" aria-labelledby="gachaRatesTitle" hidden>
+      <div class="scrim-blur" data-close-scrim></div>
+      <div class="gmodal-panel" role="document">
+        <header class="gmodal-head">
+          <div class="gmodal-heading">
+            <span class="gmodal-kicker" data-i18n="gachaTitle">영웅 소환</span>
+            <h2 class="gmodal-title" id="gachaRatesTitle" data-i18n="gachaRatesTitle">확률표</h2>
+            <p class="gmodal-sub" id="gachaRatesSub">픽업 소환 확률</p>
+          </div>
+          <button class="gmodal-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
+            <img src="assets/ui/pack544/frames/close178.webp" alt="" width="195" height="196" draggable="false" decoding="async">
+          </button>
+        </header>
+        <div class="gmodal-body">
+          <div class="gr-summary">
+            <div class="gr-summary-head"><span data-i18n="gachaRules">소환 규칙</span><span class="gr-total"><span data-i18n="gachaRatesSum">합계</span> <b id="gachaRatesTotal">100.00%</b></span></div>
+            <ul class="gr-rate-list" id="gachaRatesList"></ul>
+            <ul class="gr-notes">
+              <li data-i18n="gachaRatesGuarantee">10회 소환 시 SR 이상 1명 확정</li>
+              <li id="gachaRatesPityNote"></li>
+              <li id="gachaRatesPickupNote"></li>
+              <li data-i18n="gachaRatesCost">1회 200 젬 · 10회 1,800 젬 (10% 할인)</li>
+              <li class="gr-legend" data-i18n="gachaRatesLegend">기본 확률 기준 · 천장(100회) 확정은 별도 적용</li>
+            </ul>
+          </div>
+          <div class="gr-heroes">
+            <div class="gr-heroes-head"><span data-i18n="gachaRatesPerHero">영웅별 획득 확률</span><span class="gr-heroes-count" id="gachaRatesCount"></span></div>
+            <div class="gr-heroes-scroll" id="gachaRatesHeroes"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ HERO SUMMON · HISTORY MODAL (소환 기록) ══════════ -->
+    <div class="modal-layer gacha-modal" id="modalGachaHistory" role="dialog" aria-modal="true" aria-labelledby="gachaHistoryTitle" hidden>
+      <div class="scrim-blur" data-close-scrim></div>
+      <div class="gmodal-panel gmodal-panel-history" role="document">
+        <header class="gmodal-head">
+          <div class="gmodal-heading">
+            <span class="gmodal-kicker" data-i18n="gachaTitle">영웅 소환</span>
+            <h2 class="gmodal-title" id="gachaHistoryTitle" data-i18n="gachaHistoryTitle">소환 기록</h2>
+            <p class="gmodal-sub"><span id="gachaHistoryTotal">총 0회 소환</span> · <span id="gachaHistoryRecent">최근 0건</span></p>
+          </div>
+          <button class="gmodal-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
+            <img src="assets/ui/pack544/frames/close178.webp" alt="" width="195" height="196" draggable="false" decoding="async">
+          </button>
+        </header>
+        <div class="gh-head"><span data-i18n="gachaHistHero">영웅</span><span data-i18n="gachaHistBanner">배너</span><span data-i18n="gachaHistTime">시간</span></div>
+        <div class="gh-empty" id="gachaHistoryEmpty" hidden><b data-i18n="gachaHistoryEmpty">아직 소환 기록이 없습니다</b><span data-i18n="gachaHistoryEmptySub">소환을 진행하면 이곳에 최근 100건까지 기록됩니다</span></div>
+        <ol class="gh-list" id="gachaHistoryList"></ol>
       </div>
     </div>
   </div>
@@ -1552,18 +1803,19 @@
   </div>
 </div>
 
-<script src="js/splash.js?v=20270102-standing1" defer></script>
-<script src="js/i18n.js?v=20270102-standing1" defer></script>
-<script src="js/audio.js?v=20270102-standing1" defer></script>
-<script src="js/fx.js?v=20270102-standing1" defer></script>
-<script src="js/heroes_data.js?v=20270102-standing1" defer></script>
-<script src="js/skills_data.js?v=20270102-standing1" defer></script>
-<script src="js/heroes.js?v=20270102-standing1" defer></script>
-<script src="js/showcase.js?v=20270102-standing1" defer></script>
-<script src="js/lobby-fx.js?v=20270102-standing1" defer></script>
-<script src="js/lobby.js?v=20270102-standing1" defer></script>
-<script src="js/roster.js?v=20270102-standing1" defer></script>
-<script src="js/codex.js?v=20270102-standing1" defer></script>
-<script src="js/app.js?v=20270102-standing1" defer></script>
+<script src="js/splash.js?v=20270102-gacha1" defer></script>
+<script src="js/i18n.js?v=20270102-gacha1" defer></script>
+<script src="js/audio.js?v=20270102-gacha1" defer></script>
+<script src="js/fx.js?v=20270102-gacha1" defer></script>
+<script src="js/heroes_data.js?v=20270102-gacha1" defer></script>
+<script src="js/skills_data.js?v=20270102-gacha1" defer></script>
+<script src="js/heroes.js?v=20270102-gacha1" defer></script>
+<script src="js/showcase.js?v=20270102-gacha1" defer></script>
+<script src="js/lobby-fx.js?v=20270102-gacha1" defer></script>
+<script src="js/lobby.js?v=20270102-gacha1" defer></script>
+<script src="js/roster.js?v=20270102-gacha1" defer></script>
+<script src="js/codex.js?v=20270102-gacha1" defer></script>
+<script src="js/gacha.js?v=20270102-gacha1" defer></script>
+<script src="js/app.js?v=20270102-gacha1" defer></script>
 </body>
 </html>

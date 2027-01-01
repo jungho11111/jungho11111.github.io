@@ -334,6 +334,16 @@
     els.detailEl.style.setProperty('--el', elMeta.badge);
     els.detailEl.setAttribute('data-element', hero.element);
     els.detailName.textContent = name;
+    if (els.detailCopies) {
+      const copies = (global.VeldrinGacha && typeof global.VeldrinGacha.getCopies === 'function') ? global.VeldrinGacha.getCopies(heroId) : 1;
+      if (copies > 1) {
+        els.detailCopies.hidden = false;
+        els.detailCopies.textContent = fmt(t('gachaCopies'), { n: copies });
+      } else {
+        els.detailCopies.hidden = true;
+        els.detailCopies.textContent = '';
+      }
+    }
     if (els.detailLevel) els.detailLevel.textContent = String(hero.level);
     if (els.detailPower) els.detailPower.textContent = Number(hero.power).toLocaleString('en-US');
     els.detailStats.innerHTML = SC.statsHtml(hero);
@@ -512,6 +522,7 @@
       detailStars: $('heroDetailStars'),
       detailEl: $('heroDetailEl'),
       detailName: $('heroDetailName'),
+      detailCopies: $('heroDetailCopies'),
       detailLevel: $('heroDetailLevel'),
       detailPower: $('heroDetailPower'),
       detailStats: $('heroDetailStats'),
@@ -657,7 +668,7 @@
     // hero registry events (external swaps, resets)
     H.subscribe(function (ev) {
       if (localChange) return;
-      if (ev.type === 'hero' || ev.type === 'reset') {
+      if (ev.type === 'hero' || ev.type === 'reset' || ev.type === 'resources') {
         renderAll();
       }
     });

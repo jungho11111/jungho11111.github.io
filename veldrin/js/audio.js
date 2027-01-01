@@ -417,6 +417,41 @@
       this._bell(NOTE.E5, t + 0.11, 0.18, 1.0);
     }
 
+    /* ── HERO SUMMON (gacha) — crisp bell cues, all respect sfx mute ── */
+    summon(tier) {
+      if (!this._ready()) return;
+      const ctx = this.ctx, t = ctx.currentTime + 0.01;
+      const seqs = {
+        UR:  [NOTE.D5, NOTE.A5, NOTE.D6, NOTE.E5 * 2, NOTE.A5 * 2, NOTE.D6 * 2],
+        SSR: [NOTE.D5, NOTE.A5, NOTE.D6, NOTE.E5 * 2, NOTE.A5 * 2],
+        SR:  [NOTE.E5, NOTE.A5, NOTE.D6, NOTE.E5 * 2],
+        R:   [NOTE.E5, NOTE.B4, NOTE.D6],
+        N:   [NOTE.D5, NOTE.A5]
+      };
+      const seq = seqs[tier] || seqs.N;
+      seq.forEach(function (f, i) { this._bell(f, t + i * 0.085, 0.2 - i * 0.012, 1.5 - i * 0.08); }, this);
+      this._noiseBurst(t, tier === 'UR' ? 0.085 : 0.05, 0.7, 'highpass', 4800);
+    }
+
+    reveal(tier) {
+      if (!this._ready()) return;
+      const ctx = this.ctx, t = ctx.currentTime + 0.01;
+      const bases = {
+        UR:  [NOTE.D5, NOTE.E5 * 2, NOTE.A5 * 2, NOTE.D6 * 2],
+        SSR: [NOTE.A5, NOTE.D6, NOTE.E5 * 2],
+        SR:  [NOTE.A5, NOTE.D6]
+      };
+      const base = bases[tier] || [NOTE.A5];
+      base.forEach(function (f, i) { this._bell(f, t + i * 0.11, 0.22 - i * 0.02, 1.7 - i * 0.1); }, this);
+      this._noiseBurst(t, 0.06, 0.6, 'highpass', 5600);
+    }
+
+    cardFlip() {
+      if (!this._ready()) return;
+      const ctx = this.ctx, t = ctx.currentTime + 0.005;
+      this._bell(NOTE.G5 * (1 + Math.random() * 0.05), t, 0.1, 0.4);
+    }
+
     state() {
       return {
         ctx: this.ctx ? this.ctx.state : 'none',
