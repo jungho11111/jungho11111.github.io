@@ -179,6 +179,7 @@
     // safe-area insets: title frame is scaled by --fs (design px), the lobby
     // frame fills the real viewport unscaled, so it takes the insets in real px
     const inv = 1 / Math.max(0.1, s);
+    frame.style.setProperty('--inv', inv.toFixed(4));
     ['t', 'r', 'b', 'l'].forEach(function (k) {
       frame.style.setProperty('--safe-' + k, (si[k] * inv).toFixed(2) + 'px');
       if (lobbyFrame) lobbyFrame.style.setProperty('--safe-' + k, si[k].toFixed(2) + 'px');

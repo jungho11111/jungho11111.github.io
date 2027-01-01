@@ -17,6 +17,7 @@
   const H = global.VeldrinHeroes;
   const I18n = global.VeldrinI18n;
   const Audio = global.VeldrinAudio;
+  const SC = global.VeldrinShowcase;
 
   const EL_LABEL = { all: 'rosterElAll', fire: 'rosterElFire', water: 'rosterElWater', wind: 'rosterElWind', light: 'rosterElLight', dark: 'rosterElDark' };
   const ROLE_LABEL = {
@@ -37,6 +38,7 @@
   let bound = false;
   let els = {};
   let modalHeroId = null;
+  let modalView = 'sd';      // 'illust' | 'sd' art view inside the codex modal
   let filters = { rarity: 'all', element: 'all', owned: 'all' };
 
   function $(id) { return document.getElementById(id); }
@@ -147,24 +149,23 @@
     renderGrid();
   }
 
-  /* ── codex hero info modal ───────────────────────────────────── */
-  function detailStats(hero) {
-    const p = hero.power || 0;
-    const spdMul = { wind: 1.18, fire: 1.05, water: 1.0, light: 0.96, dark: 0.98 }[hero.element] || 1;
-    const rows = [
-      { key: 'rosterStatHp', val: Math.round(p * 2.35), max: 70000 },
-      { key: 'rosterStatAtk', val: Math.round(p * 0.52), max: 15000 },
-      { key: 'rosterStatDef', val: Math.round(p * 0.315), max: 9500 },
-      { key: 'rosterStatSpd', val: Math.round((96 + hero.stars * 5 + hero.level * 0.55) * spdMul), max: 200 }
-    ];
-    return rows.map(function (r) {
-      return { key: r.key, label: t(r.key), val: r.val, pct: Math.max(10, Math.min(100, Math.round(r.val / r.max * 100))) };
-    });
+  /* ── codex hero info modal (luxury split showcase) ──────────── */
+  function paintModalArt() {
+    const hero = H.getHero(modalHeroId);
+    if (!hero || !els.modalArt) return;
+    const locked = !hero.owned;
+    els.modalArt.innerHTML = SC.artHtml(modalHeroId, modalView);
+    els.modalArt.setAttribute('data-rarity', hero.rarity);
+    els.modalArt.setAttribute('data-hero', modalHeroId);
+    els.modalArt.setAttribute('data-view', modalView);
+    els.modalArt.classList.toggle('is-locked', locked);
+    SC.paintToggle(els.modalToggle, modalView, modalHeroId);
   }
 
-  function openHero(id) {
+  function openHero(id, keepView) {
     const hero = H.getHero(id);
     if (!hero || !els.modal) return;
+    if (id !== modalHeroId || !keepView) modalView = SC.defaultView(id);
     modalHeroId = id;
     const full = H.displayName(id, lang());
     const parts = full.split('·');
@@ -173,9 +174,7 @@
     const elMeta = H.elementMeta(hero.element);
     const locked = !hero.owned;
 
-    els.modalArt.innerHTML = H.cardArtHtml(id);
-    els.modalArt.setAttribute('data-rarity', hero.rarity);
-    els.modalArt.classList.toggle('is-locked', locked);
+    paintModalArt();
     els.modalNo.textContent = H.codexNoText(id) + (epithet ? ' · ' + epithet : '');
     els.modalRarity.textContent = hero.rarity;
     els.modalRarity.setAttribute('data-rarity', hero.rarity);
@@ -194,13 +193,18 @@
       '<span class="dm-item"><em>' + esc(t('rosterDetailElement')) + '</em><b>' + esc(t(EL_LABEL[hero.element] || 'rosterElLight')) + '</b></span>' +
       '<span class="dm-item"><em>' + esc(t('codexDetailStatus')) + '</em><b>' + esc(locked ? t('codexStateLocked') : t('codexStateOwned') + ' · Lv.' + hero.level) + '</b></span>';
     els.modalBio.textContent = H.bioOf(id, lang());
-    els.modalStats.innerHTML = detailStats(hero).map(function (s) {
-      return '<div class="dstat"><span class="dstat-k">' + esc(s.label) + '</span>' +
-        '<span class="dstat-bar"><i style="width:' + s.pct + '%"></i></span>' +
-        '<span class="dstat-v">' + Number(s.val).toLocaleString('en-US') + '</span></div>';
-    }).join('');
-    els.modalState.textContent = locked ? t('codexDetailLockedNote') : t('codexDetailOwnedNote');
-    els.modalState.classList.toggle('is-locked', locked);
+    els.modalStats.innerHTML = SC.statsHtml(hero);
+    if (els.modalSkills) els.modalSkills.innerHTML = SC.skillsHtml(id);
+    if (els.modalState) {
+      els.modalState.hidden = !locked;
+      els.modalState.textContent = locked ? t('codexDetailLockedNote') : '';
+      els.modalState.classList.toggle('is-locked', locked);
+    }
+    if (els.modalTeamBtn) {
+      els.modalTeamBtn.disabled = locked;
+      els.modalTeamBtn.hidden = locked;
+      els.modalTeamBtn.setAttribute('data-hero', id);
+    }
     sfxClick();
     try {
       if (global.__veldrin && typeof global.__veldrin.showModal === 'function') global.__veldrin.showModal('modalCodexHero');
@@ -272,6 +276,7 @@
       empty: $('codexEmpty'),
       modal: $('modalCodexHero'),
       modalArt: $('codexModalArt'),
+      modalToggle: $('codexModalToggle'),
       modalNo: $('codexModalNo'),
       modalTier: $('codexModalTier'),
       modalRarity: $('codexModalRarity'),
@@ -281,7 +286,9 @@
       modalMeta: $('codexModalMeta'),
       modalBio: $('codexModalBio'),
       modalStats: $('codexModalStats'),
-      modalState: $('codexModalState')
+      modalSkills: $('codexModalSkills'),
+      modalState: $('codexModalState'),
+      modalTeamBtn: $('codexModalTeamBtn')
     };
     if (!els.view) return;
 
@@ -336,6 +343,31 @@
         try { if (global.__veldrin && typeof global.__veldrin.hideModal === 'function') global.__veldrin.hideModal('modalCodexHero'); } catch (err) { /* ignore */ }
       });
     }
+    // 일러스트 ↔ SD 전신 toggle inside the codex modal
+    if (els.modalToggle) {
+      els.modalToggle.addEventListener('click', function (e) {
+        const btn = e.target.closest ? e.target.closest('.art-toggle-btn') : null;
+        if (!btn) return;
+        const v = btn.getAttribute('data-view');
+        if (!v || v === modalView) { sfxClick(); return; }
+        sfxClick();
+        modalView = v;
+        paintModalArt();
+      });
+    }
+    // 팀 편성 CTA → close codex & open the roster with this hero selected
+    if (els.modalTeamBtn) {
+      els.modalTeamBtn.addEventListener('click', function () {
+        if (!modalHeroId) return;
+        const id = modalHeroId;
+        const hero = H.getHero(id);
+        if (!hero || !hero.owned) return;
+        sfxClick();
+        try { if (global.__veldrin && typeof global.__veldrin.hideModal === 'function') global.__veldrin.hideModal('modalCodexHero'); } catch (err) { /* ignore */ }
+        close(true);
+        if (global.VeldrinRoster && typeof global.VeldrinRoster.openWithHero === 'function') global.VeldrinRoster.openWithHero(id);
+      });
+    }
 
     // Escape closes the codex (when no modal is stacked on top)
     document.addEventListener('keydown', function (e) {
@@ -351,7 +383,7 @@
     document.addEventListener('veldrin:lang', function () {
       if (!isOpen) return;
       renderAll();
-      if (modalHeroId && global.__veldrin && global.__veldrin.modal === 'modalCodexHero') openHero(modalHeroId);
+      if (modalHeroId && global.__veldrin && global.__veldrin.modal === 'modalCodexHero') openHero(modalHeroId, true);
     });
 
     renderAll();

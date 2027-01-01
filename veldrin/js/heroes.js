@@ -1018,15 +1018,31 @@
     return silhouetteSvg(h, true);
   }
 
-  /* Card art for the roster / codex grid: #06 여우귀 무녀 유키히메 uses the
-     approved full illustration (yukihime.webp) and the other 50 heroes render
-     their real SD cutout (assets/heroes/sd/char_XX.webp) with the rc-art-sd
-     contain class. Procedural SVG only remains as a never-hit fallback. */
+  /* 6 approved full-bleed SD card portraits (cropped inside the baked frame,
+     600×480 · 1.25:1). They fill the Roster / Codex card edge-to-edge inside
+     the live rarity border. Yukihime also keeps her high-res illustration
+     (assets/heroes/yukihime.webp) for the Lobby stage & Detail Modal. */
+  const FULLBLEED = {
+    char_01: 'assets/heroes/portraits/p_01.webp',
+    char_02: 'assets/heroes/portraits/p_02.webp',
+    char_03: 'assets/heroes/portraits/p_03.webp',
+    char_04: 'assets/heroes/portraits/p_04.webp',
+    char_05: 'assets/heroes/portraits/p_05.webp',
+    yukihime: 'assets/heroes/portraits/p_06.webp'
+  };
+  function fullPortraitSrc(id) { return FULLBLEED[id] || null; }
+
+  /* Card art for the roster / codex grid: the 6 heroes with a full-bleed SD
+     portrait render it edge-to-edge (rc-art-full · cover); the other 45 show
+     their real transparent SD cutout (assets/heroes/sd/char_XX.webp) with the
+     rc-art-sd contain class. Procedural SVG only remains as a never-hit fallback. */
   function cardArtHtml(id) {
     const h = getHero(id);
     if (!h) return '';
     const override = artSlot(id);
     if (override) return '<img class="rc-art-img" src="' + override + '" alt="" draggable="false">';
+    const full = FULLBLEED[id];
+    if (full) return '<img class="rc-art-img rc-art-full" src="' + full + '" alt="" draggable="false">';
     if (h.cardArtSrc) return '<img class="rc-art-img' + (h.artMode === 'sd' ? ' rc-art-sd' : '') + '" src="' + h.cardArtSrc + '" alt="" draggable="false">';
     if (ART_BY_ID[id]) return ART_BY_ID[id].replace('<svg class="hero-svg', '<svg preserveAspectRatio="xMidYMid slice" class="hero-svg rc-svg hero-svg');
     return silhouetteSvg(h);
@@ -1098,6 +1114,7 @@
     silhouetteSvg: silhouetteSvg,
     artHtml: artHtml,
     cardArtHtml: cardArtHtml,
+    fullPortraitSrc: fullPortraitSrc,
     portraitHtml: portraitHtml,
     sdSpriteOf: sdSpriteOf,
     getState: function () { return JSON.parse(JSON.stringify(state)); },

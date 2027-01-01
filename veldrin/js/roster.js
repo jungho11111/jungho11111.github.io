@@ -15,6 +15,7 @@
   const H = global.VeldrinHeroes;
   const I18n = global.VeldrinI18n;
   const Audio = global.VeldrinAudio;
+  const SC = global.VeldrinShowcase;
   const STORE_KEY = 'veldrin.roster.v1';
   const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
   const SORT_KEYS = ['rarity', 'level', 'name', 'power'];
@@ -47,6 +48,7 @@
   let localChange = false;   // true while we call VeldrinHeroes.setSlot ourselves
   let teamMode = false;      // dock 팀 편성 CTA: highlights the assignment flow
   let detailHeroId = null;   // hero shown in the 상세 정보 modal
+  let detailView = 'sd';     // 'illust' | 'sd' art view inside the detail modal
   let state = loadState();
 
   function $(id) { return document.getElementById(id); }
@@ -298,25 +300,23 @@
     renderDock();
   }
 
-  /* ── 상세 정보: clean hero detail modal ───────────────────────── */
-  function detailStats(hero) {
-    // Prototype stat sheet derived deterministically from the hero's power
-    // so every hero stays consistent across reloads and languages.
-    const p = hero.power || 0;
-    const spdMul = { wind: 1.18, fire: 1.05, water: 1.0, light: 0.96, dark: 0.98 }[hero.element] || 1;
-    const rows = [
-      { key: 'rosterStatHp', val: Math.round(p * 2.35), max: 70000 },
-      { key: 'rosterStatAtk', val: Math.round(p * 0.52), max: 15000 },
-      { key: 'rosterStatDef', val: Math.round(p * 0.315), max: 9500 },
-      { key: 'rosterStatSpd', val: Math.round((96 + hero.stars * 5 + hero.level * 0.55) * spdMul), max: 200 }
-    ];
-    return rows.map(function (r) {
-      return { key: r.key, label: t(r.key), val: r.val, pct: Math.max(10, Math.min(100, Math.round(r.val / r.max * 100))) };
-    });
+  /* ── 상세 정보: luxury split showcase modal ───────────────────
+     Left  : 일러스트 ↔ SD 전신 art showcase (yukihime full illustration,
+             #01–#05 full-bleed portrait, others big SD cutout + 준비 중 badge)
+     Right : crest · element · stars · name · 2×2 stats · Skill 1 & 2 · actions */
+  function paintDetailArt() {
+    const hero = H.getHero(detailHeroId);
+    if (!hero || !els.detailArt) return;
+    els.detailArt.innerHTML = SC.artHtml(detailHeroId, detailView);
+    els.detailArt.setAttribute('data-rarity', hero.rarity);
+    els.detailArt.setAttribute('data-hero', detailHeroId);
+    els.detailArt.setAttribute('data-view', detailView);
+    SC.paintToggle(els.detailToggle, detailView, detailHeroId);
   }
-  function openHeroDetail(heroId) {
+  function openHeroDetail(heroId, keepView) {
     const hero = H.getHero(heroId);
     if (!hero || !els.detailModal) return;
+    if (heroId !== detailHeroId || !keepView) detailView = SC.defaultView(heroId);
     detailHeroId = heroId;
     const full = H.displayName(heroId, lang());
     const parts = full.split('·');
@@ -324,8 +324,7 @@
     const name = parts.length > 1 ? parts.slice(1).join('·').trim() : full;
     const elMeta = H.elementMeta(hero.element);
     const slot = H.getTeamSlotOf(heroId);
-    els.detailArt.innerHTML = H.cardArtHtml(heroId);
-    els.detailArt.setAttribute('data-rarity', hero.rarity);
+    paintDetailArt();
     els.detailEpithet.textContent = epithet;
     els.detailRarity.textContent = hero.rarity;
     els.detailRarity.setAttribute('data-rarity', hero.rarity);
@@ -347,13 +346,8 @@
       '<span class="dm-item"><em>' + esc(t('rosterDetailTeam')) + '</em><b>' +
         esc(slot >= 0 ? fmt(t('rosterDetailTeamIn'), { slot: ROMAN[slot] + (slot === 0 ? ' · ' + t('rosterLeader') : '') }) : t('rosterDetailTeamOut')) +
       '</b></span>';
-    els.detailStats.innerHTML = detailStats(hero).map(function (s) {
-      return '<div class="dstat"><span class="dstat-k">' + esc(s.label) + '</span>' +
-        '<span class="dstat-bar"><i style="width:' + s.pct + '%"></i></span>' +
-        '<span class="dstat-v">' + Number(s.val).toLocaleString('en-US') + '</span></div>';
-    }).join('');
-    const lines = H.bubbleLines(heroId, lang());
-    els.detailQuote.textContent = lines.length ? lines[0] : '';
+    els.detailStats.innerHTML = SC.statsHtml(hero);
+    if (els.detailSkills) els.detailSkills.innerHTML = SC.skillsHtml(heroId);
     sfxClick();
     try {
       if (global.__veldrin && typeof global.__veldrin.showModal === 'function') global.__veldrin.showModal('modalHeroDetail');
@@ -361,7 +355,7 @@
   }
   function refreshHeroDetail() {
     if (!detailHeroId || !els.detailModal) return;
-    if (global.__veldrin && global.__veldrin.modal === 'modalHeroDetail') openHeroDetail(detailHeroId);
+    if (global.__veldrin && global.__veldrin.modal === 'modalHeroDetail') openHeroDetail(detailHeroId, true);
   }
   function updateI18nFields() {
     if (els.search) {
@@ -514,7 +508,9 @@
       detailName: $('heroDetailName'),
       detailMeta: $('heroDetailMeta'),
       detailStats: $('heroDetailStats'),
-      detailQuote: $('heroDetailQuote')
+      detailSkills: $('heroDetailSkills'),
+      detailToggle: $('heroDetailToggle'),
+      detailTeamBtn: $('heroDetailTeamBtn')
     };
     if (!els.view) return;
 
@@ -627,6 +623,32 @@
         try { if (global.__veldrin && typeof global.__veldrin.hideModal === 'function') global.__veldrin.hideModal('modalHeroDetail'); } catch (err) { /* ignore */ }
       });
     }
+    // 일러스트 ↔ SD 전신 toggle inside the detail modal
+    if (els.detailToggle) {
+      els.detailToggle.addEventListener('click', function (e) {
+        const btn = e.target.closest ? e.target.closest('.art-toggle-btn') : null;
+        if (!btn) return;
+        const v = btn.getAttribute('data-view');
+        if (!v || v === detailView) { sfxClick(); return; }
+        sfxClick();
+        detailView = v;
+        paintDetailArt();
+      });
+    }
+    // 팀 편성 CTA inside the detail modal → close modal, select hero, enter team edit mode
+    if (els.detailTeamBtn) {
+      els.detailTeamBtn.addEventListener('click', function () {
+        if (!detailHeroId) return;
+        const id = detailHeroId;
+        sfxClick();
+        try { if (global.__veldrin && typeof global.__veldrin.hideModal === 'function') global.__veldrin.hideModal('modalHeroDetail'); } catch (err) { /* ignore */ }
+        selectedHero = id;
+        armedSlot = -1;
+        teamMode = true;
+        renderAll();
+        toast(t('rosterTeamModeOn'));
+      });
+    }
 
     // Escape closes the roster (when no modal is stacked on top)
     document.addEventListener('keydown', function (e) {
@@ -662,6 +684,14 @@
     close: close,
     toggle: toggle,
     get isOpen() { return isOpen; },
+    openWithHero: function (heroId) {
+      if (!H.getHero(heroId)) return;
+      if (!isOpen) open();
+      if (!bound) init();
+      selectedHero = heroId; armedSlot = -1; teamMode = true;
+      renderAll();
+      toast(t('rosterTeamModeOn'));
+    },
     refresh: function () { if (bound) renderAll(); }
   };
 
