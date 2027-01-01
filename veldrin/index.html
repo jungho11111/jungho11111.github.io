@@ -223,8 +223,8 @@
   </style>
 
   <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
-  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-perf51" onload="this.onload=null;this.rel='stylesheet';">
-  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-perf51"></noscript>
+  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-standing1" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-standing1"></noscript>
 </head>
 <body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
@@ -981,6 +981,97 @@
 
       </div>
     </section>
+
+    <!-- ══════════ STEP 0.14 · OPEN-STAGE HERO DETAIL (moonlit winter shrine backdrop · standing hero · slim fixed ui_154 panel) ══════════ -->
+    <div class="modal-layer detail-layer" id="modalHeroDetail" role="dialog" aria-modal="true" aria-labelledby="heroDetailName" hidden>
+      <div class="detail-backdrop" aria-hidden="true">
+        <img class="detail-bg-img" src="assets/bg/detail_stage.webp" alt="" draggable="false" decoding="async">
+        <div class="detail-bg-shade"></div>
+      </div>
+      <div class="detail-wrap">
+        <div class="ds-scene" aria-hidden="true">
+          <div class="ds-aura"></div>
+          <div class="ds-aura-ring"></div>
+          <div class="ds-aura-gold"></div>
+          <div class="ds-ground-glow"></div>
+          <div class="ds-ground-shadow"></div>
+        </div>
+        <div class="ds-hero" id="heroDetailArt" data-kind="standing" data-hero="yukihime"></div>
+        <div class="ds-weather" id="heroDetailWeather" aria-hidden="true"></div>
+        <section class="detail-panel" id="heroDetailPanel" data-rarity="UR" role="document">
+          <header class="dp-head">
+            <img class="dp-tier" id="heroDetailTier" src="assets/ui/pack544/tier_ur.webp" alt="" width="200" height="200" decoding="async" draggable="false">
+            <div class="dp-htext">
+              <h2 class="dp-name" id="heroDetailName"></h2>
+              <div class="dp-meta">
+                <span class="dp-stars" id="heroDetailStars"></span>
+                <span class="dp-el" id="heroDetailEl"></span>
+                <span class="dp-lv">Lv.<b id="heroDetailLevel">1</b></span>
+              </div>
+            </div>
+            <button class="dp-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
+              <img src="assets/ui/pack544/frames/close178.webp" alt="" width="96" height="96" draggable="false" decoding="async">
+            </button>
+          </header>
+          <div class="dp-cap"><span data-i18n="rosterDetailStats">기본 능력치</span><span class="dp-power"><span data-i18n="rosterDetailPower">전투력</span><b id="heroDetailPower">2,150</b></span></div>
+          <div class="dp-stats" id="heroDetailStats"></div>
+          <div class="dp-cap"><span data-i18n="detailSkillsHead">액티브 스킬</span></div>
+          <div class="dp-skills" id="heroDetailSkills"></div>
+          <div class="dp-actions">
+            <button class="dp-team" id="heroDetailTeamBtn" type="button"><span data-i18n="rosterTeamEdit">팀 편성</span></button>
+            <button class="dp-close2" type="button" data-close><span data-i18n="close">닫기</span></button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ══════════ STEP 0.14 · CODEX HERO INFO (same open-stage winter shrine layout · slim fixed ui_154 panel · codex caption on stage) ══════════ -->
+    <div class="modal-layer detail-layer is-codex" id="modalCodexHero" role="dialog" aria-modal="true" aria-labelledby="codexModalName" hidden>
+      <div class="detail-backdrop" aria-hidden="true">
+        <img class="detail-bg-img" src="assets/bg/detail_stage.webp" alt="" draggable="false" decoding="async">
+        <div class="detail-bg-shade"></div>
+      </div>
+      <div class="detail-wrap">
+        <div class="ds-scene" aria-hidden="true">
+          <div class="ds-aura"></div>
+          <div class="ds-aura-ring"></div>
+          <div class="ds-aura-gold"></div>
+          <div class="ds-ground-glow"></div>
+          <div class="ds-ground-shadow"></div>
+        </div>
+        <div class="ds-hero" id="codexModalArt" data-kind="standing" data-hero="yukihime"></div>
+        <div class="ds-caption">
+          <span class="ds-caption-no" id="codexModalNo">#01</span>
+          <p class="ds-caption-bio" id="codexModalBio"></p>
+          <div class="ds-caption-state codex-modal-state" id="codexModalState" hidden></div>
+        </div>
+        <div class="ds-weather" id="codexModalWeather" aria-hidden="true"></div>
+        <section class="detail-panel" id="codexModalPanel" data-rarity="UR" role="document">
+          <header class="dp-head">
+            <img class="dp-tier" id="codexModalTier" src="assets/ui/pack544/tier_ur.webp" alt="" width="200" height="200" decoding="async" draggable="false">
+            <div class="dp-htext">
+              <h2 class="dp-name" id="codexModalName"></h2>
+              <div class="dp-meta">
+                <span class="dp-stars" id="codexModalStars"></span>
+                <span class="dp-el" id="codexModalEl"></span>
+                <span class="dp-lv">Lv.<b id="codexModalLevel">1</b></span>
+              </div>
+            </div>
+            <button class="dp-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
+              <img src="assets/ui/pack544/frames/close178.webp" alt="" width="96" height="96" draggable="false" decoding="async">
+            </button>
+          </header>
+          <div class="dp-cap"><span data-i18n="rosterDetailStats">기본 능력치</span><span class="dp-power"><span data-i18n="rosterDetailPower">전투력</span><b id="codexModalPower">2,150</b></span></div>
+          <div class="dp-stats" id="codexModalStats"></div>
+          <div class="dp-cap"><span data-i18n="detailSkillsHead">액티브 스킬</span></div>
+          <div class="dp-skills" id="codexModalSkills"></div>
+          <div class="dp-actions">
+            <button class="dp-team" id="codexModalTeamBtn" type="button"><span data-i18n="rosterTeamEdit">팀 편성</span></button>
+            <button class="dp-close2" type="button" data-close><span data-i18n="close">닫기</span></button>
+          </div>
+        </section>
+      </div>
+    </div>
   </div>
 
   <!-- Portrait hint (lives outside the scaled frame so it stays legible) -->
@@ -1456,117 +1547,23 @@
       </div>
     </div>
 
-    <!-- ══════════ STEP 0.9 · LUXURY HERO DETAIL MODAL (split showcase · 일러스트 ↔ SD 전신 · stats · Skill 1·2) ══════════ -->
-    <div class="modal-layer modal-hero-detail" id="modalHeroDetail" role="dialog" aria-modal="true" aria-labelledby="heroDetailTitle" hidden>
-      <div class="scrim-blur" data-close-scrim></div>
-      <div class="panel panel-showcase" role="document">
-        <header class="panel-head showcase-head">
-          <div class="medallion" aria-hidden="true">
-            <svg viewBox="0 0 24 24" focusable="false"><g fill="none" stroke="url(#goldStroke2)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 9.4 19.8 4.2M17.4 3.4l3.2 3.2M6.2 17.8l4.2-4.2M4.6 13.2l6.2 6.2"/><path d="M12.4 11.6 5.2 18.8M8.2 20.2l-4.4-4.4"/></g></svg>
-          </div>
-          <div class="head-text">
-            <h2 class="panel-title" id="heroDetailTitle" data-i18n="rosterDetailTitle">영웅 상세</h2>
-            <p class="panel-kicker" id="heroDetailEpithet"></p>
-          </div>
-          <button class="btn-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
-            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2.2 2.2 11.8 11.8M11.8 2.2 2.2 11.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          </button>
-        </header>
-        <div class="showcase-body">
-          <div class="showcase-art-col">
-            <div class="showcase-art" id="heroDetailArt" data-rarity="SSR"></div>
-            <div class="art-toggle" id="heroDetailToggle" role="group" aria-label="아트 전환" data-i18n-aria="detailArtToggleAria">
-              <button class="art-toggle-btn" type="button" data-view="illust" aria-pressed="false"><span data-i18n="detailTabIllust">일러스트</span></button>
-              <button class="art-toggle-btn" type="button" data-view="sd" aria-pressed="true"><span data-i18n="detailTabSd">SD 전신</span></button>
-            </div>
-          </div>
-          <div class="showcase-info">
-            <div class="detail-top">
-              <img class="detail-tier" id="heroDetailTier" src="assets/ui/pack544/tier_ssr.webp" alt="" width="200" height="200" decoding="async" draggable="false">
-              <span class="detail-rarity" id="heroDetailRarity">SSR</span>
-              <span class="detail-stars" id="heroDetailStars"></span>
-              <span class="detail-el" id="heroDetailEl"></span>
-            </div>
-            <h3 class="detail-name" id="heroDetailName"></h3>
-            <div class="detail-meta" id="heroDetailMeta"></div>
-            <div class="detail-stats-head" data-i18n="rosterDetailStats">기본 능력치</div>
-            <div class="stat-grid" id="heroDetailStats"></div>
-            <div class="detail-stats-head skill-head" data-i18n="detailSkillsHead">액티브 스킬</div>
-            <div class="skill-cards" id="heroDetailSkills"></div>
-            <div class="detail-actions">
-              <button class="detail-act primary" id="heroDetailTeamBtn" type="button"><span data-i18n="rosterTeamEdit">팀 편성</span></button>
-              <button class="detail-act" type="button" data-close><span data-i18n="close">닫기</span></button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ══════════ STEP 0.9 · CODEX HERO INFO MODAL (split showcase · 일러스트 ↔ SD 전신 · stats · Skill 1·2) ══════════ -->
-    <div class="modal-layer modal-codex-hero" id="modalCodexHero" role="dialog" aria-modal="true" aria-labelledby="codexModalTitle" hidden>
-      <div class="scrim-blur" data-close-scrim></div>
-      <div class="panel panel-showcase" role="document">
-        <header class="panel-head showcase-head">
-          <div class="medallion" aria-hidden="true">
-            <svg viewBox="0 0 24 24" focusable="false"><g fill="none" stroke="url(#goldStroke2)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.4C10.4 5 8 4.4 4.4 4.8v13c3.6-.4 6 .2 7.6 1.7 1.6-1.5 4-2.1 7.6-1.7v-13C16 4.4 13.6 5 12 6.4zM12 6.4v13.1"/></g></svg>
-          </div>
-          <div class="head-text">
-            <h2 class="panel-title" id="codexModalTitle" data-i18n="codexDetailTitle">도감 상세</h2>
-            <p class="panel-kicker" id="codexModalNo">#01</p>
-          </div>
-          <button class="btn-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
-            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2.2 2.2 11.8 11.8M11.8 2.2 2.2 11.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          </button>
-        </header>
-        <div class="showcase-body">
-          <div class="showcase-art-col">
-            <div class="showcase-art" id="codexModalArt" data-rarity="UR"></div>
-            <div class="art-toggle" id="codexModalToggle" role="group" aria-label="아트 전환" data-i18n-aria="detailArtToggleAria">
-              <button class="art-toggle-btn" type="button" data-view="illust" aria-pressed="false"><span data-i18n="detailTabIllust">일러스트</span></button>
-              <button class="art-toggle-btn" type="button" data-view="sd" aria-pressed="true"><span data-i18n="detailTabSd">SD 전신</span></button>
-            </div>
-          </div>
-          <div class="showcase-info">
-            <div class="detail-top">
-              <img class="detail-tier" id="codexModalTier" src="assets/ui/pack544/tier_ur.webp" alt="" width="200" height="200" decoding="async" draggable="false">
-              <span class="detail-rarity" id="codexModalRarity">UR</span>
-              <span class="detail-stars" id="codexModalStars"></span>
-              <span class="detail-el" id="codexModalEl"></span>
-            </div>
-            <h3 class="detail-name" id="codexModalName"></h3>
-            <div class="detail-meta" id="codexModalMeta"></div>
-            <p class="codex-bio" id="codexModalBio"></p>
-            <div class="detail-stats-head" data-i18n="rosterDetailStats">기본 능력치</div>
-            <div class="stat-grid" id="codexModalStats"></div>
-            <div class="detail-stats-head skill-head" data-i18n="detailSkillsHead">액티브 스킬</div>
-            <div class="skill-cards" id="codexModalSkills"></div>
-            <div class="codex-modal-state" id="codexModalState"></div>
-            <div class="detail-actions">
-              <button class="detail-act primary" id="codexModalTeamBtn" type="button"><span data-i18n="rosterTeamEdit">팀 편성</span></button>
-              <button class="detail-act" type="button" data-close><span data-i18n="close">닫기</span></button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="sr-only" id="srLive" aria-live="polite"></div>
   </div>
 </div>
 
-<script src="js/splash.js?v=20270102-perf51" defer></script>
-<script src="js/i18n.js?v=20270102-perf51" defer></script>
-<script src="js/audio.js?v=20270102-perf51" defer></script>
-<script src="js/fx.js?v=20270102-perf51" defer></script>
-<script src="js/heroes_data.js?v=20270102-perf51" defer></script>
-<script src="js/skills_data.js?v=20270102-perf51" defer></script>
-<script src="js/heroes.js?v=20270102-perf51" defer></script>
-<script src="js/showcase.js?v=20270102-perf51" defer></script>
-<script src="js/lobby-fx.js?v=20270102-perf51" defer></script>
-<script src="js/lobby.js?v=20270102-perf51" defer></script>
-<script src="js/roster.js?v=20270102-perf51" defer></script>
-<script src="js/codex.js?v=20270102-perf51" defer></script>
-<script src="js/app.js?v=20270102-perf51" defer></script>
+<script src="js/splash.js?v=20270102-standing1" defer></script>
+<script src="js/i18n.js?v=20270102-standing1" defer></script>
+<script src="js/audio.js?v=20270102-standing1" defer></script>
+<script src="js/fx.js?v=20270102-standing1" defer></script>
+<script src="js/heroes_data.js?v=20270102-standing1" defer></script>
+<script src="js/skills_data.js?v=20270102-standing1" defer></script>
+<script src="js/heroes.js?v=20270102-standing1" defer></script>
+<script src="js/showcase.js?v=20270102-standing1" defer></script>
+<script src="js/lobby-fx.js?v=20270102-standing1" defer></script>
+<script src="js/lobby.js?v=20270102-standing1" defer></script>
+<script src="js/roster.js?v=20270102-standing1" defer></script>
+<script src="js/codex.js?v=20270102-standing1" defer></script>
+<script src="js/app.js?v=20270102-standing1" defer></script>
 </body>
 </html>

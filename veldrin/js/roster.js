@@ -49,7 +49,6 @@
   let localChange = false;   // true while we call VeldrinHeroes.setSlot ourselves
   let teamMode = false;      // dock 팀 편성 CTA: highlights the assignment flow
   let detailHeroId = null;   // hero shown in the 상세 정보 modal
-  let detailView = 'sd';     // 'illust' | 'sd' art view inside the detail modal
   let state = loadState();
   saveState();
 
@@ -310,58 +309,54 @@
     renderDock();
   }
 
-  /* ── 상세 정보: luxury split showcase modal ───────────────────
-     Left  : 일러스트 ↔ SD 전신 art showcase (yukihime full illustration,
-             #01–#05 full-bleed portrait, others big SD cutout + 준비 중 badge)
-     Right : crest · element · stars · name · 2×2 stats · Skill 1 & 2 · actions */
-  function paintDetailArt() {
-    const hero = H.getHero(detailHeroId);
-    if (!hero || !els.detailArt) return;
-    els.detailArt.innerHTML = SC.artHtml(detailHeroId, detailView);
-    els.detailArt.setAttribute('data-rarity', hero.rarity);
-    els.detailArt.setAttribute('data-hero', detailHeroId);
-    els.detailArt.setAttribute('data-view', detailView);
-    SC.paintToggle(els.detailToggle, detailView, detailHeroId);
-  }
-  function openHeroDetail(heroId, keepView) {
+  /* ── 상세 정보: STEP 0.14 open-stage winter-shrine detail screen ─────
+     Left  : hero stands FREE on the moonlit shrine backdrop (yukihime v2
+             standing cutout · approved illustrations feathered into the night ·
+             other heroes transparent SD cutout + element glow)
+     Right : slim FIXED-SIZE ui_154 panel — crest · name · stars · element ·
+             Lv · power · 2×2 stats · Skill 1 & 2 · 팀 편성 + 닫기 */
+  function openHeroDetail(heroId) {
     const hero = H.getHero(heroId);
     if (!hero || !els.detailModal) return;
-    if (heroId !== detailHeroId || !keepView) detailView = SC.defaultView(heroId);
     detailHeroId = heroId;
-    const full = H.displayName(heroId, lang());
-    const parts = full.split('·');
-    const epithet = parts.length > 1 ? parts[0].trim() : '';
-    const name = parts.length > 1 ? parts.slice(1).join('·').trim() : full;
+    const name = H.displayName(heroId, lang());
     const elMeta = H.elementMeta(hero.element);
-    const slot = H.getTeamSlotOf(heroId);
-    paintDetailArt();
-    els.detailEpithet.textContent = epithet;
-    els.detailRarity.textContent = hero.rarity;
-    els.detailRarity.setAttribute('data-rarity', hero.rarity);
+    SC.paintStage(els.detailArt, heroId);
+    SC.mountWeather($('heroDetailWeather'));
+    if (els.detailPanel) els.detailPanel.setAttribute('data-rarity', hero.rarity);
     if (els.detailTier) {
       els.detailTier.src = 'assets/ui/pack544/tier_' + String(hero.rarity).toLowerCase() + '.webp';
       els.detailTier.setAttribute('data-rarity', hero.rarity);
       els.detailTier.alt = '';
     }
     els.detailStars.innerHTML = starsHtml(hero.stars);
-    els.detailEl.innerHTML = '<img class="detail-el-ico" src="' + elArt(hero.element) + '" alt="" draggable="false"><span>' + esc(t(EL_LABEL[hero.element] || 'rosterElLight')) + '</span>';
+    els.detailEl.innerHTML = '<img class="dp-el-ico" src="' + elArt(hero.element) + '" alt="" draggable="false"><span>' + esc(t(EL_LABEL[hero.element] || 'rosterElLight')) + '</span>';
     els.detailEl.style.setProperty('--el', elMeta.badge);
     els.detailEl.setAttribute('data-element', hero.element);
     els.detailName.textContent = name;
-    els.detailMeta.innerHTML =
-      '<span class="dm-item"><em>' + esc(t('rosterDetailRarity')) + '</em><b>' + esc(hero.rarity) + '</b></span>' +
-      '<span class="dm-item"><em>' + esc(t('codexDetailRole')) + '</em><b>' + esc(t(ROLE_LABEL[hero.role] || 'roleAttacker')) + '</b></span>' +
-      '<span class="dm-item"><em>' + esc(t('rosterDetailLevel')) + '</em><b>Lv.' + hero.level + '</b></span>' +
-      '<span class="dm-item"><em>' + esc(t('rosterDetailPower')) + '</em><b>' + Number(hero.power).toLocaleString('en-US') + '</b></span>' +
-      '<span class="dm-item"><em>' + esc(t('rosterDetailTeam')) + '</em><b>' +
-        esc(slot >= 0 ? fmt(t('rosterDetailTeamIn'), { slot: SLOT_LABEL[slot] + (slot === 0 ? ' · ' + t('rosterLeader') : '') }) : t('rosterDetailTeamOut')) +
-      '</b></span>';
+    if (els.detailLevel) els.detailLevel.textContent = String(hero.level);
+    if (els.detailPower) els.detailPower.textContent = Number(hero.power).toLocaleString('en-US');
     els.detailStats.innerHTML = SC.statsHtml(hero);
     if (els.detailSkills) els.detailSkills.innerHTML = SC.skillsHtml(heroId);
+    fitSkillText(els.detailSkills);
     sfxClick();
     try {
       if (global.__veldrin && typeof global.__veldrin.showModal === 'function') global.__veldrin.showModal('modalHeroDetail');
     } catch (e) { /* ignore */ }
+  }
+  /* Fixed-height panel guard: long locale descriptions shrink one step so they
+     always fit the 2-line skill card inside the identical 338du panel. */
+  function fitSkillText(host) {
+    if (!host) return;
+    host.classList.remove('is-tight', 'is-tighter');
+    const cards = host.querySelectorAll('.skill-desc');
+    let max = 0;
+    cards.forEach(function (d) { max = Math.max(max, d.scrollHeight - d.clientHeight); });
+    if (max > 1) {
+      host.classList.add('is-tight');
+      host.querySelectorAll('.skill-desc').forEach(function (d) { max = Math.max(max, d.scrollHeight - d.clientHeight); });
+      if (max > 1) host.classList.add('is-tighter');
+    }
   }
   function refreshHeroDetail() {
     if (!detailHeroId || !els.detailModal) return;
@@ -511,17 +506,16 @@
       teamBtn: $('rosterTeamBtn'),
       detailBtn: $('rosterDetailBtn'),
       detailModal: $('modalHeroDetail'),
+      detailPanel: $('heroDetailPanel'),
       detailArt: $('heroDetailArt'),
-      detailEpithet: $('heroDetailEpithet'),
       detailTier: $('heroDetailTier'),
-      detailRarity: $('heroDetailRarity'),
       detailStars: $('heroDetailStars'),
       detailEl: $('heroDetailEl'),
       detailName: $('heroDetailName'),
-      detailMeta: $('heroDetailMeta'),
+      detailLevel: $('heroDetailLevel'),
+      detailPower: $('heroDetailPower'),
       detailStats: $('heroDetailStats'),
       detailSkills: $('heroDetailSkills'),
-      detailToggle: $('heroDetailToggle'),
       detailTeamBtn: $('heroDetailTeamBtn')
     };
     if (!els.view) return;
@@ -633,18 +627,6 @@
         if (!closer) return;
         sfxClick();
         try { if (global.__veldrin && typeof global.__veldrin.hideModal === 'function') global.__veldrin.hideModal('modalHeroDetail'); } catch (err) { /* ignore */ }
-      });
-    }
-    // 일러스트 ↔ SD 전신 toggle inside the detail modal
-    if (els.detailToggle) {
-      els.detailToggle.addEventListener('click', function (e) {
-        const btn = e.target.closest ? e.target.closest('.art-toggle-btn') : null;
-        if (!btn) return;
-        const v = btn.getAttribute('data-view');
-        if (!v || v === detailView) { sfxClick(); return; }
-        sfxClick();
-        detailView = v;
-        paintDetailArt();
       });
     }
     // 팀 편성 CTA inside the detail modal → close modal, select hero, enter team edit mode

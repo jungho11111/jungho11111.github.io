@@ -107,6 +107,13 @@
     if (!h || !h.lines) return [];
     return h.lines[lang] || h.lines.en || h.lines.ko || [];
   }
+  /* Approved full-body standing cutouts (transparent WebP, no box).
+     yukihime → assets/heroes/standing/yukihime_v2.webp (2027-01-02 v2 signature outfit)
+     Used by the Main Lobby centre stage AND the open-stage Detail / Codex screens. */
+  const STANDING_ART = {
+    yukihime: 'assets/heroes/standing/yukihime_v2.webp'
+  };
+  function standingArt(id) { return STANDING_ART[id] || null; }
   function artSlot(id) {
     return (ART_SLOTS.heroes && ART_SLOTS.heroes[id]) || null;
   }
@@ -1018,6 +1025,10 @@
   function artHtml(id) {
     const h = getHero(id);
     if (!h) return '';
+    const stand = standingArt(id);
+    if (stand) {
+      return '<img class="hero-svg hero-art-photo hero-art-standing" data-rarity="' + h.rarity + '" src="' + stand + '" alt="" draggable="false" decoding="async">';
+    }
     if (h.cardArtSrc) {
       const cls = 'hero-svg hero-art-photo' + (h.artMode === 'sd' ? ' hero-art-sd' : '');
       return '<img class="' + cls + '" data-rarity="' + h.rarity + '" src="' + h.cardArtSrc + '" alt="" draggable="false" decoding="async">';
@@ -1163,6 +1174,7 @@
     shortName: shortName,
     bubbleLines: bubbleLines,
     artSlot: artSlot,
+    standingArt: standingArt,
     backgroundSlot: backgroundSlot,
     elementOf: elementOf,
     elementMeta: elementMeta,

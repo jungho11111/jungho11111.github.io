@@ -1,14 +1,22 @@
 /* ═══════════════════════════════════════════════════════════════
-   VELDRIN KNIGHTS — Luxury Hero Detail Showcase helpers
+   VELDRIN KNIGHTS — Open-Stage Hero Detail Showcase helpers
    Shared by the Roster Hero Detail Modal (#modalHeroDetail) and the
-   Codex Hero Info Modal (#modalCodexHero):
-   • Left art showcase with 일러스트 ↔ SD 전신 views
-       – yukihime : high-res illustration (yukihime.webp) ↔ SD cutout (char_06)
-       – #01–#05  : full-bleed SD portrait (p_XX.webp) ↔ big SD cutout
-       – others   : big SD cutout + graceful "고퀄 일러스트 준비 중" badge
-   • Right panel: rarity crest / element / stars / level / name,
-     compact 2×2 stat grid (HP · ATK · DEF · SPD, deterministic),
-     Active Skill 1 & 2 cards (4-locale names + effects, cooldowns).
+   Codex Hero Info Modal (#modalCodexHero) — STEP 0.14 open-stage layout:
+
+   • LEFT OPEN STAGE (no box, no frame — hero stands free on the moonlit
+     winter-shrine backdrop):
+       – yukihime : approved full-body standing cutout
+                    assets/heroes/standing/yukihime_v2.webp
+       – char_01 / char_03 / char_04 / char_05 / char_18 / char_27 :
+                    approved high-res illustration, feathered radial mask
+                    into the shrine backdrop (no harsh square edge)
+       – every other hero : crisp transparent SD cutout assets/heroes/sd/char_XX.webp
+                    with soft grounded shadow + element-tinted glow
+   • RIGHT PANEL (slim fixed ui_154 frame, identical size for every hero):
+       rarity crest · name · stars · element chip · Lv · power ·
+       2×2 stats · Skill 1 & 2 cards (ui_508–543 icons + cooldown pills) ·
+       two-button action row (팀 편성 CTA + 닫기 ui_167)
+   • Light drifting snow / foxfire motes / sakura petals layered on the stage.
    ═══════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
@@ -16,12 +24,10 @@
   const H = global.VeldrinHeroes;
   const I18n = global.VeldrinI18n;
 
-  /* High-res illustrations that are approved and ready today.
+  /* Approved high-res illustrations (ready today).
      • char_01 농민 소년 : assets/heroes/illust_01_farmer.webp (720×960 · 3:4)
-     • char_03 떠돌이 검사 / char_27 벚꽃 정령 / char_04 견습 무녀 /
-       char_05 성인 닌자 / char_18 사슴 무녀 : UI 544 UR·SSR 5인 고퀄 일러스트
-     • yukihime        : assets/heroes/yukihime.webp (512×409 · 1.25:1)
-     Each hero record may also carry its own `illust` path (heroes_data.js). */
+     • char_03 떠돌이 검사 / char_04 견습 무녀 / char_05 성인 닌자 /
+       char_18 사슴 무녀 / char_27 벚꽃 정령 : UI 544 UR·SSR 고퀄 일러스트 (900×719) */
   const ILUST = {
     char_01: 'assets/heroes/illust_01_farmer.webp',
     char_03: 'assets/heroes/illust_03_wandering_blade.webp',
@@ -63,7 +69,7 @@
   }
   function lang() { return (I18n && I18n.lang) || document.documentElement.dataset.lang || 'ko'; }
 
-  /* ── art views ───────────────────────────────────────────────── */
+  /* ── art sources ─────────────────────────────────────────────── */
   function illustSrc(id) {
     const h = H.getHero(id);
     return (h && h.illust) || ILUST[id] || null;
@@ -74,31 +80,160 @@
     if (id === 'yukihime') return h.sdSprite || 'assets/heroes/sd/char_06.webp';
     return h.sdSprite || h.cardArtSrc || '';
   }
-  function fullSrc(id) {
-    if (id === 'yukihime') return null; // her high-res illustration is the 'illust' view
-    return H.fullPortraitSrc ? H.fullPortraitSrc(id) : null;
+  function fullSrc(id) { return H.fullPortraitSrc ? H.fullPortraitSrc(id) : null; }
+  function standingSrc(id) {
+    if (H && typeof H.standingArt === 'function') return H.standingArt(id);
+    return id === 'yukihime' ? 'assets/heroes/standing/yukihime_v2.webp' : null;
   }
   function defaultView(id) { return illustSrc(id) ? 'illust' : 'sd'; }
 
+  /* Open-stage art decision:
+       standing cutout (yukihime v2) → high-res illustration (feathered) → SD cutout */
+  function stageArt(id) {
+    const h = H.getHero(id);
+    if (!h) return { kind: 'sd', src: '' };
+    const stand = standingSrc(id);
+    if (stand) return { kind: 'standing', src: stand };
+    const il = illustSrc(id);
+    if (il) return { kind: 'illust', src: il };
+    return { kind: 'sd', src: sdSrc(id) };
+  }
+  function stageHtml(id) {
+    const a = stageArt(id);
+    if (!a.src) return '';
+    return '<img class="ds-hero-img ds-hero-' + a.kind + '" src="' + esc(a.src) +
+      '" alt="" draggable="false" decoding="async" fetchpriority="high">';
+  }
+
+  /* Legacy helpers kept for any external caller (art toggle removed in STEP 0.14). */
   function artHtml(id, view) {
     const h = H.getHero(id);
     if (!h) return '';
     const v = (view === 'illust' || view === 'sd') ? view : defaultView(id);
-    let html = '';
-    let soon = false;
     if (v === 'illust' && illustSrc(id)) {
-      html = '<img class="sa-img sa-illust" src="' + esc(illustSrc(id)) + '" alt="" draggable="false" decoding="async">';
-    } else if (v === 'illust' && fullSrc(id)) {
-      html = '<img class="sa-img sa-fullbleed" src="' + esc(fullSrc(id)) + '" alt="" draggable="false" decoding="async">';
-      soon = true;
-    } else {
-      html = '<img class="sa-img sa-sd" src="' + esc(sdSrc(id)) + '" alt="" draggable="false" decoding="async">';
-      if (v === 'illust') soon = true;
+      return '<img class="sa-img sa-illust" src="' + esc(illustSrc(id)) + '" alt="" draggable="false" decoding="async">';
     }
-    if (soon) {
-      html += '<span class="sa-soon-badge">' + esc(t('detailIllustSoon')) + '</span>';
+    if (v === 'illust' && fullSrc(id)) {
+      return '<img class="sa-img sa-fullbleed" src="' + esc(fullSrc(id)) + '" alt="" draggable="false" decoding="async">';
     }
-    return html;
+    return '<img class="sa-img sa-sd" src="' + esc(sdSrc(id)) + '" alt="" draggable="false" decoding="async">';
+  }
+  function paintToggle(toggleEl, view, id) {
+    if (!toggleEl) return;
+    toggleEl.querySelectorAll('.art-toggle-btn').forEach(function (btn) {
+      const on = btn.getAttribute('data-view') === view;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    toggleEl.setAttribute('data-view', view);
+    toggleEl.setAttribute('data-hero', id || '');
+  }
+
+  /* ── paint the open stage (art + element tint) ───────────────── */
+  function paintStage(artEl, id) {
+    const hero = H.getHero(id);
+    if (!hero || !artEl) return;
+    const a = stageArt(id);
+    const meta = H.elementMeta ? H.elementMeta(hero.element) : null;
+    artEl.innerHTML = stageHtml(id);
+    artEl.setAttribute('data-kind', a.kind);
+    artEl.setAttribute('data-hero', id);
+    artEl.setAttribute('data-element', hero.element);
+    artEl.style.setProperty('--el', (meta && meta.badge) || '#ffcf5c');
+    artEl.style.setProperty('--el2', (meta && meta.c2) || '#ffcf5c');
+    const wrap = artEl.parentNode;
+    if (wrap && wrap.classList && wrap.classList.contains('detail-wrap')) {
+      wrap.setAttribute('data-kind', a.kind);
+      wrap.style.setProperty('--el', (meta && meta.badge) || '#ffcf5c');
+    }
+  }
+
+  /* ── weather: light drifting snow · foxfire motes · sakura petals ── */
+  let weatherSeed = 20270102;
+  function wrnd() {
+    weatherSeed |= 0; weatherSeed = weatherSeed + 0x6D2B79F5 | 0;
+    let tt = Math.imul(weatherSeed ^ weatherSeed >>> 15, 1 | weatherSeed);
+    tt = tt + Math.imul(tt ^ tt >>> 7, 61 | tt) ^ tt;
+    return ((tt ^ tt >>> 14) >>> 0) / 4294967296;
+  }
+  function mountWeather(el) {
+    if (!el || el.getAttribute('data-mounted') === '1') return;
+    el.setAttribute('data-mounted', '1');
+    weatherSeed = 20270102;
+    const parts = [];
+    const D = function (v) { return 'calc(var(--d) * ' + v.toFixed(1) + 'px)'; };
+
+    // tiny sharp snow (mostly over the open left stage)
+    for (let i = 0; i < 26; i++) {
+      let x = wrnd() * 100; if (x > 52 && wrnd() < 0.7) x = wrnd() * 52;
+      const y = wrnd() * 96 - 8;
+      const r = 0.7 + wrnd() * 1.0;
+      const op = 0.26 + wrnd() * 0.5;
+      const dur = (9 + wrnd() * 10).toFixed(1);
+      const delay = (-wrnd() * 18).toFixed(1);
+      const dx = -(18 + wrnd() * 46).toFixed(1);
+      parts.push('<i class="wx-snow" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;width:' + D(r * 2) +
+        ';height:' + D(r * 2) + ';opacity:' + op.toFixed(2) + ';--o0:' + op.toFixed(2) + ';--dx:' + dx + ';animation-duration:' + dur + 's;animation-delay:' + delay + 's"></i>');
+    }
+    // mid soft snow
+    for (let i = 0; i < 8; i++) {
+      let x = wrnd() * 100; if (x > 54 && wrnd() < 0.7) x = wrnd() * 54;
+      const r = 1.6 + wrnd() * 1.2;
+      const op = 0.2 + wrnd() * 0.32;
+      const dur = (15 + wrnd() * 10).toFixed(1);
+      const delay = (-wrnd() * 22).toFixed(1);
+      const dx = -(26 + wrnd() * 56).toFixed(1);
+      parts.push('<i class="wx-snow wx-soft" style="left:' + x.toFixed(1) + '%;top:' + (wrnd() * 94 - 8).toFixed(1) + '%;width:' + D(r * 2) +
+        ';height:' + D(r * 2) + ';opacity:' + op.toFixed(2) + ';--o0:' + op.toFixed(2) + ';--dx:' + dx + ';filter:blur(' + D(0.7) + ');animation-duration:' + dur + 's;animation-delay:' + delay + 's"></i>');
+    }
+    // big bokeh flakes
+    for (let i = 0; i < 4; i++) {
+      const x = wrnd() * 52;
+      const r = 3.4 + wrnd() * 2.4;
+      const op = 0.07 + wrnd() * 0.09;
+      const dur = (24 + wrnd() * 12).toFixed(1);
+      const delay = (-wrnd() * 30).toFixed(1);
+      const dx = -(30 + wrnd() * 44).toFixed(1);
+      parts.push('<i class="wx-snow wx-bokeh" style="left:' + x.toFixed(1) + '%;top:' + (wrnd() * 88 - 6).toFixed(1) + '%;width:' + D(r * 2) +
+        ';height:' + D(r * 2) + ';opacity:' + op.toFixed(2) + ';--o0:' + op.toFixed(2) + ';--dx:' + dx + ';filter:blur(' + D(2.2) + ');animation-duration:' + dur + 's;animation-delay:' + delay + 's"></i>');
+    }
+    // near-camera flakes drifting in front of the hero (depth)
+    for (let i = 0; i < 5; i++) {
+      const x = 2 + wrnd() * 48;
+      const r = 2.0 + wrnd() * 2.2;
+      const op = 0.2 + wrnd() * 0.28;
+      const dur = (10 + wrnd() * 8).toFixed(1);
+      const delay = (-wrnd() * 16).toFixed(1);
+      const dx = -(34 + wrnd() * 54).toFixed(1);
+      parts.push('<i class="wx-snow wx-front" style="left:' + x.toFixed(1) + '%;top:' + (wrnd() * 88 - 6).toFixed(1) + '%;width:' + D(r * 2) +
+        ';height:' + D(r * 2) + ';opacity:' + op.toFixed(2) + ';--o0:' + op.toFixed(2) + ';--dx:' + dx + ';filter:blur(' + D(0.9) + ');animation-duration:' + dur + 's;animation-delay:' + delay + 's"></i>');
+    }
+    // foxfire / spirit motes (twinkle in place around the stage)
+    const moteCols = ['rgba(176,236,255,0.95)', 'rgba(255,224,160,0.9)', 'rgba(186,214,255,0.9)'];
+    for (let i = 0; i < 7; i++) {
+      const x = 6 + wrnd() * 40;
+      const y = 12 + wrnd() * 74;
+      const r = 1.5 + wrnd() * 1.5;
+      const col = moteCols[i % moteCols.length];
+      const dur = (2.6 + wrnd() * 2.8).toFixed(1);
+      const delay = (-wrnd() * 4).toFixed(1);
+      parts.push('<i class="wx-mote" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;width:' + D(r * 2) +
+        ';height:' + D(r * 2) + ';--mc:' + col + ';animation-duration:' + dur + 's;animation-delay:' + delay + 's"></i>');
+    }
+    // sakura petals drifting across the open stage
+    for (let i = 0; i < 4; i++) {
+      const x = 4 + wrnd() * 44;
+      const y = 10 + wrnd() * 78;
+      const w = 5.5 + wrnd() * 2.6;
+      const op = 0.35 + wrnd() * 0.3;
+      const dur = (13 + wrnd() * 9).toFixed(1);
+      const delay = (-wrnd() * 20).toFixed(1);
+      const dx = -(30 + wrnd() * 46).toFixed(1);
+      const rot = Math.round(wrnd() * 360);
+      parts.push('<i class="wx-petal" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;width:' + D(w) +
+        ';height:' + D(w * 0.62) + ';opacity:' + op.toFixed(2) + ';--o0:' + op.toFixed(2) + ';--dx:' + dx + ';--rot:' + rot + 'deg;animation-duration:' + dur + 's;animation-delay:' + delay + 's"></i>');
+    }
+    el.innerHTML = parts.join('');
   }
 
   /* ── stats (deterministic from power · element · stars · level) ── */
@@ -179,18 +314,6 @@
     }).join('');
   }
 
-  /* ── toggle pills state ──────────────────────────────────────── */
-  function paintToggle(toggleEl, view, id) {
-    if (!toggleEl) return;
-    toggleEl.querySelectorAll('.art-toggle-btn').forEach(function (btn) {
-      const on = btn.getAttribute('data-view') === view;
-      btn.classList.toggle('is-active', on);
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    toggleEl.setAttribute('data-view', view);
-    toggleEl.setAttribute('data-hero', id || '');
-  }
-
   global.VeldrinShowcase = {
     artHtml: artHtml,
     stats: stats,
@@ -204,6 +327,11 @@
     illustSrc: illustSrc,
     fullSrc: fullSrc,
     sdSrc: sdSrc,
+    standingSrc: standingSrc,
+    stageArt: stageArt,
+    stageHtml: stageHtml,
+    paintStage: paintStage,
+    mountWeather: mountWeather,
     paintToggle: paintToggle
   };
 })(window);

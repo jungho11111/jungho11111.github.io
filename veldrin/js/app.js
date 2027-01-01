@@ -191,6 +191,12 @@
     if (lobbyFrame) lobbyFrame.style.setProperty('--hu', String(huSafe));
     const lobbyLayerEl = $('lobbyLayer');
     if (lobbyLayerEl) lobbyLayerEl.style.setProperty('--hu', String(huSafe));
+    // Open-stage Detail / Codex design unit (--du): px per 915×412 design px,
+    // fitted inside the safe area so the standing stage + slim panel scale together.
+    const du = Math.min((vw - si.l - si.r) / 915, (vh - si.t - si.b) / 412);
+    const duSafe = Math.max(0.1, du).toFixed(4);
+    if (lobbyFrame) lobbyFrame.style.setProperty('--du', duSafe);
+    if (lobbyLayerEl) lobbyLayerEl.style.setProperty('--du', duSafe);
     // safe-area insets: title frame is scaled by --fs (design px), the lobby
     // frame fills the real viewport unscaled, so it takes the insets in real px
     const inv = 1 / Math.max(0.1, s);
@@ -656,6 +662,15 @@
     if (logo && logo.decode) { logo.decode().catch(function () {}); }
 
     bind();
+
+    // Native-game guards: block the Chrome long-press image menu / right-click
+    // menu and drag ghosts everywhere except text inputs (search, nickname).
+    document.addEventListener('contextmenu', function (e) {
+      const tgt = e.target;
+      if (tgt && tgt.closest && tgt.closest('input, textarea')) return;
+      e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('dragstart', function (e) { e.preventDefault(); }, { passive: false });
 
     // "ready" flips true only once the splash screen has finished its cross-fade
     // (js/splash.js calls setDone → __veldrin.ready = true).

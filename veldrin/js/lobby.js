@@ -175,12 +175,13 @@
     const hero = H.getRepresentativeHero();
     const id = hero.id;
     const slotPath = H.artSlot(id);
+    const standing = H.standingArt ? H.standingArt(id) : null;
 
-    // top-left portrait
+    // top-left portrait (follows Slot 1 leader)
     els.portraitInner.innerHTML = H.portraitHtml(id);
     els.portrait.setAttribute('data-hero', id);
 
-    // center stage art
+    // center stage art — Slot 1 leader always drives the lobby figure
     if (slotPath) {
       els.heroArt.innerHTML = '';
       els.heroArtImg.hidden = false;
@@ -194,13 +195,22 @@
     }
     els.heroStage.setAttribute('data-hero', id);
     els.heroStage.setAttribute('data-art-mode', hero.artMode);
+    els.heroStage.setAttribute('data-standing', standing ? 'true' : 'false');
     els.heroStage.setAttribute('aria-label', H.displayName(id, lang()) + ' — ' + t('lobbyTapHint'));
+    // approved full-body standing cutout (yukihime v2) stands free — hide the placeholder slot chips
+    if (els.heroArea) els.heroArea.classList.toggle('has-standing', !!standing);
 
     // art-mode badges + slot note
-    els.artSlotChip.textContent = hero.artMode === 'sd' ? t('lobbySdSlot') : t('lobbyIllustrationSlot');
-    els.sdChip.hidden = hero.artMode !== 'sd';
-    els.sdChip.textContent = t('lobbySdBadge');
-    els.heroSlotNote.textContent = hero.artMode === 'sd' ? t('lobbySdWait') : t('lobbyIllustrationWait');
+    if (standing) {
+      els.artSlotChip.textContent = t('lobbyIllustrationSlot');
+      els.sdChip.hidden = true;
+      els.heroSlotNote.textContent = t('lobbyIllustrationWait');
+    } else {
+      els.artSlotChip.textContent = hero.artMode === 'sd' ? t('lobbySdSlot') : t('lobbyIllustrationSlot');
+      els.sdChip.hidden = hero.artMode !== 'sd';
+      els.sdChip.textContent = t('lobbySdBadge');
+      els.heroSlotNote.textContent = hero.artMode === 'sd' ? t('lobbySdWait') : t('lobbyIllustrationWait');
+    }
 
     if (opts.animate) {
       retrigger(els.heroArt, 'is-swap');

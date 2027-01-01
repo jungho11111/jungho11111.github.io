@@ -38,7 +38,6 @@
   let bound = false;
   let els = {};
   let modalHeroId = null;
-  let modalView = 'sd';      // 'illust' | 'sd' art view inside the codex modal
   let filters = { rarity: 'all', element: 'all', owned: 'all' };
 
   function $(id) { return document.getElementById(id); }
@@ -149,49 +148,30 @@
     renderGrid();
   }
 
-  /* ── codex hero info modal (luxury split showcase) ──────────── */
-  function paintModalArt() {
-    const hero = H.getHero(modalHeroId);
-    if (!hero || !els.modalArt) return;
-    const locked = !hero.owned;
-    els.modalArt.innerHTML = SC.artHtml(modalHeroId, modalView);
-    els.modalArt.setAttribute('data-rarity', hero.rarity);
-    els.modalArt.setAttribute('data-hero', modalHeroId);
-    els.modalArt.setAttribute('data-view', modalView);
-    els.modalArt.classList.toggle('is-locked', locked);
-    SC.paintToggle(els.modalToggle, modalView, modalHeroId);
-  }
-
-  function openHero(id, keepView) {
+  /* ── codex hero info modal (STEP 0.14 open-stage layout) ────── */
+  function openHero(id) {
     const hero = H.getHero(id);
     if (!hero || !els.modal) return;
-    if (id !== modalHeroId || !keepView) modalView = SC.defaultView(id);
     modalHeroId = id;
-    const full = H.displayName(id, lang());
-    const parts = full.split('·');
-    const epithet = parts.length > 1 ? parts[0].trim() : '';
-    const name = parts.length > 1 ? parts.slice(1).join('·').trim() : full;
+    const name = H.displayName(id, lang());
     const elMeta = H.elementMeta(hero.element);
     const locked = !hero.owned;
 
-    paintModalArt();
-    els.modalNo.textContent = H.codexNoText(id) + (epithet ? ' · ' + epithet : '');
-    els.modalRarity.textContent = hero.rarity;
-    els.modalRarity.setAttribute('data-rarity', hero.rarity);
+    SC.paintStage(els.modalArt, id);
+    SC.mountWeather($('codexModalWeather'));
+    if (els.modalPanel) els.modalPanel.setAttribute('data-rarity', hero.rarity);
+    els.modalNo.textContent = H.codexNoText(id) + ' · ' + t(ROLE_LABEL[hero.role] || 'roleAttacker');
     if (els.modalTier) {
       els.modalTier.src = 'assets/ui/pack544/tier_' + String(hero.rarity).toLowerCase() + '.webp';
       els.modalTier.setAttribute('data-rarity', hero.rarity);
     }
     els.modalStars.innerHTML = starsHtml(hero.stars);
-    els.modalEl.innerHTML = '<img class="detail-el-ico" src="' + elArt(hero.element) + '" alt="" draggable="false"><span>' + esc(t(EL_LABEL[hero.element] || 'rosterElLight')) + '</span>';
+    els.modalEl.innerHTML = '<img class="dp-el-ico" src="' + elArt(hero.element) + '" alt="" draggable="false"><span>' + esc(t(EL_LABEL[hero.element] || 'rosterElLight')) + '</span>';
     els.modalEl.style.setProperty('--el', elMeta.badge);
     els.modalEl.setAttribute('data-element', hero.element);
     els.modalName.textContent = name;
-    els.modalMeta.innerHTML =
-      '<span class="dm-item"><em>' + esc(t('codexDetailNo')) + '</em><b>' + esc(H.codexNoText(id)) + '</b></span>' +
-      '<span class="dm-item"><em>' + esc(t('codexDetailRole')) + '</em><b>' + esc(t(ROLE_LABEL[hero.role] || 'roleAttacker')) + '</b></span>' +
-      '<span class="dm-item"><em>' + esc(t('rosterDetailElement')) + '</em><b>' + esc(t(EL_LABEL[hero.element] || 'rosterElLight')) + '</b></span>' +
-      '<span class="dm-item"><em>' + esc(t('codexDetailStatus')) + '</em><b>' + esc(locked ? t('codexStateLocked') : t('codexStateOwned') + ' · Lv.' + hero.level) + '</b></span>';
+    if (els.modalLevel) els.modalLevel.textContent = String(hero.level);
+    if (els.modalPower) els.modalPower.textContent = Number(hero.power).toLocaleString('en-US');
     els.modalBio.textContent = H.bioOf(id, lang());
     els.modalStats.innerHTML = SC.statsHtml(hero);
     if (els.modalSkills) els.modalSkills.innerHTML = SC.skillsHtml(id);
@@ -277,15 +257,15 @@
       grid: $('codexGrid'),
       empty: $('codexEmpty'),
       modal: $('modalCodexHero'),
+      modalPanel: $('codexModalPanel'),
       modalArt: $('codexModalArt'),
-      modalToggle: $('codexModalToggle'),
       modalNo: $('codexModalNo'),
       modalTier: $('codexModalTier'),
-      modalRarity: $('codexModalRarity'),
       modalStars: $('codexModalStars'),
       modalEl: $('codexModalEl'),
       modalName: $('codexModalName'),
-      modalMeta: $('codexModalMeta'),
+      modalLevel: $('codexModalLevel'),
+      modalPower: $('codexModalPower'),
       modalBio: $('codexModalBio'),
       modalStats: $('codexModalStats'),
       modalSkills: $('codexModalSkills'),
@@ -345,18 +325,6 @@
         try { if (global.__veldrin && typeof global.__veldrin.hideModal === 'function') global.__veldrin.hideModal('modalCodexHero'); } catch (err) { /* ignore */ }
       });
     }
-    // 일러스트 ↔ SD 전신 toggle inside the codex modal
-    if (els.modalToggle) {
-      els.modalToggle.addEventListener('click', function (e) {
-        const btn = e.target.closest ? e.target.closest('.art-toggle-btn') : null;
-        if (!btn) return;
-        const v = btn.getAttribute('data-view');
-        if (!v || v === modalView) { sfxClick(); return; }
-        sfxClick();
-        modalView = v;
-        paintModalArt();
-      });
-    }
     // 팀 편성 CTA → close codex & open the roster with this hero selected
     if (els.modalTeamBtn) {
       els.modalTeamBtn.addEventListener('click', function () {
@@ -385,7 +353,7 @@
     document.addEventListener('veldrin:lang', function () {
       if (!isOpen) return;
       renderAll();
-      if (modalHeroId && global.__veldrin && global.__veldrin.modal === 'modalCodexHero') openHero(modalHeroId, true);
+      if (modalHeroId && global.__veldrin && global.__veldrin.modal === 'modalCodexHero') openHero(modalHeroId);
     });
 
     renderAll();
