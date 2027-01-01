@@ -1,880 +1,2126 @@
 /* ═══════════════════════════════════════════════════════════════
-   VELDRIN KNIGHTS — 51-Hero Master Roster (5 tiers: UR · SSR · SR · R · N)
-   Codex order #01–#51 · 5 elements · 7 roles · 18 owned / 33 reserve
-   • Pure Japanese fantasy naming (no Chinese xianxia naming)
-   • 3 approved portraits live in assets/heroes/ (yukihime · himura · kaguya);
-     the 48 reserve heroes use the tier-framed silhouette emblem
-     generated procedurally in js/heroes.js (zero broken images)
+   VELDRIN KNIGHTS — Official 51-Hero Master Roster (real SD portraits)
+   Codex order #01–#51 · 5 tiers: UR 3 · SSR 4 · SR 15 · R 19 · N 10
+   5 elements · 7 roles · 18 owned starter roster / 33 reserve
+   • Official Korean names + natural EN / JA / TW localisation
+   • #06 여우귀 무녀 유키히메 = approved full illustration assets/heroes/yukihime.webp
+     (SD cutout kept as sdSprite), every other hero = real SD cutout
+     assets/heroes/sd/char_XX.webp (ZERO silhouette placeholders)
    ═══════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
 
   const HEROES = [
-    {
-      id: 'yukihime', codexNo: 1, rarity: 'UR', stars: 7, element: 'water', role: 'mage',
-      owned: true, level: 60, power: 28400, seed: 0, artMode: 'illustration',
-      portrait: 'assets/heroes/yukihime.webp', cardArt: 'assets/heroes/yukihime.webp',
-      names: {
-        ko: '백면의 무녀 · 유키히메',
-        en: 'White-Masked Maiden · Yukihime',
-        ja: '白面の巫女 · ユキヒメ',
-        tw: '白面巫女 · 雪姬'
-      },
-      short: { ko: '유키히메', en: 'Yukihime', ja: 'ユキヒメ', tw: '雪姬' },
-      lines: {
-        ko: [
-          '눈이 내려요… 오늘 신사는 유난히 조용하네요.',
-          '여우불이 길을 밝혀 주고 있어요. 따라오실래요?',
-          '겨울 밤의 달빛은 조금 슬프고, 또 아름답지요.',
-          '발밑이 미끄러워요… 조심하세요, 모험가님.'
-        ],
-        en: [
-          'Snow is falling… the shrine is unusually quiet tonight.',
-          'The foxfire is lighting the path. Will you follow me?',
-          'Winter moonlight is a little sad, and beautiful all the same.',
-          'The stones are slippery… please watch your step, adventurer.'
-        ],
-        ja: [
-          '雪が降っています…今夜の神社はひときわ静かですね。',
-          '狐火が道を照らしています。ついて来られますか？',
-          '冬の月明かりは少し切なくて、でも美しいのです。',
-          '足元が滑りやすいです…お気をつけください、冒険者様。'
-        ],
-        tw: [
-          '下雪了呢…今晚的神社格外安靜。',
-          '狐火正照亮著道路，要一起來嗎？',
-          '冬夜的月光有些寂寞，卻也格外美麗。',
-          '腳下很滑…請小心步伐，冒險者。'
-        ]
-      },
-      bio: { ko: '겨울 신사의 백면 무녀. 눈과 여우불을 다스려 전장을 얼어붙은 달빛으로 물들인다.', en: 'White-masked miko of the winter shrine. She commands snow and foxfire to bathe the field in frozen moonlight.', ja: '冬の神社の白面の巫女。雪と狐火を操り、戦場を凍てつく月光で染め上げる。', tw: '冬季神社的白面巫女，操縱雪與狐火，將戰場染上冰封月光。' },
-      lines: {
-        ko: [
-          '눈이 내려요… 오늘 신사는 유난히 조용하네요.',
-          '여우불이 길을 밝혀 주고 있어요. 따라오실래요?',
-          '겨울 밤의 달빛은 조금 슬프고, 또 아름답지요.',
-          '발밑이 미끄러워요… 조심하세요, 모험가님.'
-        ],
-        en: [
-          'Snow is falling… the shrine is unusually quiet tonight.',
-          'The foxfire is lighting the path. Will you follow me?',
-          'Winter moonlight is a little sad, and beautiful all the same.',
-          'The stones are slippery… please watch your step, adventurer.'
-        ],
-        ja: [
-          '雪が降っています…今夜の神社はひときわ静かですね。',
-          '狐火が道を照らしています。ついて来られますか？',
-          '冬の月明かりは少し切なくて、でも美しいのです。',
-          '足元が滑りやすいです…お気をつけください、冒険者様。'
-        ],
-        tw: [
-          '下雪了呢…今晚的神社格外安靜。',
-          '狐火正照亮著道路，要一起來嗎？',
-          '冬夜的月光有些寂寞，卻也格外美麗。',
-          '腳下很滑…請小心步伐，冒險者。'
-        ]
-      }
+  {
+    "id": "char_01",
+    "code": "char_01",
+    "codexNo": 1,
+    "rarity": "SR",
+    "stars": 5,
+    "element": "wind",
+    "role": "attacker",
+    "owned": true,
+    "level": 50,
+    "power": 24200,
+    "seed": 0,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_01.webp",
+    "cardArt": "assets/heroes/sd/char_01.webp",
+    "sdSprite": "assets/heroes/sd/char_01.webp",
+    "names": {
+      "ko": "농민 소년",
+      "en": "Farmer Boy",
+      "ja": "農家の少年",
+      "tw": "農家少年"
     },
-    {
-      id: 'mikage', codexNo: 2, rarity: 'UR', stars: 7, element: 'light', role: 'healer',
-      owned: false, level: 1, power: 27600, seed: 16, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '광휘의 성녀 · 미카게', en: 'Radiance Saint · Mikage', ja: '光輝の聖女 · ミカゲ', tw: '光輝聖女 · 御影' },
-      short: { ko: '미카게', en: 'Mikage', ja: 'ミカゲ', tw: '御影' },
-      bio: { ko: '빛을 품은 성녀. 성스러운 광휘로 어둠을 씻고 넘어진 아군을 다시 일으킨다.', en: 'A saint who carries the light. Her holy radiance washes away darkness and raises fallen allies.', ja: '光を宿す聖女。聖なる輝きで闇を洗い流し、倒れた仲間を再び立たせる。', tw: '心懷光芒的聖女，以神聖光輝洗淨黑暗，扶起倒下的同伴。' }
+    "short": {
+      "ko": "농민 소년",
+      "en": "Farmer Boy",
+      "ja": "農家の少年",
+      "tw": "農家少年"
     },
-    {
-      id: 'tsukuyomi', codexNo: 3, rarity: 'UR', stars: 7, element: 'dark', role: 'mage',
-      owned: false, level: 1, power: 27900, seed: 17, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '월식의 마도사 · 츠쿠요미', en: 'Eclipse Archmage · Tsukuyomi', ja: '月蝕の魔導士 · ツクヨミ', tw: '月蝕魔導士 · 月讀' },
-      short: { ko: '츠쿠요미', en: 'Tsukuyomi', ja: 'ツクヨミ', tw: '月讀' },
-      bio: { ko: '월식의 밤에 깨어나는 대마도사. 어둠을 접어 밤하늘을 통째로 무기로 삼는다.', en: 'An archmage who wakes on the night of an eclipse. She folds the dark and turns the whole night sky into a weapon.', ja: '月蝕の夜に目覚める大魔導士。闇を畳み、夜空ごと武器に変える。', tw: '在月蝕之夜甦醒的大魔導士，折疊黑暗，將整片夜空化為武器。' }
+    "bio": {
+      "ko": "밀밭을 지키며 자란 씩씩한 소년. 낫 대신 나뭇가지 창을 들고 마을의 들녘을 누빈다.",
+      "en": "A spirited boy raised guarding the wheat fields. He patrols the village meadows with a wooden spear instead of a scythe.",
+      "ja": "麦畑を見守って育った元気な少年。鎌の代わりに木の槍を手に、村の野原を駆け回る。",
+      "tw": "在麥田邊長大的精神少年，不拿鐮刀而舉木槍，巡守村莊的田野。"
     },
-    {
-      id: 'himura', codexNo: 4, rarity: 'SSR', stars: 6, element: 'fire', role: 'attacker',
-      owned: true, level: 57, power: 27300, seed: 2, artMode: 'illustration',
-      portrait: 'assets/heroes/himura.webp', cardArt: 'assets/heroes/himura.webp',
-      names: { ko: '홍염의 무희 · 히무라', en: 'Crimson Flame Dancer · Himura', ja: '紅焔の舞姫 · ヒムラ', tw: '紅焰舞姬 · 緋村' },
-      short: { ko: '히무라', en: 'Himura', ja: 'ヒムラ', tw: '緋村' },
-      lines: {
-        ko: ['불꽃의 춤은 한순간도 눈을 뗄 수 없게 하지요.', '뜨거운 마음이라면 겨울도 두렵지 않아요.'],
-        en: ['My flame dance never lets you look away, does it?', 'With a burning heart, even winter holds no fear.'],
-        ja: ['炎の舞は一瞬たりとも目が離せませんよ。', '熱い心があれば冬も怖くありません。'],
-        tw: ['火焰之舞讓人一刻也移不開視線呢。', '只要心是炙熱的，冬天也不可怕。']
-      },
-      short: { ko: '히무라', en: 'Himura', ja: 'ヒムラ', tw: '緋村' },
-      lines: {
-        ko: ['불꽃의 춤은 한순간도 눈을 뗄 수 없게 하지요.', '뜨거운 마음이라면 겨울도 두렵지 않아요.'],
-        en: ['My flame dance never lets you look away, does it?', 'With a burning heart, even winter holds no fear.'],
-        ja: ['炎の舞は一瞬たりとも目が離せませんよ。', '熱い心があれば冬も怖くありません。'],
-        tw: ['火焰之舞讓人一刻也移不開視線呢。', '只要心是炙熱的，冬天也不可怕。']
-      },
-      bio: { ko: '홍염의 무희. 불꽃의 춤으로 적진을 휩쓸고 전황을 단숨에 뒤집는다.', en: 'Crimson flame dancer. Her blazing dance sweeps the enemy line and turns a battle in a breath.', ja: '紅焔の舞姫。炎の舞で敵陣を薙ぎ払い、戦況を一息に覆す。', tw: '紅焰舞姬，以火焰之舞橫掃敵陣，一息之間逆轉戰局。' },
-      lines: {
-        ko: ['불꽃의 춤은 한순간도 눈을 뗄 수 없게 하지요.', '뜨거운 마음이라면 겨울도 두렵지 않아요.'],
-        en: ['My flame dance never lets you look away, does it?', 'With a burning heart, even winter holds no fear.'],
-        ja: ['炎の舞は一瞬たりとも目が離せませんよ。', '熱い心があれば冬も怖くありません。'],
-        tw: ['火焰之舞讓人一刻也移不開視線呢。', '只要心是炙熱的，冬天也不可怕。']
-      }
-    },
-    {
-      id: 'kaguya', codexNo: 5, rarity: 'SSR', stars: 6, element: 'dark', role: 'mage',
-      owned: true, level: 55, power: 26800, seed: 1, artMode: 'illustration',
-      portrait: 'assets/heroes/kaguya.webp', cardArt: 'assets/heroes/kaguya.webp',
-      names: { ko: '월하의 공주 · 카구야', en: 'Moonlit Princess · Kaguya', ja: '月下の姫 · カグヤ', tw: '月下公主 · 輝夜' },
-      short: { ko: '카구야', en: 'Kaguya', ja: 'カグヤ', tw: '輝夜' },
-      lines: {
-        ko: ['달빛 아래에서 길을 잃으셨나요? 제가 안내해 드릴게요.', '밤이 깊을수록 별은 더 밝아지는 법이죠.'],
-        en: ['Have you lost your way beneath the moon? Let me guide you.', 'The deeper the night, the brighter the stars shine.'],
-        ja: ['月明かりの下で道に迷われましたか？ご案内いたします。', '夜が深まるほど、星はより輝くものです。'],
-        tw: ['在月光下迷路了嗎？讓我為您引路吧。', '夜色越深，星辰越發明亮。']
-      },
-      short: { ko: '카구야', en: 'Kaguya', ja: 'カグヤ', tw: '輝夜' },
-      lines: {
-        ko: ['달빛 아래에서 길을 잃으셨나요? 제가 안내해 드릴게요.', '밤이 깊을수록 별은 더 밝아지는 법이죠.'],
-        en: ['Have you lost your way beneath the moon? Let me guide you.', 'The deeper the night, the brighter the stars shine.'],
-        ja: ['月明かりの下で道に迷われましたか？ご案内いたします。', '夜が深まるほど、星はより輝くものです。'],
-        tw: ['在月光下迷路了嗎？讓我為您引路吧。', '夜色越深，星辰越發明亮。']
-      },
-      bio: { ko: '월하의 공주. 달빛을 엮어 어둠을 부리고 밤하늘의 별을 무기로 삼는다.', en: 'Moonlit princess. She weaves moonlight into dark arts and wields the stars as weapons.', ja: '月下の姫。月光を編んで闇を操り、夜空の星を武器に変える。', tw: '月下公主，編織月光操縱黑暗，以夜空星辰為武器。' },
-      lines: {
-        ko: ['달빛 아래에서 길을 잃으셨나요? 제가 안내해 드릴게요.', '밤이 깊을수록 별은 더 밝아지는 법이죠.'],
-        en: ['Have you lost your way beneath the moon? Let me guide you.', 'The deeper the night, the brighter the stars shine.'],
-        ja: ['月明かりの下で道に迷われましたか？ご案内いたします。', '夜が深まるほど、星はより輝くものです。'],
-        tw: ['在月光下迷路了嗎？讓我為您引路吧。', '夜色越深，星辰越發明亮。']
-      }
-    },
-    {
-      id: 'seolhwa', codexNo: 6, rarity: 'SSR', stars: 6, element: 'water', role: 'tank',
-      owned: true, level: 50, power: 24900, seed: 0, artMode: 'sd',
-      portrait: null, cardArt: null,
-      names: {
-        ko: '설화의 검사 · 설화',
-        en: 'Snowblade Knight · Seolhwa',
-        ja: '雪華の剣士 · 雪華',
-        tw: '雪華劍士 · 雪華'
-      },
-      short: { ko: '설화', en: 'Seolhwa', ja: '雪華', tw: '雪華' },
-      lines: {
-        ko: [
-          '설화의 검은 눈보다 차갑지 않습니다. 겨울의 길을 열어 드리죠.',
-          '얼어붙은 길도 걱정 마세요. 제 검이 앞장섭니다.',
-          '눈꽃이 검끝에 내려앉네요… 나쁘지 않은 밤입니다.',
-          '대표 영웅이라니… 기대에 어긋나지 않게 해야겠군요.'
-        ],
-        en: [
-          'My blade is no colder than the snow. I will open the winter path.',
-          'Leave the frozen road to me — my sword takes the lead.',
-          'A snowflake has settled on my blade… not a bad night.',
-          'Representative hero… I must not fall short of that trust.'
-        ],
-        ja: [
-          '雪華の剣は雪よりも冷たくはありません。冬の道を切り開きましょう。',
-          '凍てつく道もご心配なく。この剣が先導します。',
-          '剣先に雪花が舞い降りました…悪くない夜です。',
-          '代表英雄とは…その期待を裏切らぬようにせねば。'
-        ],
-        tw: [
-          '雪華之劍不比雪更冷。我會為您開闢冬季的道路。',
-          '結冰的道路也不必擔心，我的劍會領頭前行。',
-          '雪花落在劍尖上了…今晚還不錯。',
-          '代表英雄嗎…我必須不負這份期待。'
-        ]
-      },
-      bio: { ko: '눈보라 속에서도 흔들리지 않는 설화의 검사. 검끝에 서리를 맺어 적의 발을 묶는다.', en: 'A snowblade knight unwavering even in a blizzard. Frost gathers on her blade to bind her foes.', ja: '吹雪の中でも揺るがない雪華の剣士。刃先に霜を結ばせ、敵の足を止める。', tw: '在暴風雪中依然堅定的雪華劍士，以劍尖結霜封住敵人步伐。' },
-      lines: {
-        ko: [
-          '설화의 검은 눈보다 차갑지 않습니다. 겨울의 길을 열어 드리죠.',
-          '얼어붙은 길도 걱정 마세요. 제 검이 앞장섭니다.',
-          '눈꽃이 검끝에 내려앉네요… 나쁘지 않은 밤입니다.',
-          '대표 영웅이라니… 기대에 어긋나지 않게 해야겠군요.'
-        ],
-        en: [
-          'My blade is no colder than the snow. I will open the winter path.',
-          'Leave the frozen road to me — my sword takes the lead.',
-          'A snowflake has settled on my blade… not a bad night.',
-          'Representative hero… I must not fall short of that trust.'
-        ],
-        ja: [
-          '雪華の剣は雪よりも冷たくはありません。冬の道を切り開きましょう。',
-          '凍てつく道もご心配なく。この剣が先導します。',
-          '剣先に雪花が舞い降りました…悪くない夜です。',
-          '代表英雄とは…その期待を裏切らぬようにせねば。'
-        ],
-        tw: [
-          '雪華之劍不比雪更冷。我會為您開闢冬季的道路。',
-          '結冰的道路也不必擔心，我的劍會領頭前行。',
-          '雪花落在劍尖上了…今晚還不錯。',
-          '代表英雄嗎…我必須不負這份期待。'
-        ]
-      }
-    },
-    {
-      id: 'haru', codexNo: 7, rarity: 'SSR', stars: 6, element: 'fire', role: 'mage',
-      owned: true, level: 48, power: 23100, seed: 0, artMode: 'sd',
-      portrait: null, cardArt: null,
-      names: {
-        ko: '여우불 술사 · 하루',
-        en: 'Foxfire Mage · Haru',
-        ja: '狐火の術士 · ハル',
-        tw: '狐火術士 · 小春'
-      },
-      short: { ko: '하루', en: 'Haru', ja: 'ハル', tw: '小春' },
-      lines: {
-        ko: [
-          '여우불은 따뜻해요! 손 녹이시게요, 어때요?',
-          '겨울 숲의 불씨는 하루에게 맡겨 주세요!',
-          '달빛에 털이 반짝반짝! 츄라이 츄라이~',
-          '모험 가는 거죠? 여우불로 길 밝혀 드릴게요!'
-        ],
-        en: [
-          'Foxfire is warm! Shall we take the chill off your hands?',
-          'Leave the embers of the winter forest to Haru!',
-          'My fur sparkles in the moonlight! Let us go, let us go~',
-          'We are off on an adventure, right? I will light the way with foxfire!'
-        ],
-        ja: [
-          '狐火はあったかいよ！手を温めていく？',
-          '冬の森の火種はハルにおまかせ！',
-          '月明かりで毛並みがきらきら！レッツゴー〜',
-          '冒険に行くんだよね？狐火で道を照らすよ！'
-        ],
-        tw: [
-          '狐火很暖和喔！要不要暖暖手呢？',
-          '冬季森林的火種就交給小春吧！',
-          '月光下毛髮閃閃發亮！出發出發～',
-          '要去冒險對吧？我用狐火為您照亮道路！'
-        ]
-      },
-      bio: { ko: '여우불을 부르는 술사. 따뜻한 불꽃으로 아군을 감싸고 어둠을 밝힌다.', en: 'A mage who summons foxfire. Her warm flames shelter allies and light the dark.', ja: '狐火を呼ぶ術士。温かな炎で仲間を包み、闇を照らす。', tw: '召喚狐火的術士，以溫暖火焰包覆同伴、照亮黑暗。' },
-      lines: {
-        ko: [
-          '여우불은 따뜻해요! 손 녹이시게요, 어때요?',
-          '겨울 숲의 불씨는 하루에게 맡겨 주세요!',
-          '달빛에 털이 반짝반짝! 츄라이 츄라이~',
-          '모험 가는 거죠? 여우불로 길 밝혀 드릴게요!'
-        ],
-        en: [
-          'Foxfire is warm! Shall we take the chill off your hands?',
-          'Leave the embers of the winter forest to Haru!',
-          'My fur sparkles in the moonlight! Let us go, let us go~',
-          'We are off on an adventure, right? I will light the way with foxfire!'
-        ],
-        ja: [
-          '狐火はあったかいよ！手を温めていく？',
-          '冬の森の火種はハルにおまかせ！',
-          '月明かりで毛並みがきらきら！レッツゴー〜',
-          '冒険に行くんだよね？狐火で道を照らすよ！'
-        ],
-        tw: [
-          '狐火很暖和喔！要不要暖暖手呢？',
-          '冬季森林的火種就交給小春吧！',
-          '月光下毛髮閃閃發亮！出發出發～',
-          '要去冒險對吧？我用狐火為您照亮道路！'
-        ]
-      }
-    },
-    {
-      id: 'kazaha', codexNo: 8, rarity: 'SSR', stars: 6, element: 'wind', role: 'attacker',
-      owned: false, level: 1, power: 25000, seed: 18, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '질풍의 검성 · 카자하', en: 'Gale Sword Saint · Kazaha', ja: '疾風の剣聖 · カザハ', tw: '疾風劍聖 · 風羽' },
-      short: { ko: '카자하', en: 'Kazaha', ja: 'カザハ', tw: '風羽' },
-      bio: { ko: '바람을 베는 검성. 폭풍의 발걸음으로 적의 진형을 한 번에 흩어 놓는다.', en: 'A sword saint who cuts the wind. Her storm-borne steps scatter an enemy formation in one pass.', ja: '風を斬る剣聖。嵐の足取りで敵陣を一息に散らす。', tw: '斬風劍聖，以暴風般的步伐一舉吹散敵陣。' }
-    },
-    {
-      id: 'akari', codexNo: 9, rarity: 'SSR', stars: 6, element: 'light', role: 'tank',
-      owned: false, level: 1, power: 24400, seed: 19, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '성휘의 기사단장 · 아카리', en: 'Luminary Commander · Akari', ja: '聖輝の騎士団長 · アカリ', tw: '聖輝騎士團長 · 燈' },
-      short: { ko: '아카리', en: 'Akari', ja: 'アカリ', tw: '燈' },
-      bio: { ko: '성휘 기사단을 이끄는 단장. 방패에 깃든 빛으로 아군을 향한 모든 공격을 막아선다.', en: 'Commander of the Luminary Knights. The light in her shield stands against every blow aimed at her allies.', ja: '聖輝騎士団を率いる団長。盾に宿る光で仲間へ向かう攻撃をすべて受け止める。', tw: '率領聖輝騎士團的團長，以盾中光芒擋下所有迎向同伴的攻擊。' }
-    },
-    {
-      id: 'shione', codexNo: 10, rarity: 'SSR', stars: 6, element: 'water', role: 'attacker',
-      owned: false, level: 1, power: 24000, seed: 20, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '빙해의 창기사 · 시오네', en: 'Frostsea Lancer · Shione', ja: '氷海の槍姫 · シオネ', tw: '冰海槍姬 · 汐音' },
-      short: { ko: '시오네', en: 'Shione', ja: 'シオネ', tw: '汐音' },
-      bio: { ko: '얼어붙은 바다를 달리는 창기사. 파도처럼 밀려드는 창끝이 적을 얼려 세운다.', en: 'A lancer who rides the frozen sea. Her tide-like spear thrusts freeze foes in place.', ja: '凍てつく海を駆ける槍騎士。波のように押し寄せる穂先が敵を凍てつかせる。', tw: '奔馳於冰封之海的槍騎士，如浪湧來的槍尖將敵人凍結。' }
-    },
-    {
-      id: 'kuroha', codexNo: 11, rarity: 'SSR', stars: 6, element: 'dark', role: 'assassin',
-      owned: false, level: 1, power: 24700, seed: 21, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '암야의 처형인 · 쿠로하', en: 'Nightfall Executioner · Kuroha', ja: '闇夜の処刑人 · クロハ', tw: '暗夜處刑人 · 黑羽' },
-      short: { ko: '쿠로하', en: 'Kuroha', ja: 'クロハ', tw: '黑羽' },
-      bio: { ko: '소리도 빛도 없이 찾아드는 처형인. 검은 깃털이 떨어지는 순간 그림자가 목을 노린다.', en: 'An executioner who arrives without sound or light. The moment a black feather falls, her shadow goes for the throat.', ja: '音も光もなく訪れる処刑人。黒い羽が落ちる瞬間、影が首を狙う。', tw: '無聲無光而至的處刑人，黑羽墜落之時，影子便直取咽喉。' }
-    },
-    {
-      id: 'mizuha', codexNo: 12, rarity: 'SR', stars: 5, element: 'water', role: 'mage',
-      owned: true, level: 50, power: 25200, seed: 3, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '빙랑의 현자 · 미즈하', en: 'Frostwave Sage · Mizuha', ja: '氷浪の賢者 · ミズハ', tw: '冰浪賢者 · 水羽' },
-      short: { ko: '미즈하', en: 'Mizuha', ja: 'ミズハ', tw: '水羽' },
-      lines: {
-        ko: ['얼음 호수의 지혜는 차갑게 가라앉아 있지요.', '물의 흐름을 읽으면 길이 보입니다.'],
-        en: ['The wisdom of the frozen lake settles deep and cold.', 'Read the flow of water, and the path reveals itself.'],
-        ja: ['氷湖の知恵は静かに冷たく澱んでいます。', '水の流れを読めば、道が見えてきます。'],
-        tw: ['冰湖的智慧靜靜地沉澱著。', '讀懂了水的流向，道路便會顯現。']
-      },
-      short: { ko: '미즈하', en: 'Mizuha', ja: 'ミズハ', tw: '水羽' },
-      lines: {
-        ko: ['얼음 호수의 지혜는 차갑게 가라앉아 있지요.', '물의 흐름을 읽으면 길이 보입니다.'],
-        en: ['The wisdom of the frozen lake settles deep and cold.', 'Read the flow of water, and the path reveals itself.'],
-        ja: ['氷湖の知恵は静かに冷たく澱んでいます。', '水の流れを読めば、道が見えてきます。'],
-        tw: ['冰湖的智慧靜靜地沉澱著。', '讀懂了水的流向，道路便會顯現。']
-      },
-      bio: { ko: '얼음 호수의 현자. 차가운 물의 지혜로 길을 읽고 아군을 이끈다.', en: 'Sage of the frozen lake. She reads the path through cold water-wisdom and guides her allies.', ja: '氷湖の賢者。冷たい水の知恵で道を読み、仲間を導く。', tw: '冰湖的賢者，以冰冷之水的智慧讀路並引導同伴。' },
-      lines: {
-        ko: ['얼음 호수의 지혜는 차갑게 가라앉아 있지요.', '물의 흐름을 읽으면 길이 보입니다.'],
-        en: ['The wisdom of the frozen lake settles deep and cold.', 'Read the flow of water, and the path reveals itself.'],
-        ja: ['氷湖の知恵は静かに冷たく澱んでいます。', '水の流れを読めば、道が見えてきます。'],
-        tw: ['冰湖的智慧靜靜地沉澱著。', '讀懂了水的流向，道路便會顯現。']
-      }
-    },
-    {
-      id: 'tsukiyo', codexNo: 13, rarity: 'SR', stars: 5, element: 'light', role: 'healer',
-      owned: true, level: 58, power: 21900, seed: 10, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '은월의 기도사 · 츠키요', en: 'Silver Moon Oracle · Tsukiyo', ja: '銀月の祈り手 · ツキヨ', tw: '銀月祈禱者 · 月夜' },
-      short: { ko: '츠키요', en: 'Tsukiyo', ja: 'ツキヨ', tw: '月夜' },
-      lines: {
-        ko: ['달이 뜨면 제 힘이 가장 커진답니다.', '은빛 밤하늘 아래, 소원 하나쯤 빌어 보세요.'],
-        en: ['When the moon rises, my power is at its peak.', 'Beneath the silver night sky, make a wish or two.'],
-        ja: ['月が昇ると、私の力は最も強くなります。', '銀の夜空の下で、願い事をひとつしてみては。'],
-        tw: ['月亮升起時，我的力量最為強大。', '在銀色夜空之下，不妨許個願吧。']
-      },
-      short: { ko: '츠키요', en: 'Tsukiyo', ja: 'ツキヨ', tw: '月夜' },
-      lines: {
-        ko: ['달이 뜨면 제 힘이 가장 커진답니다.', '은빛 밤하늘 아래, 소원 하나쯤 빌어 보세요.'],
-        en: ['When the moon rises, my power is at its peak.', 'Beneath the silver night sky, make a wish or two.'],
-        ja: ['月が昇ると、私の力は最も強くなります。', '銀の夜空の下で、願い事をひとつしてみては。'],
-        tw: ['月亮升起時，我的力量最為強大。', '在銀色夜空之下，不妨許個願吧。']
-      },
-      bio: { ko: '은월의 기도사. 달이 뜨면 기도가 힘을 얻어 아군의 상처를 씻는다.', en: 'Silver-moon oracle. When the moon rises her prayers gain power and wash away her allies’ wounds.', ja: '銀月の祈り手。月が昇ると祈りは力を増し、仲間の傷を癒す。', tw: '銀月祈禱者，月升之時祈禱獲得力量，洗去同伴的傷痛。' },
-      lines: {
-        ko: ['달이 뜨면 제 힘이 가장 커진답니다.', '은빛 밤하늘 아래, 소원 하나쯤 빌어 보세요.'],
-        en: ['When the moon rises, my power is at its peak.', 'Beneath the silver night sky, make a wish or two.'],
-        ja: ['月が昇ると、私の力は最も強くなります。', '銀の夜空の下で、願い事をひとつしてみては。'],
-        tw: ['月亮升起時，我的力量最為強大。', '在銀色夜空之下，不妨許個願吧。']
-      }
-    },
-    {
-      id: 'shirasaki', codexNo: 14, rarity: 'SR', stars: 5, element: 'light', role: 'tank',
-      owned: true, level: 53, power: 20600, seed: 8, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '백설의 성기사 · 시라사키', en: 'Snowlight Paladin · Shirasaki', ja: '白雪の聖騎士 · シラサキ', tw: '白雪聖騎士 · 白咲' },
-      short: { ko: '시라사키', en: 'Shirasaki', ja: 'シラサキ', tw: '白咲' },
-      lines: {
-        ko: ['백설처럼 맑은 검으로, 길을 열겠습니다.', '성기사의 맹세는 눈보다 순수하고 강철보다 단단합니다.'],
-        en: ['With a blade pure as snow, I shall clear the way.', 'A paladin oath is purer than snow and stronger than steel.'],
-        ja: ['白雪のように清い剣で、道を切り開きます。', '聖騎士の誓いは雪よりも純粋で、鋼よりも硬いのです。'],
-        tw: ['以白雪般澄澈之劍，為您開闢道路。', '聖騎士的誓約比雪更純淨，比鋼更堅定。']
-      },
-      short: { ko: '시라사키', en: 'Shirasaki', ja: 'シラサキ', tw: '白咲' },
-      lines: {
-        ko: ['백설처럼 맑은 검으로, 길을 열겠습니다.', '성기사의 맹세는 눈보다 순수하고 강철보다 단단합니다.'],
-        en: ['With a blade pure as snow, I shall clear the way.', 'A paladin oath is purer than snow and stronger than steel.'],
-        ja: ['白雪のように清い剣で、道を切り開きます。', '聖騎士の誓いは雪よりも純粋で、鋼よりも硬いのです。'],
-        tw: ['以白雪般澄澈之劍，為您開闢道路。', '聖騎士的誓約比雪更純淨，比鋼更堅定。']
-      },
-      bio: { ko: '백설의 성기사. 눈보다 순수한 검으로 맹세를 지키고 전열을 지킨다.', en: 'Snowlight paladin. She guards the front line and keeps her oath with a blade purer than snow.', ja: '白雪の聖騎士。雪より清い剣で誓いを守り、前線を支える。', tw: '白雪聖騎士，以比雪更純淨之劍守護誓約與前線。' },
-      lines: {
-        ko: ['백설처럼 맑은 검으로, 길을 열겠습니다.', '성기사의 맹세는 눈보다 순수하고 강철보다 단단합니다.'],
-        en: ['With a blade pure as snow, I shall clear the way.', 'A paladin oath is purer than snow and stronger than steel.'],
-        ja: ['白雪のように清い剣で、道を切り開きます。', '聖騎士の誓いは雪よりも純粋で、鋼よりも硬いのです。'],
-        tw: ['以白雪般澄澈之劍，為您開闢道路。', '聖騎士的誓約比雪更純淨，比鋼更堅定。']
-      }
-    },
-    {
-      id: 'sakura', codexNo: 15, rarity: 'SR', stars: 5, element: 'wind', role: 'healer',
-      owned: true, level: 52, power: 19800, seed: 4, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '봄바람의 치유사 · 사쿠라', en: 'Spring Breeze Healer · Sakura', ja: '春風の癒し手 · サクラ', tw: '春風治癒師 · 櫻' },
-      short: { ko: '사쿠라', en: 'Sakura', ja: 'サクラ', tw: '櫻' },
-      lines: {
-        ko: ['봄바람을 불러 드릴게요. 상처가 스르르 나을 거예요.', '꽃잎이 흩날리는 날엔 왠지 좋은 일이 생기더라고요.'],
-        en: ['Let me call a spring breeze — your wounds will melt away.', 'On days when petals drift, something good always finds me.'],
-        ja: ['春風を呼びましょう。傷がすっと癒えますよ。', '花びらが舞う日は、なぜかいいことがありますね。'],
-        tw: ['讓我喚來春風，傷口會慢慢癒合喔。', '花瓣紛飛的日子，總會有好事情發生呢。']
-      },
-      short: { ko: '사쿠라', en: 'Sakura', ja: 'サクラ', tw: '櫻' },
-      lines: {
-        ko: ['봄바람을 불러 드릴게요. 상처가 스르르 나을 거예요.', '꽃잎이 흩날리는 날엔 왠지 좋은 일이 생기더라고요.'],
-        en: ['Let me call a spring breeze — your wounds will melt away.', 'On days when petals drift, something good always finds me.'],
-        ja: ['春風を呼びましょう。傷がすっと癒えますよ。', '花びらが舞う日は、なぜかいいことがありますね。'],
-        tw: ['讓我喚來春風，傷口會慢慢癒合喔。', '花瓣紛飛的日子，總會有好事情發生呢。']
-      },
-      bio: { ko: '봄바람의 치유사. 꽃잎처럼 가벼운 바람으로 상처를 감싸 준다.', en: 'Spring-breeze healer. Her petal-light wind wraps around wounds and eases them.', ja: '春風の癒し手。花びらのように軽い風で傷を包み込む。', tw: '春風治癒師，以如花瓣般輕盈的風包覆傷口。' },
-      lines: {
-        ko: ['봄바람을 불러 드릴게요. 상처가 스르르 나을 거예요.', '꽃잎이 흩날리는 날엔 왠지 좋은 일이 생기더라고요.'],
-        en: ['Let me call a spring breeze — your wounds will melt away.', 'On days when petals drift, something good always finds me.'],
-        ja: ['春風を呼びましょう。傷がすっと癒えますよ。', '花びらが舞う日は、なぜかいいことがありますね。'],
-        tw: ['讓我喚來春風，傷口會慢慢癒合喔。', '花瓣紛飛的日子，總會有好事情發生呢。']
-      }
-    },
-    {
-      id: 'kurone', codexNo: 16, rarity: 'SR', stars: 5, element: 'dark', role: 'assassin',
-      owned: true, level: 48, power: 18200, seed: 5, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '흑장미의 그림자 · 쿠로네', en: 'Black Rose Shadow · Kurone', ja: '黒薔薇の影 · クロネ', tw: '黑薔薇之影 · 黑音' },
-      short: { ko: '쿠로네', en: 'Kurone', ja: 'クロネ', tw: '黑音' },
-      lines: {
-        ko: ['장미는 아름답지만, 가시는 더 날카롭답니다.', '그림자 속에서도 당신의 빛은 보여요.'],
-        en: ['Roses are lovely, but their thorns cut deeper.', 'Even in shadow, I can see your light.'],
-        ja: ['薔薇は美しいけれど、棘はもっと鋭いのです。', '影の中でも、あなたの光は見えます。'],
-        tw: ['薔薇雖美，荊棘卻更鋒利。', '即使在影子裡，我也看得見你的光。']
-      },
-      short: { ko: '쿠로네', en: 'Kurone', ja: 'クロネ', tw: '黑音' },
-      lines: {
-        ko: ['장미는 아름답지만, 가시는 더 날카롭답니다.', '그림자 속에서도 당신의 빛은 보여요.'],
-        en: ['Roses are lovely, but their thorns cut deeper.', 'Even in shadow, I can see your light.'],
-        ja: ['薔薇は美しいけれど、棘はもっと鋭いのです。', '影の中でも、あなたの光は見えます。'],
-        tw: ['薔薇雖美，荊棘卻更鋒利。', '即使在影子裡，我也看得見你的光。']
-      },
-      bio: { ko: '흑장미의 그림자. 가시처럼 날카롭게 급소를 노리는 암살자.', en: 'Shadow of the black rose. An assassin whose thorns strike for the vital point.', ja: '黒薔薇の影。棘のように鋭く急所を狙う暗殺者。', tw: '黑薔薇之影，如荊棘般銳利瞄準要害的暗殺者。' },
-      lines: {
-        ko: ['장미는 아름답지만, 가시는 더 날카롭답니다.', '그림자 속에서도 당신의 빛은 보여요.'],
-        en: ['Roses are lovely, but their thorns cut deeper.', 'Even in shadow, I can see your light.'],
-        ja: ['薔薇は美しいけれど、棘はもっと鋭いのです。', '影の中でも、あなたの光は見えます。'],
-        tw: ['薔薇雖美，荊棘卻更鋒利。', '即使在影子裡，我也看得見你的光。']
-      }
-    },
-    {
-      id: 'aoi', codexNo: 17, rarity: 'SR', stars: 5, element: 'water', role: 'archer',
-      owned: true, level: 45, power: 17400, seed: 6, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '창파의 궁수 · 아오이', en: 'Azure Wave Archer · Aoi', ja: '蒼波の弓士 · アオイ', tw: '蒼波弓手 · 葵' },
-      short: { ko: '아오이', en: 'Aoi', ja: 'アオイ', tw: '葵' },
-      lines: {
-        ko: ['파도처럼 흐르는 화살, 놓치지 않아요.', '물결이 길을 알려 줄게요. 따라오세요.'],
-        en: ['My arrows flow like waves — I never miss.', 'The ripples will show the way. Follow me.'],
-        ja: ['波のように流れる矢、外しはしません。', '波紋が道を教えてくれます。ついてきてください。'],
-        tw: ['如波浪流動的箭，我絕不落空。', '漣漪會為我們指路，跟著我吧。']
-      },
-      short: { ko: '아오이', en: 'Aoi', ja: 'アオイ', tw: '葵' },
-      lines: {
-        ko: ['파도처럼 흐르는 화살, 놓치지 않아요.', '물결이 길을 알려 줄게요. 따라오세요.'],
-        en: ['My arrows flow like waves — I never miss.', 'The ripples will show the way. Follow me.'],
-        ja: ['波のように流れる矢、外しはしません。', '波紋が道を教えてくれます。ついてきてください。'],
-        tw: ['如波浪流動的箭，我絕不落空。', '漣漪會為我們指路，跟著我吧。']
-      },
-      bio: { ko: '창파의 궁수. 파도처럼 흐르는 화살로 결코 표적을 놓치지 않는다.', en: 'Azure-wave archer. Her arrows flow like waves and never miss their mark.', ja: '蒼波の弓士。波のように流れる矢は的を外さない。', tw: '蒼波弓手，如波浪流動的箭矢從不落空。' },
-      lines: {
-        ko: ['파도처럼 흐르는 화살, 놓치지 않아요.', '물결이 길을 알려 줄게요. 따라오세요.'],
-        en: ['My arrows flow like waves — I never miss.', 'The ripples will show the way. Follow me.'],
-        ja: ['波のように流れる矢、外しはしません。', '波紋が道を教えてくれます。ついてきてください。'],
-        tw: ['如波浪流動的箭，我絕不落空。', '漣漪會為我們指路，跟著我吧。']
-      }
-    },
-    {
-      id: 'momo', codexNo: 18, rarity: 'SR', stars: 4, element: 'wind', role: 'support',
-      owned: true, level: 47, power: 16200, seed: 7, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '복숭아빛 요정 · 모모', en: 'Peach Blossom Sprite · Momo', ja: '桃色の妖精 · モモ', tw: '桃色妖精 · 桃桃' },
-      short: { ko: '모모', en: 'Momo', ja: 'モモ', tw: '桃桃' },
-      lines: {
-        ko: ['복숭아 향기 솔솔~ 기분 좋아지는 주문이에요!', '작은 요정이라도 힘은 보탤 수 있답니다!'],
-        en: ['Peachy scents drifting by~ a spell to lift your spirits!', 'Even a tiny sprite can lend a hand!'],
-        ja: ['桃の香りふわり〜気分が上がるおまじないです！', '小さな妖精でもお力になれますよ！'],
-        tw: ['桃花香氣飄呀飄～這是讓人心情變好的咒語！', '就算是小妖精也能幫上忙的！']
-      },
-      short: { ko: '모모', en: 'Momo', ja: 'モモ', tw: '桃桃' },
-      lines: {
-        ko: ['복숭아 향기 솔솔~ 기분 좋아지는 주문이에요!', '작은 요정이라도 힘은 보탤 수 있답니다!'],
-        en: ['Peachy scents drifting by~ a spell to lift your spirits!', 'Even a tiny sprite can lend a hand!'],
-        ja: ['桃の香りふわり〜気分が上がるおまじないです！', '小さな妖精でもお力になれますよ！'],
-        tw: ['桃花香氣飄呀飄～這是讓人心情變好的咒語！', '就算是小妖精也能幫上忙的！']
-      },
-      bio: { ko: '복숭아빛 요정. 작은 몸집으로 아군의 기운을 북돋는 주문을 건다.', en: 'Peach-blossom sprite. A tiny fairy who casts spells to lift her allies’ spirits.', ja: '桃色の妖精。小さな体で仲間の気を高めるまじないをかける。', tw: '桃色妖精，以小小身軀為同伴施下鼓舞的咒語。' },
-      lines: {
-        ko: ['복숭아 향기 솔솔~ 기분 좋아지는 주문이에요!', '작은 요정이라도 힘은 보탤 수 있답니다!'],
-        en: ['Peachy scents drifting by~ a spell to lift your spirits!', 'Even a tiny sprite can lend a hand!'],
-        ja: ['桃の香りふわり〜気分が上がるおまじないです！', '小さな妖精でもお力になれますよ！'],
-        tw: ['桃花香氣飄呀飄～這是讓人心情變好的咒語！', '就算是小妖精也能幫上忙的！']
-      }
-    },
-    {
-      id: 'midori', codexNo: 19, rarity: 'SR', stars: 4, element: 'wind', role: 'support',
-      owned: true, level: 40, power: 13500, seed: 9, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '숲의 순례자 · 미도리', en: 'Forest Pilgrim · Midori', ja: '森の巡礼者 · ミドリ', tw: '森林巡禮者 · 綠' },
-      short: { ko: '미도리', en: 'Midori', ja: 'ミドリ', tw: '綠' },
-      lines: {
-        ko: ['숲의 이끼가 발밑을 부드럽게 감싸 줄 거예요.', '나무들의 속삭임이 오늘은 유난히 기쁘네요.'],
-        en: ['The forest moss will cushion every step you take.', 'The trees whisper more joyfully than usual tonight.'],
-        ja: ['森の苔が足元をやわらかく包んでくれますよ。', '木々のささやきが、今夜はひときわ嬉しそうです。'],
-        tw: ['森林的苔蘚會溫柔地托住您的腳步。', '今晚樹木的低語格外喜悅呢。']
-      },
-      short: { ko: '미도리', en: 'Midori', ja: 'ミドリ', tw: '綠' },
-      lines: {
-        ko: ['숲의 이끼가 발밑을 부드럽게 감싸 줄 거예요.', '나무들의 속삭임이 오늘은 유난히 기쁘네요.'],
-        en: ['The forest moss will cushion every step you take.', 'The trees whisper more joyfully than usual tonight.'],
-        ja: ['森の苔が足元をやわらかく包んでくれますよ。', '木々のささやきが、今夜はひときわ嬉しそうです。'],
-        tw: ['森林的苔蘚會溫柔地托住您的腳步。', '今晚樹木的低語格外喜悅呢。']
-      },
-      bio: { ko: '숲의 순례자. 나무들의 속삭임을 듣고 아군에게 길과 치유를 나눠 준다.', en: 'Forest pilgrim. She listens to the whispers of trees and shares their healing with allies.', ja: '森の巡礼者。木々のささやきを聞き、仲間に癒しを分け与える。', tw: '森林巡禮者，聆聽樹木的低語並與同伴分享療癒。' },
-      lines: {
-        ko: ['숲의 이끼가 발밑을 부드럽게 감싸 줄 거예요.', '나무들의 속삭임이 오늘은 유난히 기쁘네요.'],
-        en: ['The forest moss will cushion every step you take.', 'The trees whisper more joyfully than usual tonight.'],
-        ja: ['森の苔が足元をやわらかく包んでくれますよ。', '木々のささやきが、今夜はひときわ嬉しそうです。'],
-        tw: ['森林的苔蘚會溫柔地托住您的腳步。', '今晚樹木的低語格外喜悅呢。']
-      }
-    },
-    {
-      id: 'homura', codexNo: 20, rarity: 'SR', stars: 5, element: 'fire', role: 'attacker',
-      owned: false, level: 1, power: 20800, seed: 22, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '화륜의 무승 · 호무라', en: 'Flame Wheel Monk · Homura', ja: '火輪の武僧 · ホムラ', tw: '火輪武僧 · 焰' },
-      short: { ko: '호무라', en: 'Homura', ja: 'ホムラ', tw: '焰' },
-      bio: { ko: '불바퀴를 돌리며 싸우는 무승. 주먹이 닿는 곳마다 불꽃이 피어오른다.', en: 'A warrior monk who fights spinning a wheel of fire. Flames bloom wherever his fists land.', ja: '火の輪を回しながら戦う武僧。拳の届くところに炎が咲く。', tw: '轉動火輪而戰的武僧，拳頭所及之處皆綻放火焰。' }
-    },
-    {
-      id: 'fuuka', codexNo: 21, rarity: 'SR', stars: 5, element: 'wind', role: 'support',
-      owned: false, level: 1, power: 18600, seed: 23, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '바람꽃의 음유시인 · 후우카', en: 'Windflower Bard · Fuuka', ja: '風花の吟遊詩人 · フウカ', tw: '風花吟遊詩人 · 風花' },
-      short: { ko: '후우카', en: 'Fuuka', ja: 'フウカ', tw: '風花' },
-      bio: { ko: '바람꽃처럼 떠도는 음유시인. 노랫소리로 아군의 발걸음을 가볍게 만든다.', en: 'A wandering bard like a windflower. Her song makes her allies’ steps light.', ja: '風花のように漂う吟遊詩人。歌声で仲間の足取りを軽くする。', tw: '如風花般漂泊的吟遊詩人，以歌聲使同伴步伐輕盈。' }
-    },
-    {
-      id: 'minamo', codexNo: 22, rarity: 'SR', stars: 5, element: 'water', role: 'mage',
-      owned: false, level: 1, power: 20200, seed: 24, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '호반의 정령사 · 미나모', en: 'Lakeside Spirit Caller · Minamo', ja: '湖畔の精霊使い · ミナモ', tw: '湖畔精靈使 · 水面' },
-      short: { ko: '미나모', en: 'Minamo', ja: 'ミナモ', tw: '水面' },
-      bio: { ko: '호숫가의 정령을 부르는 소환사. 물의 정령이 잔물결로 적을 휘감는다.', en: 'A caller of lakeside spirits. Her water spirits coil around foes in ripples.', ja: '湖の精霊を呼ぶ使い手。水の精霊がさざ波となって敵を絡め取る。', tw: '呼喚湖畔精靈的召喚師，水精靈化為漣漪纏住敵人。' }
-    },
-    {
-      id: 'asahi', codexNo: 23, rarity: 'SR', stars: 5, element: 'light', role: 'attacker',
-      owned: false, level: 1, power: 19600, seed: 25, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '여명의 창기사 · 아사히', en: 'Dawn Lancer · Asahi', ja: '黎明の槍騎士 · アサヒ', tw: '黎明槍騎士 · 朝陽' },
-      short: { ko: '아사히', en: 'Asahi', ja: 'アサヒ', tw: '朝陽' },
-      bio: { ko: '동이 트는 순간 가장 강해지는 창기사. 첫 햇살을 창끝에 담아 내리친다.', en: 'A lancer strongest at daybreak. She strikes with the first ray of dawn on her spear tip.', ja: '夜明けの瞬間に最も強くなる槍騎士。初日の光を穂先に宿して振り下ろす。', tw: '在破曉瞬間最強的槍騎士，將第一道晨光凝於槍尖揮落。' }
-    },
-    {
-      id: 'kaede', codexNo: 24, rarity: 'R', stars: 3, element: 'fire', role: 'archer',
-      owned: true, level: 50, power: 11400, seed: 15, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '단풍의 궁수 · 카에데', en: 'Mapleleaf Archer · Kaede', ja: '紅葉の弓士 · カエデ', tw: '楓葉弓手 · 楓' },
-      short: { ko: '카에데', en: 'Kaede', ja: 'カエデ', tw: '楓' },
-      lines: {
-        ko: ['단풍잎처럼 가벼운 화살, 바람을 타고 날아갑니다.', '붉게 물든 길이라면 저에게 맡겨 주세요.'],
-        en: ['Arrows light as maple leaves ride the wind.', 'Leave the crimson-dyed path to me.'],
-        ja: ['紅葉のように軽い矢は、風に乗って飛びます。', '赤く染まった道なら、私にお任せください。'],
-        tw: ['如楓葉般輕盈的箭，乘風飛去。', '染紅的道路就交給我吧。']
-      },
-      short: { ko: '카에데', en: 'Kaede', ja: 'カエデ', tw: '楓' },
-      lines: {
-        ko: ['단풍잎처럼 가벼운 화살, 바람을 타고 날아갑니다.', '붉게 물든 길이라면 저에게 맡겨 주세요.'],
-        en: ['Arrows light as maple leaves ride the wind.', 'Leave the crimson-dyed path to me.'],
-        ja: ['紅葉のように軽い矢は、風に乗って飛びます。', '赤く染まった道なら、私にお任せください。'],
-        tw: ['如楓葉般輕盈的箭，乘風飛去。', '染紅的道路就交給我吧。']
-      },
-      bio: { ko: '단풍의 궁수. 붉게 물든 화살을 바람에 실어 멀리 날려 보낸다.', en: 'Mapleleaf archer. She sends scarlet arrows riding the wind across the field.', ja: '紅葉の弓士。赤く染まった矢を風に乗せ、遠くへ放つ。', tw: '楓葉弓手，讓染紅的箭乘風飛向遠方。' },
-      lines: {
-        ko: ['단풍잎처럼 가벼운 화살, 바람을 타고 날아갑니다.', '붉게 물든 길이라면 저에게 맡겨 주세요.'],
-        en: ['Arrows light as maple leaves ride the wind.', 'Leave the crimson-dyed path to me.'],
-        ja: ['紅葉のように軽い矢は、風に乗って飛びます。', '赤く染まった道なら、私にお任せください。'],
-        tw: ['如楓葉般輕盈的箭，乘風飛去。', '染紅的道路就交給我吧。']
-      }
-    },
-    {
-      id: 'akane', codexNo: 25, rarity: 'R', stars: 3, element: 'fire', role: 'attacker',
-      owned: true, level: 46, power: 10600, seed: 12, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '주홍의 검객 · 아카네', en: 'Scarlet Swordswoman · Akane', ja: '朱殷の剣客 · アカネ', tw: '朱紅劍客 · 茜' },
-      short: { ko: '아카네', en: 'Akane', ja: 'アカネ', tw: '茜' },
-      lines: {
-        ko: ['주홍빛 칼날, 눈보다 빠르게 베어 낼게요.', '불 앞에서 손을 녹이실래요? 금방 따뜻해질 거예요.'],
-        en: ['My scarlet blade cuts faster than falling snow.', 'Warm your hands by my fire? It will heat up in no time.'],
-        ja: ['朱殷の刃、雪よりも速く斬り裂きます。', '火の前で手を温めますか？すぐに暖かくなりますよ。'],
-        tw: ['朱紅刀刃，比落雪更快斬出。', '要來火邊暖暖手嗎？馬上就會暖起來的。']
-      },
-      short: { ko: '아카네', en: 'Akane', ja: 'アカネ', tw: '茜' },
-      lines: {
-        ko: ['주홍빛 칼날, 눈보다 빠르게 베어 낼게요.', '불 앞에서 손을 녹이실래요? 금방 따뜻해질 거예요.'],
-        en: ['My scarlet blade cuts faster than falling snow.', 'Warm your hands by my fire? It will heat up in no time.'],
-        ja: ['朱殷の刃、雪よりも速く斬り裂きます。', '火の前で手を温めますか？すぐに暖かくなりますよ。'],
-        tw: ['朱紅刀刃，比落雪更快斬出。', '要來火邊暖暖手嗎？馬上就會暖起來的。']
-      },
-      bio: { ko: '주홍의 검객. 눈보다 빠른 칼로 앞장서서 길을 열어젖힌다.', en: 'Scarlet swordswoman. Her blade, faster than falling snow, cuts a path ahead.', ja: '朱殷の剣客。雪よりも速い刃で先陣を切り開く。', tw: '朱紅劍客，以比落雪更快的刀刃在前方開路。' },
-      lines: {
-        ko: ['주홍빛 칼날, 눈보다 빠르게 베어 낼게요.', '불 앞에서 손을 녹이실래요? 금방 따뜻해질 거예요.'],
-        en: ['My scarlet blade cuts faster than falling snow.', 'Warm your hands by my fire? It will heat up in no time.'],
-        ja: ['朱殷の刃、雪よりも速く斬り裂きます。', '火の前で手を温めますか？すぐに暖かくなりますよ。'],
-        tw: ['朱紅刀刃，比落雪更快斬出。', '要來火邊暖暖手嗎？馬上就會暖起來的。']
-      }
-    },
-    {
-      id: 'tsubaki', codexNo: 26, rarity: 'R', stars: 3, element: 'fire', role: 'attacker',
-      owned: false, level: 1, power: 12200, seed: 26, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '동백의 검사 · 츠바키', en: 'Camellia Swordswoman · Tsubaki', ja: '椿の剣士 · ツバキ', tw: '椿劍士 · 椿' },
-      short: { ko: '츠바키', en: 'Tsubaki', ja: 'ツバキ', tw: '椿' },
-      bio: { ko: '겨울 동백처럼 칼끝이 붉은 검사. 물러서지 않는 일격으로 길을 지킨다.', en: 'A swordswoman whose blade is red as a winter camellia. One unyielding strike holds the line.', ja: '冬椿のように刃先の赤い剣士。退かぬ一撃で道を守る。', tw: '如冬椿般刀尖泛紅的劍士，以一擊不退守護道路。' }
-    },
-    {
-      id: 'nagisa', codexNo: 27, rarity: 'R', stars: 3, element: 'water', role: 'attacker',
-      owned: false, level: 1, power: 11800, seed: 27, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '조수의 창수 · 나기사', en: 'Tide Spearman · Nagisa', ja: '潮の槍士 · ナギサ', tw: '潮汐槍士 · 渚' },
-      short: { ko: '나기사', en: 'Nagisa', ja: 'ナギサ', tw: '渚' },
-      bio: { ko: '밀물 때마다 창을 고쳐 잡는 창수. 파도처럼 밀고 당기며 틈을 노린다.', en: 'A spearman who resets his grip with every rising tide. He pushes and pulls like a wave, hunting for an opening.', ja: '満ち潮ごとに槍を持ち直す槍士。波のように押し引きして隙を狙う。', tw: '每逢漲潮便重整槍勢的槍士，如浪般進退尋找破綻。' }
-    },
-    {
-      id: 'hayate', codexNo: 28, rarity: 'R', stars: 3, element: 'wind', role: 'archer',
-      owned: false, level: 1, power: 11200, seed: 28, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '질풍의 척후병 · 하야테', en: 'Gale Scout · Hayate', ja: '疾風の斥候 · ハヤテ', tw: '疾風斥候 · 疾風' },
-      short: { ko: '하야테', en: 'Hayate', ja: 'ハヤテ', tw: '疾風' },
-      bio: { ko: '바람보다 먼저 적진을 살피는 척후병. 돌아오는 화살은 언제나 정확하다.', en: 'A scout who reads the enemy before the wind arrives. Her returning arrow always finds its mark.', ja: '風より先に敵陣を探る斥候。返す矢はいつも正確だ。', tw: '比風更早偵察敵陣的斥候，回射之箭從不失準。' }
-    },
-    {
-      id: 'hiyori', codexNo: 29, rarity: 'R', stars: 3, element: 'light', role: 'tank',
-      owned: false, level: 1, power: 10800, seed: 29, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '햇살의 소녀기사 · 히요리', en: 'Sunny Squire · Hiyori', ja: '陽だまりの従騎士 · ヒヨリ', tw: '暖陽見習騎士 · 日和' },
-      short: { ko: '히요리', en: 'Hiyori', ja: 'ヒヨリ', tw: '日和' },
-      bio: { ko: '햇살이 드는 창가에서 갑옷을 닦는 소녀기사. 작은 방패로도 앞장을 지킨다.', en: 'A young squire who polishes her armor by the sunny window. Even her small shield holds the front.', ja: '陽だまりの窓辺で鎧を磨く従騎士。小さな盾でも前線を支える。', tw: '在暖陽窗邊擦拭鎧甲的年少騎士，以小盾也能守住前線。' }
-    },
-    {
-      id: 'shizuku', codexNo: 30, rarity: 'R', stars: 3, element: 'dark', role: 'assassin',
-      owned: false, level: 1, power: 10500, seed: 30, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '어스름의 닌자 · 시즈쿠', en: 'Dusk Shinobi · Shizuku', ja: '黄昏の忍び · シズク', tw: '黃昏忍者 · 雫' },
-      short: { ko: '시즈쿠', en: 'Shizuku', ja: 'シズク', tw: '雫' },
-      bio: { ko: '해 질 무렵부터 움직이는 닌자. 그림자에 몸을 녹여 소리 없이 다가간다.', en: 'A shinobi who moves from dusk onward. She melts into the shadows and closes in without a sound.', ja: '夕暮れから動き出す忍び。影に身を溶かし、音もなく近づく。', tw: '自黃昏起行動的忍者，融入影子無聲接近。' }
-    },
-    {
-      id: 'towa', codexNo: 31, rarity: 'R', stars: 3, element: 'fire', role: 'archer',
-      owned: false, level: 1, power: 10200, seed: 31, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '불씨의 매사냥꾼 · 토와', en: 'Ember Falconer · Towa', ja: '火種の鷹匠 · トワ', tw: '火種馴鷹人 · 常葉' },
-      short: { ko: '토와', en: 'Towa', ja: 'トワ', tw: '常葉' },
-      bio: { ko: '불씨를 물고 날아드는 매와 함께 싸우는 사냥꾼. 매가 먼저 적의 시선을 끌어낸다.', en: 'A hunter who fights alongside a hawk that carries living embers. The hawk draws the enemy’s eye first.', ja: '火種をくわえて舞う鷹と共に戦う狩人。鷹がまず敵の視線を誘う。', tw: '與啣著火種飛翔的鷹並肩作戰的獵人，鷹會先引開敵人視線。' }
-    },
-    {
-      id: 'mizuki', codexNo: 32, rarity: 'R', stars: 3, element: 'water', role: 'healer',
-      owned: false, level: 1, power: 9900, seed: 32, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '빗물의 약사 · 미즈키', en: 'Rainwater Apothecary · Mizuki', ja: '雨雫の薬師 · ミズキ', tw: '雨滴藥師 · 瑞希' },
-      short: { ko: '미즈키', en: 'Mizuki', ja: 'ミズキ', tw: '瑞希' },
-      bio: { ko: '비 온 뒤의 약초를 달여 아군의 상처를 씻어 주는 약사.', en: 'An apothecary who brews rain-washed herbs to cleanse her allies’ wounds.', ja: '雨上がりの薬草を煎じて仲間の傷を洗う薬師。', tw: '以雨後藥草煎藥為同伴洗淨傷口的藥師。' }
-    },
-    {
-      id: 'kanae', codexNo: 33, rarity: 'R', stars: 3, element: 'wind', role: 'healer',
-      owned: false, level: 1, power: 9600, seed: 33, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '바람의 무녀 · 카나에', en: 'Breeze Shrine Maiden · Kanae', ja: '風の巫女 · カナエ', tw: '風之巫女 · 佳苗' },
-      short: { ko: '카나에', en: 'Kanae', ja: 'カナエ', tw: '佳苗' },
-      bio: { ko: '바람을 불러 재앙을 멀리 보내는 마을의 무녀. 그 춤은 상처를 가볍게 한다.', en: 'A village miko who calls the breeze to drive off misfortune. Her dance makes wounds feel lighter.', ja: '風を呼び災いを遠ざける村の巫女。その舞は傷を軽くする。', tw: '呼風驅災的村中巫女，其舞能使傷口輕盈。' }
-    },
-    {
-      id: 'sumire', codexNo: 34, rarity: 'R', stars: 3, element: 'light', role: 'support',
-      owned: false, level: 1, power: 9400, seed: 34, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '금빛의 기도사 · 스미레', en: 'Golden Oracle · Sumire', ja: '金の祈り手 · スミレ', tw: '金色祈禱者 · 菫' },
-      short: { ko: '스미레', en: 'Sumire', ja: 'スミレ', tw: '菫' },
-      bio: { ko: '황혼의 들판에서 금빛 기도를 올리는 기도사. 작은 축복이 오래도록 남는다.', en: 'An oracle who offers golden prayers in the twilight fields. Her small blessings linger long.', ja: '夕暮れの野で金の祈りを捧げる祈り手。小さな祝福が長く残る。', tw: '在黃昏原野獻上金色祈禱的祈禱者，小小祝福長久留存。' }
-    },
-    {
-      id: 'mayu', codexNo: 35, rarity: 'R', stars: 3, element: 'dark', role: 'assassin',
-      owned: false, level: 1, power: 9200, seed: 35, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '그림자 도적 · 마유', en: 'Shadow Thief · Mayu', ja: '影の盗賊 · マユ', tw: '影之盜賊 · 繭' },
-      short: { ko: '마유', en: 'Mayu', ja: 'マユ', tw: '繭' },
-      bio: { ko: '발자국조차 남기지 않는 도적. 남의 물건보다 소문을 훔치는 쪽이 특기다.', en: 'A thief who leaves not even a footprint. Stealing rumors suits her better than stealing goods.', ja: '足跡すら残さない盗賊。品物より噂を盗む方が得意だ。', tw: '連足跡都不留下的盜賊，比起物品更擅長偷走傳聞。' }
-    },
-    {
-      id: 'satsuki', codexNo: 36, rarity: 'R', stars: 3, element: 'wind', role: 'attacker',
-      owned: false, level: 1, power: 11500, seed: 36, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '초여름의 검사 · 사츠키', en: 'Early Summer Blade · Satsuki', ja: '皐月の剣士 · サツキ', tw: '皐月劍士 · 皋月' },
-      short: { ko: '사츠키', en: 'Satsuki', ja: 'サツキ', tw: '皋月' },
-      bio: { ko: '초여름 바람을 닮은 검사. 가벼운 발놀림으로 상대의 허를 찌른다.', en: 'A swordswoman like an early summer breeze. Her light footwork finds the opening in any guard.', ja: '初夏の風を思わせる剣士。軽やかな足さばきで虚を突く。', tw: '如初夏微風的劍士，以輕盈步伐直取空隙。' }
-    },
-    {
-      id: 'kanna', codexNo: 37, rarity: 'R', stars: 3, element: 'dark', role: 'mage',
-      owned: false, level: 1, power: 8900, seed: 37, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '저주를 푸는 무녀 · 칸나', en: 'Cursebreaker Miko · Kanna', ja: '呪を解く巫女 · カンナ', tw: '解咒巫女 · 神無' },
-      short: { ko: '칸나', en: 'Kanna', ja: 'カンナ', tw: '神無' },
-      bio: { ko: '남의 저주를 대신 짊어지는 무녀. 그 눈동자는 늘 깊은 밤처럼 가라앉아 있다.', en: 'A miko who carries others’ curses in their stead. Her eyes are always as still as deep night.', ja: '他人の呪いを代わりに背負う巫女。その瞳はいつも深い夜のように沈んでいる。', tw: '替人背負詛咒的巫女，眼眸總如深夜般沉靜。' }
-    },
-    {
-      id: 'yukino', codexNo: 38, rarity: 'N', stars: 2, element: 'water', role: 'healer',
-      owned: true, level: 42, power: 9800, seed: 11, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '설원의 견습 무녀 · 유키노', en: 'Snowfield Apprentice · Yukino', ja: '雪原の見習い巫女 · ユキノ', tw: '雪原見習巫女 · 雪乃' },
-      short: { ko: '유키노', en: 'Yukino', ja: 'ユキノ', tw: '雪乃' },
-      lines: {
-        ko: ['아직 수행 중이지만… 열심히 도울게요!', '눈길은 미끄러워요, 제가 앞에서 살펴볼게요.'],
-        en: ['I am still in training… but I will do my best to help!', 'The snow path is slippery — I will check the way ahead.'],
-        ja: ['まだ修行中ですけど…一生懸命お手伝いします！', '雪道は滑りやすいので、私が前を確かめますね。'],
-        tw: ['我還在修行中…但我會努力幫忙的！', '雪路很滑，讓我先去前面看看吧。']
-      },
-      short: { ko: '유키노', en: 'Yukino', ja: 'ユキノ', tw: '雪乃' },
-      lines: {
-        ko: ['아직 수행 중이지만… 열심히 도울게요!', '눈길은 미끄러워요, 제가 앞에서 살펴볼게요.'],
-        en: ['I am still in training… but I will do my best to help!', 'The snow path is slippery — I will check the way ahead.'],
-        ja: ['まだ修行中ですけど…一生懸命お手伝いします！', '雪道は滑りやすいので、私が前を確かめますね。'],
-        tw: ['我還在修行中…但我會努力幫忙的！', '雪路很滑，讓我先去前面看看吧。']
-      },
-      bio: { ko: '설원의 견습 무녀. 아직 배우는 몸이지만 누구보다 성실히 길을 살핀다.', en: 'Snowfield apprentice miko. Still in training, yet she watches the road more diligently than anyone.', ja: '雪原の見習い巫女。まだ修行中だが、誰よりも真面目に道を見守る。', tw: '雪原見習巫女，雖仍在修行，卻比任何人都認真看路。' },
-      lines: {
-        ko: ['아직 수행 중이지만… 열심히 도울게요!', '눈길은 미끄러워요, 제가 앞에서 살펴볼게요.'],
-        en: ['I am still in training… but I will do my best to help!', 'The snow path is slippery — I will check the way ahead.'],
-        ja: ['まだ修行中ですけど…一生懸命お手伝いします！', '雪道は滑りやすいので、私が前を確かめますね。'],
-        tw: ['我還在修行中…但我會努力幫忙的！', '雪路很滑，讓我先去前面看看吧。']
-      }
-    },
-    {
-      id: 'neko', codexNo: 39, rarity: 'N', stars: 2, element: 'dark', role: 'assassin',
-      owned: true, level: 41, power: 9200, seed: 14, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '달그림자 고양이 · 네코', en: 'Moonshadow Cat · Neko', ja: '月影の猫娘 · ネコ', tw: '月影貓娘 · 貓音' },
-      short: { ko: '네코', en: 'Neko', ja: 'ネコ', tw: '貓音' },
-      lines: {
-        ko: ['냥… 달빛 아래에선 발소리도 들리지 않는다구요.', '고양이처럼 조용히, 그림자처럼 살며시 도와드릴게요.'],
-        en: ['Meow… under the moonlight, not a single footstep is heard.', 'Quiet as a cat, soft as a shadow — I will help you along.'],
-        ja: ['にゃ…月明かりの下では足音も立たないんですよ。', '猫のように静かに、影のようにそっとお手伝いします。'],
-        tw: ['喵…月光下連腳步聲都聽不見呢。', '像貓一樣安靜、像影子一樣輕柔地幫助您。']
-      },
-      short: { ko: '네코', en: 'Neko', ja: 'ネコ', tw: '貓音' },
-      lines: {
-        ko: ['냥… 달빛 아래에선 발소리도 들리지 않는다구요.', '고양이처럼 조용히, 그림자처럼 살며시 도와드릴게요.'],
-        en: ['Meow… under the moonlight, not a single footstep is heard.', 'Quiet as a cat, soft as a shadow — I will help you along.'],
-        ja: ['にゃ…月明かりの下では足音も立たないんですよ。', '猫のように静かに、影のようにそっとお手伝いします。'],
-        tw: ['喵…月光下連腳步聲都聽不見呢。', '像貓一樣安靜、像影子一樣輕柔地幫助您。']
-      },
-      bio: { ko: '달그림자 고양이. 발소리 없이 그림자처럼 다가가 아군을 돕는다.', en: 'Moonshadow cat. She pads in without a sound, soft as a shadow, to help her allies.', ja: '月影の猫娘。足音も立てず影のように近づき、仲間を助ける。', tw: '月影貓娘，無聲無息如影子般靠近，幫助同伴。' },
-      lines: {
-        ko: ['냥… 달빛 아래에선 발소리도 들리지 않는다구요.', '고양이처럼 조용히, 그림자처럼 살며시 도와드릴게요.'],
-        en: ['Meow… under the moonlight, not a single footstep is heard.', 'Quiet as a cat, soft as a shadow — I will help you along.'],
-        ja: ['にゃ…月明かりの下では足音も立たないんですよ。', '猫のように静かに、影のようにそっとお手伝いします。'],
-        tw: ['喵…月光下連腳步聲都聽不見呢。', '像貓一樣安靜、像影子一樣輕柔地幫助您。']
-      }
-    },
-    {
-      id: 'nami', codexNo: 40, rarity: 'N', stars: 2, element: 'water', role: 'healer',
-      owned: true, level: 39, power: 8900, seed: 13, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '파도소리 치유사 · 나미', en: 'Tidecaller Healer · Nami', ja: '波音の癒し手 · ナミ', tw: '浪聲治癒師 · 奈美' },
-      short: { ko: '나미', en: 'Nami', ja: 'ナミ', tw: '奈美' },
-      lines: {
-        ko: ['파도 소리를 들으면 마음이 잔잔해져요.', '바다의 노래로 지친 마음을 달래 드릴게요.'],
-        en: ['Listening to the waves always calms my heart.', 'Let the song of the sea soothe your weary heart.'],
-        ja: ['波の音を聞くと、心が穏やかになります。', '海の歌で、疲れた心を癒してあげますね。'],
-        tw: ['聽著浪聲，心就會平靜下來。', '讓我用大海的歌聲撫慰您疲憊的心吧。']
-      },
-      short: { ko: '나미', en: 'Nami', ja: 'ナミ', tw: '奈美' },
-      lines: {
-        ko: ['파도 소리를 들으면 마음이 잔잔해져요.', '바다의 노래로 지친 마음을 달래 드릴게요.'],
-        en: ['Listening to the waves always calms my heart.', 'Let the song of the sea soothe your weary heart.'],
-        ja: ['波の音を聞くと、心が穏やかになります。', '海の歌で、疲れた心を癒してあげますね。'],
-        tw: ['聽著浪聲，心就會平靜下來。', '讓我用大海的歌聲撫慰您疲憊的心吧。']
-      },
-      bio: { ko: '파도소리 치유사. 바다의 노래로 지친 마음과 상처를 잔잔히 달랜다.', en: 'Tidecaller healer. She soothes weary hearts and wounds with the song of the sea.', ja: '波音の癒し手。海の歌で疲れた心と傷を穏やかに癒す。', tw: '浪聲治癒師，以大海之歌輕柔撫慰疲憊的心與傷口。' },
-      lines: {
-        ko: ['파도 소리를 들으면 마음이 잔잔해져요.', '바다의 노래로 지친 마음을 달래 드릴게요.'],
-        en: ['Listening to the waves always calms my heart.', 'Let the song of the sea soothe your weary heart.'],
-        ja: ['波の音を聞くと、心が穏やかになります。', '海の歌で、疲れた心を癒してあげますね。'],
-        tw: ['聽著浪聲，心就會平靜下來。', '讓我用大海的歌聲撫慰您疲憊的心吧。']
-      }
-    },
-    {
-      id: 'kohana', codexNo: 41, rarity: 'N', stars: 2, element: 'fire', role: 'support',
-      owned: false, level: 1, power: 5200, seed: 38, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '마을 빵집 소녀 · 코하나', en: 'Village Baker Girl · Kohana', ja: '村のパン屋の娘 · コハナ', tw: '村裡麵包店女孩 · 小花' },
-      short: { ko: '코하나', en: 'Kohana', ja: 'コハナ', tw: '小花' },
-      bio: { ko: '신사 앞 빵집의 소녀. 갓 구운 빵 냄새로 지친 모험가들의 기운을 돋운다.', en: 'The girl from the bakery by the shrine. The smell of fresh bread lifts weary adventurers’ spirits.', ja: '神社前のパン屋の娘。焼きたての匂いで疲れた冒険者の元気を引き出す。', tw: '神社前麵包店的女兒，剛出爐的麵包香能提振疲憊冒險者的精神。' }
-    },
-    {
-      id: 'minase', codexNo: 42, rarity: 'N', stars: 2, element: 'water', role: 'support',
-      owned: false, level: 1, power: 4900, seed: 39, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '우물 지기의 아들 · 미나세', en: 'Well Keeper’s Son · Minase', ja: '井戸守の少年 · ミナセ', tw: '井守少年 · 水瀨' },
-      short: { ko: '미나세', en: 'Minase', ja: 'ミナセ', tw: '水瀨' },
-      bio: { ko: '마을 우물을 지키는 소년. 맑은 물을 길어 와 모두의 갈증을 달랜다.', en: 'A boy who keeps the village well. He draws clear water to quench everyone’s thirst.', ja: '村の井戸を守る少年。澄んだ水を汲んで皆の渇きを癒す。', tw: '守護村中水井的少年，汲來清澈之水為眾人解渴。' }
-    },
-    {
-      id: 'fuki', codexNo: 43, rarity: 'N', stars: 2, element: 'wind', role: 'attacker',
-      owned: false, level: 1, power: 4600, seed: 40, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '신사 마당 청소부 · 후키', en: 'Shrine Grounds Sweeper · Fuki', ja: '神社の庭師見習い · フキ', tw: '神社庭院見習 · 吹' },
-      short: { ko: '후키', en: 'Fuki', ja: 'フキ', tw: '吹' },
-      bio: { ko: '새벽마다 신사 마당을 쓸어 모으는 아이. 낙엽을 몰아내는 솜씨는 제법이다.', en: 'A child who sweeps the shrine grounds at dawn. Their knack for driving out fallen leaves is something to see.', ja: '夜明けごとに神社の庭を掃く子。落ち葉を追い払う腕前はなかなかだ。', tw: '每晨打掃神社庭院的孩童，掃落葉的身手相當了得。' }
-    },
-    {
-      id: 'hina', codexNo: 44, rarity: 'N', stars: 2, element: 'light', role: 'support',
-      owned: false, level: 1, power: 4400, seed: 41, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '제등 행렬의 소녀 · 히나', en: 'Lantern Parade Girl · Hina', ja: '灯籠行列の少女 · ヒナ', tw: '提燈遊行少女 · 雛' },
-      short: { ko: '히나', en: 'Hina', ja: 'ヒナ', tw: '雛' },
-      bio: { ko: '축제의 제등 행렬을 앞장서는 소녀. 등불 하나로 어둔 길을 환하게 밝힌다.', en: 'The girl who leads the festival lantern parade. One small flame lights a dark road bright.', ja: '祭りの灯籠行列の先頭を行く少女。ひとつの灯りで暗い道を明るく照らす。', tw: '走在祭典提燈遊行前方的少女，以一盞燈照亮幽暗道路。' }
-    },
-    {
-      id: 'yoi', codexNo: 45, rarity: 'N', stars: 2, element: 'dark', role: 'support',
-      owned: false, level: 1, power: 4200, seed: 42, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '밤시장 상인 · 요이', en: 'Night Market Merchant · Yoi', ja: '夜市場の商人 · ヨイ', tw: '夜市商人 · 宵' },
-      short: { ko: '요이', en: 'Yoi', ja: 'ヨイ', tw: '宵' },
-      bio: { ko: '밤시장을 떠도는 상인. 시세를 읽는 눈은 대단하지만 정작 싸움은 서툴다.', en: 'A merchant who wanders the night market. His eye for prices is sharp, though he is clumsy in a fight.', ja: '夜市場を渡り歩く商人。相場を見る目は確かだが、戦いは苦手だ。', tw: '遊走夜市的商人，看行情的眼光銳利，打起架來卻笨拙。' }
-    },
-    {
-      id: 'komachi', codexNo: 46, rarity: 'N', stars: 2, element: 'fire', role: 'healer',
-      owned: false, level: 1, power: 4100, seed: 43, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '여관 일손 · 코마치', en: 'Inn Helper · Komachi', ja: '宿屋の手伝い · コマチ', tw: '旅店幫手 · 小町' },
-      short: { ko: '코마치', en: 'Komachi', ja: 'コマチ', tw: '小町' },
-      bio: { ko: '역참 여관의 일손. 따뜻한 국물 한 그릇으로 지친 몸을 녹여 준다.', en: 'A hand at the post-town inn. A warm bowl of soup thaws a weary traveler right through.', ja: '宿場の宿屋の手伝い。温かい汁物一杯で疲れた体を温める。', tw: '驛站旅店的幫手，一碗熱湯便能暖透疲憊身軀。' }
-    },
-    {
-      id: 'chiyo', codexNo: 47, rarity: 'N', stars: 2, element: 'water', role: 'attacker',
-      owned: false, level: 1, power: 4000, seed: 44, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '강가의 뱃사공 · 치요', en: 'Riverside Ferryman · Chiyo', ja: '川辺の渡し守 · チヨ', tw: '河畔船夫 · 千代' },
-      short: { ko: '치요', en: 'Chiyo', ja: 'チヨ', tw: '千代' },
-      bio: { ko: '강나루를 오가는 뱃사공. 물살을 읽는 노질이 여간 능숙하지 않다.', en: 'A ferryman on the river crossing. His oar reads the current better than most.', ja: '川の渡し場を行き来する船頭。流れを読む櫂さばきは並ではない。', tw: '往返河渡的船夫，讀水划槳的本事可不一般。' }
-    },
-    {
-      id: 'yuzu', codexNo: 48, rarity: 'N', stars: 2, element: 'wind', role: 'support',
-      owned: false, level: 1, power: 3900, seed: 45, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '산길의 행상인 · 유즈', en: 'Mountain Peddler · Yuzu', ja: '山道の行商人 · ユズ', tw: '山路行商 · 柚' },
-      short: { ko: '유즈', en: 'Yuzu', ja: 'ユズ', tw: '柚' },
-      bio: { ko: '산길을 오르는 행상인. 등짐에는 늘 누군가를 위한 약초가 들어 있다.', en: 'A peddler who climbs the mountain paths. There is always an herb for someone in her pack.', ja: '山道を登る行商人。背負い籠にはいつも誰かのための薬草が入っている。', tw: '登山路的行商，背簍裡總裝著為某人準備的藥草。' }
-    },
-    {
-      id: 'kotori', codexNo: 49, rarity: 'N', stars: 2, element: 'light', role: 'archer',
-      owned: false, level: 1, power: 3800, seed: 46, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '마을 전령 · 코토리', en: 'Village Courier · Kotori', ja: '村の伝令使い · コトリ', tw: '村莊傳令 · 小鳥' },
-      short: { ko: '코토리', en: 'Kotori', ja: 'コトリ', tw: '小鳥' },
-      bio: { ko: '마을 소식을 전하는 전령. 빠른 발과 정확한 활솜씨를 함께 갖췄다.', en: 'A courier who carries village news. Quick of foot and true of aim.', ja: '村の知らせを運ぶ伝令使い。足の速さと弓の正確さを併せ持つ。', tw: '傳遞村莊消息的傳令，腳程飛快、箭術精準。' }
-    },
-    {
-      id: 'kuma', codexNo: 50, rarity: 'N', stars: 2, element: 'dark', role: 'tank',
-      owned: false, level: 1, power: 3600, seed: 47, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '산채 요리사 · 쿠마', en: 'Mountain Cook · Kuma', ja: '山の料理人 · クマ', tw: '山林廚師 · 熊' },
-      short: { ko: '쿠마', en: 'Kuma', ja: 'クマ', tw: '熊' },
-      bio: { ko: '산장에서 국을 끓이는 요리사. 웬만한 공격에는 끄떡도 하지 않는다.', en: 'A cook who ladles stew at the mountain lodge. Ordinary blows barely make him flinch.', ja: '山小屋で鍋を振るう料理人。並の攻撃ではびくともしない。', tw: '在山屋煮湯的廚師，尋常攻擊動搖不了他。' }
-    },
-    {
-      id: 'shion', codexNo: 51, rarity: 'N', stars: 2, element: 'wind', role: 'attacker',
-      owned: false, level: 1, power: 3500, seed: 48, artMode: 'illustration',
-      portrait: null, cardArt: null,
-      names: { ko: '떠돌이 신동 · 시온', en: 'Wandering Prodigy · Shion', ja: '旅の神童 · シオン', tw: '旅之神童 · 詩音' },
-      short: { ko: '시온', en: 'Shion', ja: 'シオン', tw: '詩音' },
-      bio: { ko: '신사에서 신사로 떠도는 소년. 검을 쥐면 어른도 놀랄 만큼 날카롭다.', en: 'A boy who wanders from shrine to shrine. Put a blade in his hand and even adults are startled.', ja: '神社から神社へ旅する少年。剣を握れば大人も驚くほど鋭い。', tw: '自神社漂流至神社的少年，握起刀來鋒利得令大人也吃驚。' }
+    "lines": {
+      "ko": [
+        "이 밭은 내가 지킬 거야!",
+        "오늘도 좋은 수확이 있을 것 같아."
+      ],
+      "en": [
+        "I'm going to protect these fields!",
+        "Looks like a good harvest today too."
+      ],
+      "ja": [
+        "この畑は僕が守る！",
+        "今日もいい収穫がありそうだ。"
+      ],
+      "tw": [
+        "這片田就由我來守護！",
+        "今天好像也會有好收成。"
+      ]
     }
-  ];
+  },
+  {
+    "id": "char_02",
+    "code": "char_02",
+    "codexNo": 2,
+    "rarity": "SR",
+    "stars": 5,
+    "element": "light",
+    "role": "healer",
+    "owned": false,
+    "level": 1,
+    "power": 19460,
+    "seed": 1,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_02.webp",
+    "cardArt": "assets/heroes/sd/char_02.webp",
+    "sdSprite": "assets/heroes/sd/char_02.webp",
+    "names": {
+      "ko": "마을 소녀",
+      "en": "Village Girl",
+      "ja": "村の少女",
+      "tw": "村莊少女"
+    },
+    "short": {
+      "ko": "마을 소녀",
+      "en": "Village Girl",
+      "ja": "村の少女",
+      "tw": "村莊少女"
+    },
+    "bio": {
+      "ko": "꽃바구니를 든 마을의 꽃집 소녀. 지친 여행자에게 향기 가득한 꽃 한 다발을 건넨다.",
+      "en": "The village florist with a basket of blossoms. She hands weary travelers a fragrant bouquet to lift their spirits.",
+      "ja": "花籠を抱えた村の花屋の少女。疲れた旅人に香り豊かな花束を手渡す。",
+      "tw": "提著花籃的村莊花店少女，會送疲憊的旅人一束芬芳的花。"
+    }
+  },
+  {
+    "id": "char_03",
+    "code": "char_03",
+    "codexNo": 3,
+    "rarity": "UR",
+    "stars": 7,
+    "element": "wind",
+    "role": "attacker",
+    "owned": true,
+    "level": 58,
+    "power": 27600,
+    "seed": 2,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_03.webp",
+    "cardArt": "assets/heroes/sd/char_03.webp",
+    "sdSprite": "assets/heroes/sd/char_03.webp",
+    "names": {
+      "ko": "떠돌이 검사",
+      "en": "Wandering Swordsman",
+      "ja": "流れの剣士",
+      "tw": "流浪劍士"
+    },
+    "short": {
+      "ko": "떠돌이 검사",
+      "en": "Wandering Blade",
+      "ja": "流れの剣士",
+      "tw": "流浪劍士"
+    },
+    "bio": {
+      "ko": "정처 없이 떠도는 무사. 바람처럼 나타나 검 한 번으로 재앙의 씨앗을 베어 낸다.",
+      "en": "A masterless swordsman who drifts from town to town. He appears like the wind and cuts down calamity with a single stroke.",
+      "ja": "あてもなく旅する浪人。風のように現れ、一閃で災いの種を断ち切る。",
+      "tw": "居無定所的浪人劍客，如風般現身，以一閃斬斷災厄之根。"
+    },
+    "lines": {
+      "ko": [
+        "검끝에 바람이 머물면, 베어야 할 것이 보이지요.",
+        "정처 없는 길이라도 함께라면 나쁘지 않네요."
+      ],
+      "en": [
+        "When the wind settles on my blade, I see what must be cut.",
+        "Even a road with no destination is not so bad together."
+      ],
+      "ja": [
+        "刃先に風が宿れば、斬るべきものが見えてくる。",
+        "あてのない旅も、共になら悪くない。"
+      ],
+      "tw": [
+        "當風停於劍尖，該斬之物便清晰可見。",
+        "即使前路無定，有你在旁也不壞。"
+      ]
+    }
+  },
+  {
+    "id": "char_04",
+    "code": "char_04",
+    "codexNo": 4,
+    "rarity": "SSR",
+    "stars": 6,
+    "element": "light",
+    "role": "healer",
+    "owned": true,
+    "level": 55,
+    "power": 26800,
+    "seed": 3,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_04.webp",
+    "cardArt": "assets/heroes/sd/char_04.webp",
+    "sdSprite": "assets/heroes/sd/char_04.webp",
+    "names": {
+      "ko": "견습 무녀",
+      "en": "Apprentice Miko",
+      "ja": "見習い巫女",
+      "tw": "見習巫女"
+    },
+    "short": {
+      "ko": "견습 무녀",
+      "en": "Apprentice Miko",
+      "ja": "見習い巫女",
+      "tw": "見習巫女"
+    },
+    "bio": {
+      "ko": "신사의 견습 무녀. 부족한 실력이지만 정성이 담긴 기도로 아군의 상처를 감싼다.",
+      "en": "An apprentice shrine maiden. Still learning, yet her heartfelt prayers gently mend her allies' wounds.",
+      "ja": "神社の見習い巫女。未熟だが真心のこもった祈りで仲間の傷を包み癒やす。",
+      "tw": "神社的見習巫女，雖尚不純熟，仍以誠心的祈禱包覆並治癒同伴的傷口。"
+    },
+    "lines": {
+      "ko": [
+        "아직 배우는 중이지만… 정성껏 기도해 볼게요!",
+        "부적을 잘 그렸는지 봐 주세요."
+      ],
+      "en": [
+        "I'm still learning, but… I'll pray with all my heart!",
+        "Would you look at the talisman I drew?"
+      ],
+      "ja": [
+        "まだ勉強中ですけど…心を込めてお祈りします！",
+        "お札、上手に描けていますか？"
+      ],
+      "tw": [
+        "雖然還在學習…但我會用心祈禱的！",
+        "幫我看看這張符畫得好不好？"
+      ]
+    }
+  },
+  {
+    "id": "char_05",
+    "code": "char_05",
+    "codexNo": 5,
+    "rarity": "SSR",
+    "stars": 6,
+    "element": "dark",
+    "role": "assassin",
+    "owned": true,
+    "level": 54,
+    "power": 26200,
+    "seed": 4,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_05.webp",
+    "cardArt": "assets/heroes/sd/char_05.webp",
+    "sdSprite": "assets/heroes/sd/char_05.webp",
+    "names": {
+      "ko": "성인 닌자",
+      "en": "Master Ninja",
+      "ja": "熟練の忍",
+      "tw": "資深忍者"
+    },
+    "short": {
+      "ko": "성인 닌자",
+      "en": "Master Ninja",
+      "ja": "熟練の忍",
+      "tw": "資深忍者"
+    },
+    "bio": {
+      "ko": "그림자 속을 걷는 베테랑 닌자. 소리도 남기지 않고 표적의 숨통을 끊는다.",
+      "en": "A veteran ninja who walks in shadow. He slips past every guard without a sound and ends the target in one breath.",
+      "ja": "影の中を歩く熟練の忍。音も残さず標的に忍び寄り、息の根を止める。",
+      "tw": "行走於暗影中的資深忍者，不留聲息地接近目標，一擊奪走呼吸。"
+    },
+    "lines": {
+      "ko": [
+        "소리 없는 발걸음이 제 자랑이지요.",
+        "그림자 속에 있으면 마음이 편안합니다."
+      ],
+      "en": [
+        "Silent steps are my pride.",
+        "In the shadows, my mind is at ease."
+      ],
+      "ja": [
+        "音のない足取りが自慢です。",
+        "影の中にいると心が落ち着く。"
+      ],
+      "tw": [
+        "無聲的腳步是我的驕傲。",
+        "待在暗影之中，心反而平靜。"
+      ]
+    }
+  },
+  {
+    "id": "yukihime",
+    "code": "char_06",
+    "codexNo": 6,
+    "rarity": "UR",
+    "stars": 7,
+    "element": "fire",
+    "role": "mage",
+    "owned": true,
+    "level": 60,
+    "power": 28400,
+    "seed": 5,
+    "artMode": "illustration",
+    "portrait": "assets/heroes/yukihime.webp",
+    "cardArt": "assets/heroes/yukihime.webp",
+    "sdSprite": "assets/heroes/sd/char_06.webp",
+    "names": {
+      "ko": "여우귀 무녀 유키히메",
+      "en": "Yukihime the Fox-Eared Miko",
+      "ja": "狐耳の巫女 ユキヒメ",
+      "tw": "狐耳巫女 雪姬"
+    },
+    "short": {
+      "ko": "여우귀 무녀 유키히메",
+      "en": "Yukihime",
+      "ja": "狐耳の巫女 ユキヒメ",
+      "tw": "狐耳巫女 雪姬"
+    },
+    "bio": {
+      "ko": "여우의 귀를 지닌 신사의 무녀. 하얀 여우불을 불러 겨울 밤의 사악함을 태워 버린다.",
+      "en": "Fox-eared miko of the winter shrine. She summons pale foxfire to burn away the malice of the winter night.",
+      "ja": "狐の耳を持つ神社の巫女。白い狐火を呼び、冬の夜の邪気を焼き払う。",
+      "tw": "擁有狐耳的冬季神社巫女，召喚白色狐火燒盡冬夜的邪惡。"
+    },
+    "lines": {
+      "ko": [
+        "눈이 내려요… 오늘 신사는 유난히 조용하네요.",
+        "여우불이 길을 밝혀 주고 있어요. 따라오실래요?"
+      ],
+      "en": [
+        "Snow is falling… the shrine is unusually quiet tonight.",
+        "The foxfire is lighting the path. Will you follow me?"
+      ],
+      "ja": [
+        "雪が降っています…今夜の神社はひときわ静かですね。",
+        "狐火が道を照らしています。ついて来られますか？"
+      ],
+      "tw": [
+        "下雪了呢…今晚的神社格外安靜。",
+        "狐火正照亮著道路，要一起來嗎？"
+      ]
+    }
+  },
+  {
+    "id": "char_07",
+    "code": "char_07",
+    "codexNo": 7,
+    "rarity": "SR",
+    "stars": 5,
+    "element": "wind",
+    "role": "attacker",
+    "owned": true,
+    "level": 49,
+    "power": 23800,
+    "seed": 6,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_07.webp",
+    "cardArt": "assets/heroes/sd/char_07.webp",
+    "sdSprite": "assets/heroes/sd/char_07.webp",
+    "names": {
+      "ko": "시바견 전사",
+      "en": "Shiba Warrior",
+      "ja": "柴犬の戦士",
+      "tw": "柴犬戰士"
+    },
+    "short": {
+      "ko": "시바견 전사",
+      "en": "Shiba Warrior",
+      "ja": "柴犬の戦士",
+      "tw": "柴犬戰士"
+    },
+    "bio": {
+      "ko": "충직한 시바견 전사. 주인이 어디에 있든 냄새를 따라 달려가 검을 뽑는다.",
+      "en": "A loyal shiba warrior. Wherever his master may be, he catches the scent, dashes to their side, and draws his blade.",
+      "ja": "忠実な柴犬の戦士。主がどこにいようと匂いを辿って駆けつけ、刀を抜く。",
+      "tw": "忠誠的柴犬戰士，無論主人在何方，都會循著氣味奔去並拔劍相助。"
+    },
+    "lines": {
+      "ko": [
+        "주인님 냄새가 나는 쪽으로 간다!",
+        "멍! …아니, 출전 준비 완료다."
+      ],
+      "en": [
+        "I go where my master's scent leads!",
+        "Woof! …I mean, ready for battle."
+      ],
+      "ja": [
+        "ご主人の匂いがする方へ行く！",
+        "ワン！…いや、出陣準備完了だ。"
+      ],
+      "tw": [
+        "主人氣味的方向，就是我要去的地方！",
+        "汪！…不對，是出戰準備完成。"
+      ]
+    }
+  },
+  {
+    "id": "char_08",
+    "code": "char_08",
+    "codexNo": 8,
+    "rarity": "SR",
+    "stars": 5,
+    "element": "dark",
+    "role": "assassin",
+    "owned": false,
+    "level": 1,
+    "power": 17240,
+    "seed": 7,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_08.webp",
+    "cardArt": "assets/heroes/sd/char_08.webp",
+    "sdSprite": "assets/heroes/sd/char_08.webp",
+    "names": {
+      "ko": "고양이 도둑",
+      "en": "Cat Thief",
+      "ja": "猫の怪盗",
+      "tw": "貓咪盜賊"
+    },
+    "short": {
+      "ko": "고양이 도둑",
+      "en": "Cat Thief",
+      "ja": "猫の怪盗",
+      "tw": "貓咪盜賊"
+    },
+    "bio": {
+      "ko": "살금살금 담을 넘는 고양이 도둑. 발소리 없는 발놀림으로 귀한 보물을 챙긴다.",
+      "en": "A cat thief who slips over walls without a sound. Silent paws carry off precious treasures before anyone notices.",
+      "ja": "音もなく塀を越える猫の盗賊。忍び足で貴重な宝を持ち去る。",
+      "tw": "悄無聲息翻牆的貓咪盜賊，以無聲步伐帶走珍貴寶物。"
+    }
+  },
+  {
+    "id": "char_09",
+    "code": "char_09",
+    "codexNo": 9,
+    "rarity": "SR",
+    "stars": 5,
+    "element": "wind",
+    "role": "archer",
+    "owned": true,
+    "level": 48,
+    "power": 23400,
+    "seed": 8,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_09.webp",
+    "cardArt": "assets/heroes/sd/char_09.webp",
+    "sdSprite": "assets/heroes/sd/char_09.webp",
+    "names": {
+      "ko": "토끼 궁수",
+      "en": "Rabbit Archer",
+      "ja": "兎の弓兵",
+      "tw": "兔子弓手"
+    },
+    "short": {
+      "ko": "토끼 궁수",
+      "en": "Rabbit Archer",
+      "ja": "兎の弓兵",
+      "tw": "兔子弓手"
+    },
+    "bio": {
+      "ko": "긴 귀를 쫑긋 세운 토끼 궁수. 깃털처럼 가벼운 화살로 멀리 있는 적을 꿰뚫는다.",
+      "en": "A rabbit archer with ears pricked high. Her feather-light arrows pierce distant foes with ease.",
+      "ja": "耳をぴんと立てた兎の弓兵。羽のように軽い矢で遠くの敵を射抜く。",
+      "tw": "豎起長耳的兔子弓手，以輕如羽毛的箭矢射穿遠處的敵人。"
+    },
+    "lines": {
+      "ko": [
+        "귀가 떨리면 바람이 바뀐다는 뜻이에요.",
+        "한 발로도 충분해요."
+      ],
+      "en": [
+        "When my ears twitch, the wind is shifting.",
+        "One arrow is enough."
+      ],
+      "ja": [
+        "耳がぴくっとしたら、風向きが変わる合図です。",
+        "一矢で十分です。"
+      ],
+      "tw": [
+        "耳朵一抖，就代表風向變了。",
+        "一箭就足夠了。"
+      ]
+    }
+  },
+  {
+    "id": "char_10",
+    "code": "char_10",
+    "codexNo": 10,
+    "rarity": "R",
+    "stars": 4,
+    "element": "wind",
+    "role": "support",
+    "owned": true,
+    "level": 42,
+    "power": 20600,
+    "seed": 9,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_10.webp",
+    "cardArt": "assets/heroes/sd/char_10.webp",
+    "sdSprite": "assets/heroes/sd/char_10.webp",
+    "names": {
+      "ko": "너구리 상인",
+      "en": "Tanuki Merchant",
+      "ja": "狸の商人",
+      "tw": "狸貓商人"
+    },
+    "short": {
+      "ko": "너구리 상인",
+      "en": "Tanuki Merchant",
+      "ja": "狸の商人",
+      "tw": "狸貓商人"
+    },
+    "bio": {
+      "ko": "보따리에 온갖 물건을 실은 너구리 상인. 장사 수완으로 아군의 여비를 불려 준다.",
+      "en": "A tanuki merchant with a pack full of wares. His shrewd bargaining swells his allies' travel funds.",
+      "ja": "荷物にありとあらゆる品を積んだ狸の商人。商才で仲間の旅費を増やしてくれる。",
+      "tw": "行囊裡裝滿貨物的狸貓商人，憑著做生意的手腕為同伴增加旅費。"
+    },
+    "lines": {
+      "ko": [
+        "흥정은 내가 제일이지요!",
+        "좋은 물건, 공정한 가격!"
+      ],
+      "en": [
+        "Bargaining? No one beats me!",
+        "Good wares, fair prices!"
+      ],
+      "ja": [
+        "値切り交渉なら任せてください！",
+        "いい品を、公正な値段で！"
+      ],
+      "tw": [
+        "講價我最在行！",
+        "好貨，公道價！"
+      ]
+    }
+  },
+  {
+    "id": "char_11",
+    "code": "char_11",
+    "codexNo": 11,
+    "rarity": "R",
+    "stars": 4,
+    "element": "fire",
+    "role": "mage",
+    "owned": false,
+    "level": 1,
+    "power": 16130,
+    "seed": 10,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_11.webp",
+    "cardArt": "assets/heroes/sd/char_11.webp",
+    "sdSprite": "assets/heroes/sd/char_11.webp",
+    "names": {
+      "ko": "여우 새끼",
+      "en": "Fox Cub",
+      "ja": "子狐",
+      "tw": "小狐狸"
+    },
+    "short": {
+      "ko": "여우 새끼",
+      "en": "Fox Cub",
+      "ja": "子狐",
+      "tw": "小狐狸"
+    },
+    "bio": {
+      "ko": "꾀가 많은 아기 여우. 작은 입에서 뿜어내는 푸른 불꽃으로 어른을 놀라게 한다.",
+      "en": "A clever little fox cub. The tiny blue flames he puffs out startle even grown warriors.",
+      "ja": "いたずら好きな子狐。小さな口から吹く青い炎で大人も驚かせる。",
+      "tw": "古靈精怪的小狐狸，從小小嘴裡吹出的藍焰令大人也吃驚。"
+    }
+  },
+  {
+    "id": "char_12",
+    "code": "char_12",
+    "codexNo": 12,
+    "rarity": "SR",
+    "stars": 5,
+    "element": "water",
+    "role": "tank",
+    "owned": false,
+    "level": 1,
+    "power": 19760,
+    "seed": 11,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_12.webp",
+    "cardArt": "assets/heroes/sd/char_12.webp",
+    "sdSprite": "assets/heroes/sd/char_12.webp",
+    "names": {
+      "ko": "카파",
+      "en": "Kappa",
+      "ja": "河童",
+      "tw": "河童"
+    },
+    "short": {
+      "ko": "카파",
+      "en": "Kappa",
+      "ja": "河童",
+      "tw": "河童"
+    },
+    "bio": {
+      "ko": "연못에 사는 물의 요괴 카파. 머리 위 접시에 물이 마르지만 않으면 누구에게도 지지 않는다.",
+      "en": "A kappa of the pond. As long as the dish on his head stays wet, no foe can push him back.",
+      "ja": "沼に住む水の妖怪河童。頭の皿の水が乾かぬ限り、誰にも負けない。",
+      "tw": "住在池塘的水妖河童，只要頭上的水盤不乾，就絕不會輸給任何人。"
+    }
+  },
+  {
+    "id": "char_13",
+    "code": "char_13",
+    "codexNo": 13,
+    "rarity": "SR",
+    "stars": 5,
+    "element": "fire",
+    "role": "attacker",
+    "owned": false,
+    "level": 1,
+    "power": 19390,
+    "seed": 12,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_13.webp",
+    "cardArt": "assets/heroes/sd/char_13.webp",
+    "sdSprite": "assets/heroes/sd/char_13.webp",
+    "names": {
+      "ko": "작은 오니",
+      "en": "Little Oni",
+      "ja": "小鬼",
+      "tw": "小鬼"
+    },
+    "short": {
+      "ko": "작은 오니",
+      "en": "Little Oni",
+      "ja": "小鬼",
+      "tw": "小鬼"
+    },
+    "bio": {
+      "ko": "뿔이 자란 작은 오니. 장난기가 많지만 한 번 흥분하면 커다란 봉을 휘두른다.",
+      "en": "A little oni with budding horns. Playful at heart, yet once riled he swings his great iron club.",
+      "ja": "角が生え始めた小鬼。いたずら好きだが、一度熱くなると大きな金棒を振り回す。",
+      "tw": "長出小角的紅鬼，平常愛惡作劇，一旦激動便會揮起大鐵棒。"
+    }
+  },
+  {
+    "id": "char_14",
+    "code": "char_14",
+    "codexNo": 14,
+    "rarity": "R",
+    "stars": 4,
+    "element": "dark",
+    "role": "mage",
+    "owned": false,
+    "level": 1,
+    "power": 15020,
+    "seed": 13,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_14.webp",
+    "cardArt": "assets/heroes/sd/char_14.webp",
+    "sdSprite": "assets/heroes/sd/char_14.webp",
+    "names": {
+      "ko": "카라카사",
+      "en": "Karakasa",
+      "ja": "唐傘お化け",
+      "tw": "唐傘妖怪"
+    },
+    "short": {
+      "ko": "카라카사",
+      "en": "Karakasa",
+      "ja": "唐傘お化け",
+      "tw": "唐傘妖怪"
+    },
+    "bio": {
+      "ko": "버려진 우산이 깨어난 요괴. 기묘한 바람을 일으켜 적의 발을 묶는다.",
+      "en": "A yokai born from an abandoned umbrella. He whips up eerie winds that snare his enemies' feet.",
+      "ja": "捨てられた傘が目覚めた妖怪。奇妙な風を起こして敵の足を絡め取る。",
+      "tw": "由被丟棄的傘甦醒而成的妖怪，掀起怪異的風絆住敵人雙腳。"
+    }
+  },
+  {
+    "id": "char_15",
+    "code": "char_15",
+    "codexNo": 15,
+    "rarity": "R",
+    "stars": 4,
+    "element": "fire",
+    "role": "mage",
+    "owned": false,
+    "level": 1,
+    "power": 14650,
+    "seed": 14,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_15.webp",
+    "cardArt": "assets/heroes/sd/char_15.webp",
+    "sdSprite": "assets/heroes/sd/char_15.webp",
+    "names": {
+      "ko": "등불 요괴",
+      "en": "Lantern Yokai",
+      "ja": "提灯お化け",
+      "tw": "燈籠妖怪"
+    },
+    "short": {
+      "ko": "등불 요괴",
+      "en": "Lantern Yokai",
+      "ja": "提灯お化け",
+      "tw": "燈籠妖怪"
+    },
+    "bio": {
+      "ko": "빛을 잃지 않는 등불 요괴. 도깨비불을 잔뜩 머금어 어둠 속을 환하게 밝힌다.",
+      "en": "A lantern yokai whose flame never dies. Full of spirit fire, he lights up the dark for his allies.",
+      "ja": "消えない灯を宿した提灯お化け。鬼火をたっぷり蓄え、闇を明るく照らす。",
+      "tw": "燈火永不熄滅的燈籠妖怪，蘊藏滿滿鬼火，照亮黑暗。"
+    }
+  },
+  {
+    "id": "char_16",
+    "code": "char_16",
+    "codexNo": 16,
+    "rarity": "R",
+    "stars": 4,
+    "element": "wind",
+    "role": "tank",
+    "owned": false,
+    "level": 1,
+    "power": 14280,
+    "seed": 15,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_16.webp",
+    "cardArt": "assets/heroes/sd/char_16.webp",
+    "sdSprite": "assets/heroes/sd/char_16.webp",
+    "names": {
+      "ko": "타누키",
+      "en": "Tanuki",
+      "ja": "狸",
+      "tw": "狸貓"
+    },
+    "short": {
+      "ko": "타누키",
+      "en": "Tanuki",
+      "ja": "狸",
+      "tw": "狸貓"
+    },
+    "bio": {
+      "ko": "배가 볼록한 타누키. 도톰한 살갗으로 공격을 받아 내며 느긋하게 웃는다.",
+      "en": "A round-bellied tanuki. He takes blows on his thick hide and just laughs it off.",
+      "ja": "ぽっこりお腹の狸。分厚い体で攻撃を受け止め、のんびり笑う。",
+      "tw": "挺著圓滾滾肚子的狸貓，以厚實身軀擋下攻擊，仍慢條斯理地笑。"
+    }
+  },
+  {
+    "id": "char_17",
+    "code": "char_17",
+    "codexNo": 17,
+    "rarity": "R",
+    "stars": 4,
+    "element": "fire",
+    "role": "attacker",
+    "owned": false,
+    "level": 1,
+    "power": 13910,
+    "seed": 16,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_17.webp",
+    "cardArt": "assets/heroes/sd/char_17.webp",
+    "sdSprite": "assets/heroes/sd/char_17.webp",
+    "names": {
+      "ko": "멧돼지 전사",
+      "en": "Boar Warrior",
+      "ja": "猪の戦士",
+      "tw": "野豬戰士"
+    },
+    "short": {
+      "ko": "멧돼지 전사",
+      "en": "Boar Warrior",
+      "ja": "猪の戦士",
+      "tw": "野豬戰士"
+    },
+    "bio": {
+      "ko": "앞만 보고 돌진하는 멧돼지 전사. 뿔처럼 뻗은 창으로 적진을 한 줄로 뚫는다.",
+      "en": "A boar warrior who charges straight ahead. His tusk-like spear punches a clean line through the enemy ranks.",
+      "ja": "ただ真っすぐ突き進む猪の戦士。牙のように伸びた槍で敵陣を一文字に貫く。",
+      "tw": "只顧向前衝鋒的野豬戰士，以如獠牙般伸出的長槍貫穿敵陣。"
+    }
+  },
+  {
+    "id": "char_18",
+    "code": "char_18",
+    "codexNo": 18,
+    "rarity": "SSR",
+    "stars": 6,
+    "element": "light",
+    "role": "healer",
+    "owned": true,
+    "level": 52,
+    "power": 25900,
+    "seed": 17,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_18.webp",
+    "cardArt": "assets/heroes/sd/char_18.webp",
+    "sdSprite": "assets/heroes/sd/char_18.webp",
+    "names": {
+      "ko": "사슴 무녀",
+      "en": "Deer Miko",
+      "ja": "鹿の巫女",
+      "tw": "鹿之巫女"
+    },
+    "short": {
+      "ko": "사슴 무녀",
+      "en": "Deer Miko",
+      "ja": "鹿の巫女",
+      "tw": "鹿之巫女"
+    },
+    "bio": {
+      "ko": "뿔을 지닌 사슴 무녀. 종을 흔들어 숲의 축복을 불러내고 상처를 치유한다.",
+      "en": "A deer miko crowned with antlers. With a ring of her bells she calls the forest's blessing to heal her allies.",
+      "ja": "角を授かった鹿の巫女。鈴を鳴らして森の祝福を呼び、傷を癒やす。",
+      "tw": "長著鹿角的鹿之巫女，搖響鈴鐺喚來森林的祝福並治癒傷痛。"
+    },
+    "lines": {
+      "ko": [
+        "숲의 종소리가 들리나요? 축복을 드릴게요.",
+        "사슴의 뿔은 숲이 내린 선물이에요."
+      ],
+      "en": [
+        "Do you hear the forest bells? Let me give you a blessing.",
+        "These antlers are a gift from the forest."
+      ],
+      "ja": [
+        "森の鐘の音が聞こえますか？祝福を授けましょう。",
+        "鹿の角は森からの贈り物なのです。"
+      ],
+      "tw": [
+        "聽見森林的鈴聲了嗎？讓我為你祝福。",
+        "鹿角是森林賜予的禮物。"
+      ]
+    }
+  },
+  {
+    "id": "char_19",
+    "code": "char_19",
+    "codexNo": 19,
+    "rarity": "SR",
+    "stars": 5,
+    "element": "wind",
+    "role": "attacker",
+    "owned": false,
+    "level": 1,
+    "power": 17170,
+    "seed": 18,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_19.webp",
+    "cardArt": "assets/heroes/sd/char_19.webp",
+    "sdSprite": "assets/heroes/sd/char_19.webp",
+    "names": {
+      "ko": "원숭이 무술가",
+      "en": "Monkey Martial Artist",
+      "ja": "猿の武術家",
+      "tw": "猴子武術家"
+    },
+    "short": {
+      "ko": "원숭이 무술가",
+      "en": "Monkey Martial Artist",
+      "ja": "猿の武術家",
+      "tw": "猴子武術家"
+    },
+    "bio": {
+      "ko": "산을 누비며 익힌 원숭이 무술가. 긴 막대기를 자유자재로 돌려 적을 떨쳐 낸다.",
+      "en": "A monkey martial artist trained on the mountain peaks. He whirls his long staff with dazzling speed.",
+      "ja": "山で腕を磨いた猿の武術家。長い棒を自在に操り敵を払いのける。",
+      "tw": "在山巒間磨練武藝的猴子武術家，隨心所欲地旋轉長棍掃開敵人。"
+    }
+  },
+  {
+    "id": "char_20",
+    "code": "char_20",
+    "codexNo": 20,
+    "rarity": "R",
+    "stars": 4,
+    "element": "water",
+    "role": "tank",
+    "owned": false,
+    "level": 1,
+    "power": 12800,
+    "seed": 19,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_20.webp",
+    "cardArt": "assets/heroes/sd/char_20.webp",
+    "sdSprite": "assets/heroes/sd/char_20.webp",
+    "names": {
+      "ko": "두꺼비 승려",
+      "en": "Toad Monk",
+      "ja": "蛙の僧侶",
+      "tw": "蟾蜍僧人"
+    },
+    "short": {
+      "ko": "두꺼비 승려",
+      "en": "Toad Monk",
+      "ja": "蛙の僧侶",
+      "tw": "蟾蜍僧人"
+    },
+    "bio": {
+      "ko": "느긋한 두꺼비 승려. 묵직한 지팡이와 두꺼운 배로 동료를 지켜 낸다.",
+      "en": "A serene toad monk. His heavy staff and sturdy belly shield his companions from harm.",
+      "ja": "のんびり屋の蛙の僧侶。重たい杖と厚いお腹で仲間を守り抜く。",
+      "tw": "悠閒的蟾蜍僧人，以沉重的錫杖和厚實的肚皮守護同伴。"
+    }
+  },
+  {
+    "id": "char_21",
+    "code": "char_21",
+    "codexNo": 21,
+    "rarity": "R",
+    "stars": 4,
+    "element": "dark",
+    "role": "assassin",
+    "owned": false,
+    "level": 1,
+    "power": 12430,
+    "seed": 20,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_21.webp",
+    "cardArt": "assets/heroes/sd/char_21.webp",
+    "sdSprite": "assets/heroes/sd/char_21.webp",
+    "names": {
+      "ko": "쥐 도둑",
+      "en": "Mouse Thief",
+      "ja": "鼠の盗賊",
+      "tw": "老鼠小偷"
+    },
+    "short": {
+      "ko": "쥐 도둑",
+      "en": "Mouse Thief",
+      "ja": "鼠の盗賊",
+      "tw": "老鼠小偷"
+    },
+    "bio": {
+      "ko": "좁은 틈도 숨숨 통과하는 쥐 도둑. 야들야들한 꼬리를 내밀어 열쇠를 훔쳐 온다.",
+      "en": "A mouse thief small enough to squeeze through any crack. His nimble tail fishes out keys and secrets alike.",
+      "ja": "狭い隙間も潜り抜ける鼠の盗賊。しなやかな尾で鍵を盗み出す。",
+      "tw": "能鑽進任何縫隙的老鼠小偷，用靈活的尾巴偷出鑰匙。"
+    }
+  },
+  {
+    "id": "char_22",
+    "code": "char_22",
+    "codexNo": 22,
+    "rarity": "SR",
+    "stars": 5,
+    "element": "wind",
+    "role": "archer",
+    "owned": false,
+    "level": 1,
+    "power": 20060,
+    "seed": 21,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_22.webp",
+    "cardArt": "assets/heroes/sd/char_22.webp",
+    "sdSprite": "assets/heroes/sd/char_22.webp",
+    "names": {
+      "ko": "참새 궁수",
+      "en": "Sparrow Archer",
+      "ja": "雀の弓兵",
+      "tw": "麻雀弓手"
+    },
+    "short": {
+      "ko": "참새 궁수",
+      "en": "Sparrow Archer",
+      "ja": "雀の弓兵",
+      "tw": "麻雀弓手"
+    },
+    "bio": {
+      "ko": "나뭇가지 사이를 자유롭게 오가는 참새 궁수. 가볍게 날아올라 적의 급소를 노린다.",
+      "en": "A sparrow archer who flits freely between branches. She leaps into the air and aims straight for her foe's weak point.",
+      "ja": "枝の間を軽やかに飛び回る雀の弓兵。宙へ舞い上がり敵の急所を狙う。",
+      "tw": "在枝椏間輕快飛躍的麻雀弓手，一躍而起瞄準敵人要害。"
+    }
+  },
+  {
+    "id": "char_23",
+    "code": "char_23",
+    "codexNo": 23,
+    "rarity": "SR",
+    "stars": 5,
+    "element": "light",
+    "role": "mage",
+    "owned": false,
+    "level": 1,
+    "power": 19690,
+    "seed": 22,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_23.webp",
+    "cardArt": "assets/heroes/sd/char_23.webp",
+    "sdSprite": "assets/heroes/sd/char_23.webp",
+    "names": {
+      "ko": "부엉이 현자",
+      "en": "Owl Sage",
+      "ja": "梟の賢者",
+      "tw": "貓頭鷹賢者"
+    },
+    "short": {
+      "ko": "부엉이 현자",
+      "en": "Owl Sage",
+      "ja": "梟の賢者",
+      "tw": "貓頭鷹賢者"
+    },
+    "bio": {
+      "ko": "밤하늘의 지식을 모은 부엉이 현자. 지팡이 끝에 별빛을 불러 적의 기세를 꺾는다.",
+      "en": "An owl sage who hoards the knowledge of the night sky. Starlight gathers at his staff to break his foes' spirit.",
+      "ja": "夜空の知識を集めた梟の賢者。杖の先に星光を呼び、敵の勢いをくじく。",
+      "tw": "蒐集夜空知識的貓頭鷹賢者，在杖尖喚來星光挫敗敵人氣勢。"
+    }
+  },
+  {
+    "id": "char_24",
+    "code": "char_24",
+    "codexNo": 24,
+    "rarity": "SR",
+    "stars": 5,
+    "element": "water",
+    "role": "attacker",
+    "owned": false,
+    "level": 1,
+    "power": 19320,
+    "seed": 23,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_24.webp",
+    "cardArt": "assets/heroes/sd/char_24.webp",
+    "sdSprite": "assets/heroes/sd/char_24.webp",
+    "names": {
+      "ko": "잉어 전사",
+      "en": "Koi Warrior",
+      "ja": "鯉の戦士",
+      "tw": "鯉魚戰士"
+    },
+    "short": {
+      "ko": "잉어 전사",
+      "en": "Koi Warrior",
+      "ja": "鯉の戦士",
+      "tw": "鯉魚戰士"
+    },
+    "bio": {
+      "ko": "물살을 가르며 뛰어오르는 잉어 전사. 유려한 창술로 강물처럼 적을 휘감는다.",
+      "en": "A koi warrior who leaps straight up the current. His flowing spearmanship wraps around enemies like a river.",
+      "ja": "流れを蹴って跳ねる鯉の戦士。流麗な槍さばきで川のように敵を包み込む。",
+      "tw": "逆流躍起的鯉魚戰士，以流暢的槍法如河水般纏住敵人。"
+    }
+  },
+  {
+    "id": "char_25",
+    "code": "char_25",
+    "codexNo": 25,
+    "rarity": "R",
+    "stars": 4,
+    "element": "fire",
+    "role": "support",
+    "owned": true,
+    "level": 40,
+    "power": 20100,
+    "seed": 24,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_25.webp",
+    "cardArt": "assets/heroes/sd/char_25.webp",
+    "sdSprite": "assets/heroes/sd/char_25.webp",
+    "names": {
+      "ko": "문어 요리사",
+      "en": "Octopus Chef",
+      "ja": "蛸の料理人",
+      "tw": "章魚廚師"
+    },
+    "short": {
+      "ko": "문어 요리사",
+      "en": "Octopus Chef",
+      "ja": "蛸の料理人",
+      "tw": "章魚廚師"
+    },
+    "bio": {
+      "ko": "여덟 팔을 놀려 요리하는 문어 요리사. 뜨끈한 해물 요리로 아군의 기운을 북돋운다.",
+      "en": "An octopus chef who cooks with all eight arms at once. His piping hot seafood dishes lift his allies' spirits.",
+      "ja": "八本の腕で料理する蛸の料理人。熱々の海鮮料理で仲間の元気を引き出す。",
+      "tw": "用八隻手腕料理的章魚廚師，以熱騰騰的海鮮料理提振同伴精神。"
+    },
+    "lines": {
+      "ko": [
+        "팔이 여덟이라 요리도 여덟 배 빠르죠!",
+        "한 입 드셔 보시겠어요?"
+      ],
+      "en": [
+        "Eight arms means I cook eight times faster!",
+        "Care to have a taste?"
+      ],
+      "ja": [
+        "腕が八本だから、料理も八倍早いですよ！",
+        "一口いかがですか？"
+      ],
+      "tw": [
+        "有八隻手，做菜也快八倍！",
+        "要不要嚐一口？"
+      ]
+    }
+  },
+  {
+    "id": "char_26",
+    "code": "char_26",
+    "codexNo": 26,
+    "rarity": "R",
+    "stars": 4,
+    "element": "water",
+    "role": "tank",
+    "owned": false,
+    "level": 1,
+    "power": 14580,
+    "seed": 25,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_26.webp",
+    "cardArt": "assets/heroes/sd/char_26.webp",
+    "sdSprite": "assets/heroes/sd/char_26.webp",
+    "names": {
+      "ko": "게 무사",
+      "en": "Crab Warrior",
+      "ja": "蟹の武者",
+      "tw": "螃蟹武士"
+    },
+    "short": {
+      "ko": "게 무사",
+      "en": "Crab Warrior",
+      "ja": "蟹の武者",
+      "tw": "螃蟹武士"
+    },
+    "bio": {
+      "ko": "단단한 껍질을 두른 게 무사. 양쪽 집게로 적의 무기를 깔끔하게 꺾어 버린다.",
+      "en": "A crab warrior clad in a hard shell. His twin pincers snap enemy weapons clean in two.",
+      "ja": "硬い甲羅をまとった蟹の武者。両の鋏で敵の武器をへし折る。",
+      "tw": "披著堅硬甲殼的螃蟹武士，用雙鉗俐落地折斷敵人的武器。"
+    }
+  },
+  {
+    "id": "char_27",
+    "code": "char_27",
+    "codexNo": 27,
+    "rarity": "UR",
+    "stars": 7,
+    "element": "light",
+    "role": "mage",
+    "owned": true,
+    "level": 56,
+    "power": 27100,
+    "seed": 26,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_27.webp",
+    "cardArt": "assets/heroes/sd/char_27.webp",
+    "sdSprite": "assets/heroes/sd/char_27.webp",
+    "names": {
+      "ko": "벚꽃 정령",
+      "en": "Cherry Blossom Spirit",
+      "ja": "桜の精霊",
+      "tw": "櫻花精靈"
+    },
+    "short": {
+      "ko": "벚꽃 정령",
+      "en": "Sakura Spirit",
+      "ja": "桜の精霊",
+      "tw": "櫻花精靈"
+    },
+    "bio": {
+      "ko": "봄바람과 함께 피어나는 벚꽃 정령. 흩날리는 꽃잎이 적의 시야를 가리고 아군을 감싼다.",
+      "en": "A cherry blossom spirit who blooms with the spring breeze. Her swirling petals blind foes and shelter allies.",
+      "ja": "春風とともに咲く桜の精霊。舞い散る花びらで敵の視界を遮り、仲間を包む。",
+      "tw": "隨春風綻放的櫻花精靈，紛飛的花瓣遮蔽敵人視線並庇護同伴。"
+    },
+    "lines": {
+      "ko": [
+        "꽃잎이 흩날리면 봄이 왔다는 거예요.",
+        "짧게 피는 꽃일수록 더욱 반짝인답니다."
+      ],
+      "en": [
+        "When the petals dance, you know spring has come.",
+        "The shorter a blossom blooms, the brighter it shines."
+      ],
+      "ja": [
+        "花びらが舞えば春が来た証です。",
+        "短く咲く花ほど、より一層輝くのですよ。"
+      ],
+      "tw": [
+        "花瓣紛飛時，就是春天來了。",
+        "越是短暫綻放的花，越顯得耀眼。"
+      ]
+    }
+  },
+  {
+    "id": "char_28",
+    "code": "char_28",
+    "codexNo": 28,
+    "rarity": "SR",
+    "stars": 5,
+    "element": "wind",
+    "role": "healer",
+    "owned": true,
+    "level": 47,
+    "power": 23100,
+    "seed": 27,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_28.webp",
+    "cardArt": "assets/heroes/sd/char_28.webp",
+    "sdSprite": "assets/heroes/sd/char_28.webp",
+    "names": {
+      "ko": "대나무 정령",
+      "en": "Bamboo Spirit",
+      "ja": "竹の精霊",
+      "tw": "竹子精靈"
+    },
+    "short": {
+      "ko": "대나무 정령",
+      "en": "Bamboo Spirit",
+      "ja": "竹の精霊",
+      "tw": "竹子精靈"
+    },
+    "bio": {
+      "ko": "대숲의 기운으로 태어난 대나무 정령. 싱그러운 바람을 불러 상처를 씻고 마음을 맑게 한다.",
+      "en": "A bamboo spirit born from the breath of the bamboo grove. She calls a crisp breeze that cleanses wounds and calms the heart.",
+      "ja": "竹薮の息吹から生まれた竹の精霊。爽やかな風を呼び、傷を洗い心を清める。",
+      "tw": "由竹林氣息誕生的竹子精靈，喚來清爽微風洗淨傷口、澄澈心靈。"
+    },
+    "lines": {
+      "ko": [
+        "대숲 바람이 참 맑죠?",
+        "이 아이는 대나무 속에 사는 작은 친구예요."
+      ],
+      "en": [
+        "The breeze in the bamboo grove is so clear, isn't it?",
+        "This little one is my friend who lives in the bamboo."
+      ],
+      "ja": [
+        "竹林の風、とても澄んでいますね。",
+        "この子は竹の中に住む小さな友達です。"
+      ],
+      "tw": [
+        "竹林裡的風很清爽吧？",
+        "這小傢伙是住在竹子裡的小小朋友。"
+      ]
+    }
+  },
+  {
+    "id": "char_29",
+    "code": "char_29",
+    "codexNo": 29,
+    "rarity": "R",
+    "stars": 4,
+    "element": "wind",
+    "role": "tank",
+    "owned": false,
+    "level": 1,
+    "power": 13470,
+    "seed": 28,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_29.webp",
+    "cardArt": "assets/heroes/sd/char_29.webp",
+    "sdSprite": "assets/heroes/sd/char_29.webp",
+    "names": {
+      "ko": "돌 정령",
+      "en": "Stone Spirit",
+      "ja": "石の精霊",
+      "tw": "石頭精靈"
+    },
+    "short": {
+      "ko": "돌 정령",
+      "en": "Stone Spirit",
+      "ja": "石の精霊",
+      "tw": "石頭精靈"
+    },
+    "bio": {
+      "ko": "오랜 세월 이끼를 뒤집어쓴 돌 정령. 굳은 몸으로 길을 막아 아군을 지켜 낸다.",
+      "en": "A stone spirit cloaked in moss after long ages. His unyielding body blocks the path to shield his allies.",
+      "ja": "長い歳月を経て苔をまとった石の精霊。固い体で道を塞ぎ仲間を守る。",
+      "tw": "歷經漫長歲月覆上青苔的石頭精靈，以堅硬身軀擋路守護同伴。"
+    }
+  },
+  {
+    "id": "char_30",
+    "code": "char_30",
+    "codexNo": 30,
+    "rarity": "SSR",
+    "stars": 6,
+    "element": "fire",
+    "role": "mage",
+    "owned": true,
+    "level": 51,
+    "power": 25600,
+    "seed": 29,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_30.webp",
+    "cardArt": "assets/heroes/sd/char_30.webp",
+    "sdSprite": "assets/heroes/sd/char_30.webp",
+    "names": {
+      "ko": "불꽃 정령",
+      "en": "Flame Spirit",
+      "ja": "炎の精霊",
+      "tw": "火焰精靈"
+    },
+    "short": {
+      "ko": "불꽃 정령",
+      "en": "Flame Spirit",
+      "ja": "炎の精霊",
+      "tw": "火焰精靈"
+    },
+    "bio": {
+      "ko": "이글거리는 불꽃에서 태어난 정령. 붉은 불길을 휘둘러 전장을 단숨에 후끈 달군다.",
+      "en": "A spirit born from roaring flame. She sweeps crimson fire across the field and sets the whole battle ablaze.",
+      "ja": "燃え盛る炎から生まれた精霊。紅い炎を振り回し、戦場を一気に熱く染める。",
+      "tw": "由熊熊烈焰誕生的精靈，揮灑赤紅火焰，瞬間將戰場燒得滾燙。"
+    },
+    "lines": {
+      "ko": [
+        "불꽃아, 더 환하게 타올라!",
+        "차가운 밤일수록 불은 더 따뜻하지요."
+      ],
+      "en": [
+        "Flames, burn brighter!",
+        "The colder the night, the warmer the fire feels."
+      ],
+      "ja": [
+        "炎よ、もっと明るく燃え上がれ！",
+        "冷たい夜ほど、火は温かく感じるもの。"
+      ],
+      "tw": [
+        "火焰啊，燒得更旺些！",
+        "越是寒冷的夜，火就越顯溫暖。"
+      ]
+    }
+  },
+  {
+    "id": "char_31",
+    "code": "char_31",
+    "codexNo": 31,
+    "rarity": "SR",
+    "stars": 5,
+    "element": "water",
+    "role": "healer",
+    "owned": true,
+    "level": 46,
+    "power": 22800,
+    "seed": 30,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_31.webp",
+    "cardArt": "assets/heroes/sd/char_31.webp",
+    "sdSprite": "assets/heroes/sd/char_31.webp",
+    "names": {
+      "ko": "물방울 정령",
+      "en": "Water Drop Spirit",
+      "ja": "雫の精霊",
+      "tw": "水珠精靈"
+    },
+    "short": {
+      "ko": "물방울 정령",
+      "en": "Water Drop Spirit",
+      "ja": "雫の精霊",
+      "tw": "水珠精靈"
+    },
+    "bio": {
+      "ko": "맑은 물방울에서 태어난 정령. 보드라운 물의 장막으로 아군의 상처를 감싼다.",
+      "en": "A spirit born from a clear drop of water. A soft veil of dew wraps her allies and mends their wounds.",
+      "ja": "澄んだ雫から生まれた精霊。柔らかな水の帳で仲間の傷を包み込む。",
+      "tw": "由清澈水珠誕生的精靈，以柔軟的水幕包覆並治癒同伴的傷口。"
+    },
+    "lines": {
+      "ko": [
+        "물방울 하나가 강이 되기도 해요.",
+        "보글보글… 기분 좋은 소리죠?"
+      ],
+      "en": [
+        "A single drop can become a river.",
+        "Bubble, bubble… a soothing sound, isn't it?"
+      ],
+      "ja": [
+        "一滴の雫が川にもなるんですよ。",
+        "ぷくぷく…心地いい音でしょう？"
+      ],
+      "tw": [
+        "一滴水珠也能成為大江。",
+        "咕嘟咕嘟…很舒服的聲音吧？"
+      ]
+    }
+  },
+  {
+    "id": "char_32",
+    "code": "char_32",
+    "codexNo": 32,
+    "rarity": "R",
+    "stars": 4,
+    "element": "fire",
+    "role": "attacker",
+    "owned": false,
+    "level": 1,
+    "power": 12360,
+    "seed": 31,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_32.webp",
+    "cardArt": "assets/heroes/sd/char_32.webp",
+    "sdSprite": "assets/heroes/sd/char_32.webp",
+    "names": {
+      "ko": "대장장이 소년",
+      "en": "Blacksmith Boy",
+      "ja": "鍛冶屋の少年",
+      "tw": "鐵匠少年"
+    },
+    "short": {
+      "ko": "대장장이 소년",
+      "en": "Blacksmith Boy",
+      "ja": "鍛冶屋の少年",
+      "tw": "鐵匠少年"
+    },
+    "bio": {
+      "ko": "작은 대장간의 대장장이 소년. 벼려 낸 망치를 들고 불티처럼 빠르게 달려든다.",
+      "en": "A blacksmith boy from a small forge. Hammer in hand, he charges in swift as a flying spark.",
+      "ja": "小さな鍛冶屋の少年。打ち鍛えた槌を手に、火の粉のように素早く駆け込む。",
+      "tw": "小鐵匠鋪裡的鐵匠少年，手握鍛打過的鐵鎚，如火星般迅捷衝上前。"
+    }
+  },
+  {
+    "id": "char_33",
+    "code": "char_33",
+    "codexNo": 33,
+    "rarity": "SR",
+    "stars": 5,
+    "element": "wind",
+    "role": "healer",
+    "owned": true,
+    "level": 45,
+    "power": 22500,
+    "seed": 32,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_33.webp",
+    "cardArt": "assets/heroes/sd/char_33.webp",
+    "sdSprite": "assets/heroes/sd/char_33.webp",
+    "names": {
+      "ko": "약초꾼 소녀",
+      "en": "Herbalist Girl",
+      "ja": "薬草採りの少女",
+      "tw": "藥草少女"
+    },
+    "short": {
+      "ko": "약초꾼 소녀",
+      "en": "Herbalist Girl",
+      "ja": "薬草採りの少女",
+      "tw": "藥草少女"
+    },
+    "bio": {
+      "ko": "산과 들의 약초를 꿰고 있는 소녀. 직접 달인 약초로 아군의 상처를 말끔히 낫게 한다.",
+      "en": "A girl who knows every herb of the hills and fields. Her home-brewed remedies heal her allies' wounds clean away.",
+      "ja": "山野の薬草に詳しい少女。自ら煎じた薬草で仲間の傷をすっかり癒やす。",
+      "tw": "熟知山野藥草的少女，以親手熬煮的藥草治癒同伴的傷口。"
+    },
+    "lines": {
+      "ko": [
+        "이 약초는 상처에 아주 좋아요.",
+        "산에 가면 더 좋은 약초가 있어요."
+      ],
+      "en": [
+        "This herb is wonderful for wounds.",
+        "There are even better herbs up the mountain."
+      ],
+      "ja": [
+        "この薬草は傷にとっても効きますよ。",
+        "山へ行けばもっといい薬草があります。"
+      ],
+      "tw": [
+        "這種藥草對傷口很有效。",
+        "上山的話還有更好的藥草。"
+      ]
+    }
+  },
+  {
+    "id": "char_34",
+    "code": "char_34",
+    "codexNo": 34,
+    "rarity": "R",
+    "stars": 4,
+    "element": "water",
+    "role": "attacker",
+    "owned": false,
+    "level": 1,
+    "power": 15620,
+    "seed": 33,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_34.webp",
+    "cardArt": "assets/heroes/sd/char_34.webp",
+    "sdSprite": "assets/heroes/sd/char_34.webp",
+    "names": {
+      "ko": "어부 청년",
+      "en": "Fisherman Youth",
+      "ja": "漁師の青年",
+      "tw": "漁夫青年"
+    },
+    "short": {
+      "ko": "어부 청년",
+      "en": "Fisherman Youth",
+      "ja": "漁師の青年",
+      "tw": "漁夫青年"
+    },
+    "bio": {
+      "ko": "큰 물고기와 맞서며 자란 어부 청년. 물고기 창으로 파도처럼 밀려드는 적을 낚아챈다.",
+      "en": "A fisherman youth raised wrestling giant fish. His fish spear hooks enemies the way waves sweep the shore.",
+      "ja": "大物の魚と向き合って育った漁師の青年。魚槍で波のように押し寄せる敵を捉える。",
+      "tw": "與大魚搏鬥長大的漁夫青年，以魚叉如浪潮般捕捉敵人。"
+    }
+  },
+  {
+    "id": "char_35",
+    "code": "char_35",
+    "codexNo": 35,
+    "rarity": "N",
+    "stars": 3,
+    "element": "wind",
+    "role": "support",
+    "owned": false,
+    "level": 1,
+    "power": 11250,
+    "seed": 34,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_35.webp",
+    "cardArt": "assets/heroes/sd/char_35.webp",
+    "sdSprite": "assets/heroes/sd/char_35.webp",
+    "names": {
+      "ko": "목수 노인",
+      "en": "Old Carpenter",
+      "ja": "大工の老人",
+      "tw": "木匠老人"
+    },
+    "short": {
+      "ko": "목수 노인",
+      "en": "Old Carpenter",
+      "ja": "大工の老人",
+      "tw": "木匠老人"
+    },
+    "bio": {
+      "ko": "평생 톱과 대패를 벗 삼은 목수 노인. 능숙한 손놀림으로 아군의 무기와 갑옷을 손봐 준다.",
+      "en": "An old carpenter who has spent a lifetime with saw and plane. His deft hands patch up his allies' gear mid-battle.",
+      "ja": "一生を鋸と鉋とともに過ごした大工の老人。巧みな手さばきで仲間の武具を直す。",
+      "tw": "一生與鋸子、刨刀為伴的木匠老人，以靈巧雙手為同伴修整武器與防具。"
+    }
+  },
+  {
+    "id": "char_36",
+    "code": "char_36",
+    "codexNo": 36,
+    "rarity": "R",
+    "stars": 4,
+    "element": "wind",
+    "role": "support",
+    "owned": false,
+    "level": 1,
+    "power": 14880,
+    "seed": 35,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_36.webp",
+    "cardArt": "assets/heroes/sd/char_36.webp",
+    "sdSprite": "assets/heroes/sd/char_36.webp",
+    "names": {
+      "ko": "행상인",
+      "en": "Peddler",
+      "ja": "行商人",
+      "tw": "行商"
+    },
+    "short": {
+      "ko": "행상인",
+      "en": "Peddler",
+      "ja": "行商人",
+      "tw": "行商"
+    },
+    "bio": {
+      "ko": "온 마을을 돌며 물건을 파는 행상인. 지도와 물건을 나눠 주며 길을 안내한다.",
+      "en": "A peddler who roams every village. He shares out maps and wares and shows his allies the way.",
+      "ja": "あちこちの村を巡る行商人。地図と品物を分け与え、道を案内する。",
+      "tw": "走遍各村的行商，分送地圖與貨品，為同伴指路。"
+    }
+  },
+  {
+    "id": "char_37",
+    "code": "char_37",
+    "codexNo": 37,
+    "rarity": "N",
+    "stars": 3,
+    "element": "water",
+    "role": "tank",
+    "owned": true,
+    "level": 36,
+    "power": 18400,
+    "seed": 36,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_37.webp",
+    "cardArt": "assets/heroes/sd/char_37.webp",
+    "sdSprite": "assets/heroes/sd/char_37.webp",
+    "names": {
+      "ko": "슬라임",
+      "en": "Slime",
+      "ja": "スライム",
+      "tw": "史萊姆"
+    },
+    "short": {
+      "ko": "슬라임",
+      "en": "Slime",
+      "ja": "スライム",
+      "tw": "史萊姆"
+    },
+    "bio": {
+      "ko": "말랑말랑한 물의 슬라임. 차가운 몸으로 공격을 미끄러뜨려 그냥 웃고 만다.",
+      "en": "A bouncy water slime. Blows slide right off his chilly body, and he just beams with a happy grin.",
+      "ja": "ぷるぷるの水のスライム。冷たい体で攻撃を滑らせ、にこにこ笑って受け流す。",
+      "tw": "彈嫩的水屬性史萊姆，攻擊打在身上就像滑開一樣，只顧開心地笑。"
+    },
+    "lines": {
+      "ko": [
+        "말랑말랑… 어디든 흘러갈 수 있어요.",
+        "쳐도 슬퍼하지 않아요!"
+      ],
+      "en": [
+        "Squish, squish… I can ooze anywhere.",
+        "Hit me all you like, I won't be sad!"
+      ],
+      "ja": [
+        "ぷるぷる…どこへでも流れていけますよ。",
+        "叩かれてもへこたれません！"
+      ],
+      "tw": [
+        "軟綿綿…哪裡都能流過去。",
+        "被打了也不會難過！"
+      ]
+    }
+  },
+  {
+    "id": "char_38",
+    "code": "char_38",
+    "codexNo": 38,
+    "rarity": "R",
+    "stars": 4,
+    "element": "dark",
+    "role": "attacker",
+    "owned": false,
+    "level": 1,
+    "power": 14140,
+    "seed": 37,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_38.webp",
+    "cardArt": "assets/heroes/sd/char_38.webp",
+    "sdSprite": "assets/heroes/sd/char_38.webp",
+    "names": {
+      "ko": "고블린",
+      "en": "Goblin",
+      "ja": "ゴブリン",
+      "tw": "哥布林"
+    },
+    "short": {
+      "ko": "고블린",
+      "en": "Goblin",
+      "ja": "ゴブリン",
+      "tw": "哥布林"
+    },
+    "bio": {
+      "ko": "투박한 돌망치를 든 고블린. 탐욕스럽지만 힘 하나는 제법인 전투꾼이다.",
+      "en": "A goblin hefting a crude stone hammer. Greedy, sure, but a brawler with surprising strength.",
+      "ja": "ぶっきらぼうな石槌を構えるゴブリン。欲深いが、力だけはなかなかの戦士だ。",
+      "tw": "扛著粗糙石鎚的哥布林，雖貪心，力氣倒是不容小覷。"
+    }
+  },
+  {
+    "id": "char_39",
+    "code": "char_39",
+    "codexNo": 39,
+    "rarity": "SR",
+    "stars": 5,
+    "element": "dark",
+    "role": "attacker",
+    "owned": false,
+    "level": 1,
+    "power": 17770,
+    "seed": 38,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_39.webp",
+    "cardArt": "assets/heroes/sd/char_39.webp",
+    "sdSprite": "assets/heroes/sd/char_39.webp",
+    "names": {
+      "ko": "해골 병사",
+      "en": "Skeleton Soldier",
+      "ja": "骸骨の兵士",
+      "tw": "骷髏士兵"
+    },
+    "short": {
+      "ko": "해골 병사",
+      "en": "Skeleton Soldier",
+      "ja": "骸骨の兵士",
+      "tw": "骷髏士兵"
+    },
+    "bio": {
+      "ko": "명령을 기다리는 해골 병사. 뼈만 남았어도 검을 놓지 않고 묵묵히 싸운다.",
+      "en": "A skeleton soldier awaiting orders. Though only bones remain, he never drops his sword and fights on in silence.",
+      "ja": "命令を待つ骸骨の兵士。骨だけになっても剣を離さず、黙々と戦う。",
+      "tw": "靜候命令的骷髏士兵，即使只剩白骨也不放下劍，默默戰鬥。"
+    }
+  },
+  {
+    "id": "char_40",
+    "code": "char_40",
+    "codexNo": 40,
+    "rarity": "R",
+    "stars": 4,
+    "element": "dark",
+    "role": "assassin",
+    "owned": false,
+    "level": 1,
+    "power": 13400,
+    "seed": 39,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_40.webp",
+    "cardArt": "assets/heroes/sd/char_40.webp",
+    "sdSprite": "assets/heroes/sd/char_40.webp",
+    "names": {
+      "ko": "박쥐",
+      "en": "Bat",
+      "ja": "蝙蝠",
+      "tw": "蝙蝠"
+    },
+    "short": {
+      "ko": "박쥐",
+      "en": "Bat",
+      "ja": "蝙蝠",
+      "tw": "蝙蝠"
+    },
+    "bio": {
+      "ko": "동굴 속을 노니는 보랏빛 박쥐. 초음파로 사각지대를 읽으며 날카롭게 내려꽂는다.",
+      "en": "A violet bat that darts through caves. It reads blind spots by echolocation and dives in with sharp fangs.",
+      "ja": "洞窟を飛び回る紫の蝙蝠。超音波で死角を読み、鋭く急降下する。",
+      "tw": "在洞窟中穿梭的紫色蝙蝠，以超音波掌握死角，銳利俯衝而下。"
+    }
+  },
+  {
+    "id": "char_41",
+    "code": "char_41",
+    "codexNo": 41,
+    "rarity": "R",
+    "stars": 4,
+    "element": "dark",
+    "role": "assassin",
+    "owned": false,
+    "level": 1,
+    "power": 13030,
+    "seed": 40,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_41.webp",
+    "cardArt": "assets/heroes/sd/char_41.webp",
+    "sdSprite": "assets/heroes/sd/char_41.webp",
+    "names": {
+      "ko": "거미",
+      "en": "Spider",
+      "ja": "蜘蛛",
+      "tw": "蜘蛛"
+    },
+    "short": {
+      "ko": "거미",
+      "en": "Spider",
+      "ja": "蜘蛛",
+      "tw": "蜘蛛"
+    },
+    "bio": {
+      "ko": "여덟 다리를 능숙하게 놀리는 거미. 끈적한 거미줄로 적을 묶고 틈을 노린다.",
+      "en": "A spider that works all eight legs with ease. Sticky threads bind her prey before she strikes the opening.",
+      "ja": "八本足を器用に動かす蜘蛛。粘つく糸で敵を縛り、隙を突く。",
+      "tw": "靈活運用八足的蜘蛛，以黏絲纏住敵人再伺機出手。"
+    }
+  },
+  {
+    "id": "char_42",
+    "code": "char_42",
+    "codexNo": 42,
+    "rarity": "N",
+    "stars": 3,
+    "element": "dark",
+    "role": "mage",
+    "owned": false,
+    "level": 1,
+    "power": 8660,
+    "seed": 41,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_42.webp",
+    "cardArt": "assets/heroes/sd/char_42.webp",
+    "sdSprite": "assets/heroes/sd/char_42.webp",
+    "names": {
+      "ko": "눈알 요괴",
+      "en": "Eyeball Yokai",
+      "ja": "目玉お化け",
+      "tw": "眼球妖怪"
+    },
+    "short": {
+      "ko": "눈알 요괴",
+      "en": "Eyeball Yokai",
+      "ja": "目玉お化け",
+      "tw": "眼球妖怪"
+    },
+    "bio": {
+      "ko": "빙글빙글 도는 눈알 요괴. 상대를 뚫어지게 바라보며 기를 빼앗는다.",
+      "en": "An eyeball yokai that rolls about wildly. Staring unblinking, it drains the spirit right out of its foes.",
+      "ja": "くるくる回る目玉お化け。じっと見つめて相手の気力を吸い取る。",
+      "tw": "滴溜溜轉的眼球妖怪，目不轉睛地盯著人，吸走對方的氣力。"
+    }
+  },
+  {
+    "id": "char_43",
+    "code": "char_43",
+    "codexNo": 43,
+    "rarity": "N",
+    "stars": 3,
+    "element": "dark",
+    "role": "tank",
+    "owned": false,
+    "level": 1,
+    "power": 8290,
+    "seed": 42,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_43.webp",
+    "cardArt": "assets/heroes/sd/char_43.webp",
+    "sdSprite": "assets/heroes/sd/char_43.webp",
+    "names": {
+      "ko": "벽 요괴",
+      "en": "Wall Yokai",
+      "ja": "壁お化け",
+      "tw": "牆壁妖怪"
+    },
+    "short": {
+      "ko": "벽 요괴",
+      "en": "Wall Yokai",
+      "ja": "壁お化け",
+      "tw": "牆壁妖怪"
+    },
+    "bio": {
+      "ko": "오래된 벽에서 깨어난 벽 요괴. 묵직한 벽면으로 적의 길을 막아 세운다.",
+      "en": "A wall yokai awakened from an old plaster wall. Its heavy frame stands firm and blocks the enemy's path.",
+      "ja": "古い壁から目覚めた壁お化け。重い壁面で敵の行く手を遮る。",
+      "tw": "從古老牆壁甦醒的牆壁妖怪，以厚重牆面擋住敵人去路。"
+    }
+  },
+  {
+    "id": "char_44",
+    "code": "char_44",
+    "codexNo": 44,
+    "rarity": "N",
+    "stars": 3,
+    "element": "wind",
+    "role": "support",
+    "owned": false,
+    "level": 1,
+    "power": 11920,
+    "seed": 43,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_44.webp",
+    "cardArt": "assets/heroes/sd/char_44.webp",
+    "sdSprite": "assets/heroes/sd/char_44.webp",
+    "names": {
+      "ko": "짚신 요괴",
+      "en": "Straw Sandal Yokai",
+      "ja": "草鞋お化け",
+      "tw": "草鞋妖怪"
+    },
+    "short": {
+      "ko": "짚신 요괴",
+      "en": "Straw Sandal Yokai",
+      "ja": "草鞋お化け",
+      "tw": "草鞋妖怪"
+    },
+    "bio": {
+      "ko": "신발 한 짝이 깨어난 짚신 요괴. 날쌔게 달려가 필요한 곳에 쏙 나타난다.",
+      "en": "A straw sandal yokai come to life. It dashes about so fast it pops up wherever it is needed most.",
+      "ja": "片方の草鞋が目覚めた草鞋お化け。素早く駆け回り、必要な場所にひょっこり現れる。",
+      "tw": "由一隻草鞋甦醒而成的草鞋妖怪，跑得飛快，總在需要的地方冒出來。"
+    }
+  },
+  {
+    "id": "char_45",
+    "code": "char_45",
+    "codexNo": 45,
+    "rarity": "N",
+    "stars": 3,
+    "element": "light",
+    "role": "mage",
+    "owned": false,
+    "level": 1,
+    "power": 11550,
+    "seed": 44,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_45.webp",
+    "cardArt": "assets/heroes/sd/char_45.webp",
+    "sdSprite": "assets/heroes/sd/char_45.webp",
+    "names": {
+      "ko": "거울 요괴",
+      "en": "Mirror Yokai",
+      "ja": "鏡お化け",
+      "tw": "鏡子妖怪"
+    },
+    "short": {
+      "ko": "거울 요괴",
+      "en": "Mirror Yokai",
+      "ja": "鏡お化け",
+      "tw": "鏡子妖怪"
+    },
+    "bio": {
+      "ko": "보는 이를 비추는 거울 요괴. 상대의 모습을 거울 속에 비춰 혼란을 일으킨다.",
+      "en": "A mirror yokai who reflects whoever gazes into it. Catching a foe's image in her glass leaves them dazed.",
+      "ja": "見る者を映す鏡お化け。相手の姿を鏡に映し、戸惑わせる。",
+      "tw": "映照觀看者的鏡子妖怪，將對方身影映入鏡中使其困惑。"
+    }
+  },
+  {
+    "id": "char_46",
+    "code": "char_46",
+    "codexNo": 46,
+    "rarity": "N",
+    "stars": 3,
+    "element": "fire",
+    "role": "support",
+    "owned": false,
+    "level": 1,
+    "power": 11180,
+    "seed": 45,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_46.webp",
+    "cardArt": "assets/heroes/sd/char_46.webp",
+    "sdSprite": "assets/heroes/sd/char_46.webp",
+    "names": {
+      "ko": "북 요괴",
+      "en": "Drum Yokai",
+      "ja": "太鼓お化け",
+      "tw": "鼓妖怪"
+    },
+    "short": {
+      "ko": "북 요괴",
+      "en": "Drum Yokai",
+      "ja": "太鼓お化け",
+      "tw": "鼓妖怪"
+    },
+    "bio": {
+      "ko": "둥둥 울리는 북 요괴. 힘찬 북소리로 아군의 사기를 한껏 끌어올린다.",
+      "en": "A drum yokai that booms with every beat. Its thunderous rhythm lifts his allies' fighting spirit sky-high.",
+      "ja": "どんどん響く太鼓お化け。力強い太鼓の音で仲間の士気を大いに高める。",
+      "tw": "咚咚作響的鼓妖怪，以有力的鼓聲大大提振同伴士氣。"
+    }
+  },
+  {
+    "id": "char_47",
+    "code": "char_47",
+    "codexNo": 47,
+    "rarity": "R",
+    "stars": 4,
+    "element": "fire",
+    "role": "tank",
+    "owned": true,
+    "level": 39,
+    "power": 19800,
+    "seed": 46,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_47.webp",
+    "cardArt": "assets/heroes/sd/char_47.webp",
+    "sdSprite": "assets/heroes/sd/char_47.webp",
+    "names": {
+      "ko": "곰 전사",
+      "en": "Bear Warrior",
+      "ja": "熊の戦士",
+      "tw": "熊戰士"
+    },
+    "short": {
+      "ko": "곰 전사",
+      "en": "Bear Warrior",
+      "ja": "熊の戦士",
+      "tw": "熊戰士"
+    },
+    "bio": {
+      "ko": "묵직한 곰 전사. 커다란 몸집으로 앞장서서 아군을 가리고 묵직하게 내려친다.",
+      "en": "A hefty bear warrior. His massive frame takes the front line, shielding his allies and crashing down hard.",
+      "ja": "どっしり構えた熊の戦士。大きな体で先頭に立ち仲間をかばい、重く叩きつける。",
+      "tw": "壯碩的熊戰士，以龐大身軀站在最前線掩護同伴，重重一擊。"
+    },
+    "lines": {
+      "ko": [
+        "내 몸 뒤에 숨어요. 내가 막아 줄게요.",
+        "큰 힘도 쓰임새가 있지요."
+      ],
+      "en": [
+        "Stay behind me. I'll hold them off.",
+        "Great strength has its uses."
+      ],
+      "ja": [
+        "俺の後ろにいて。守ってやるから。",
+        "大きな力にも使い道があるものだ。"
+      ],
+      "tw": [
+        "躲在我身後，我來擋住他們。",
+        "再大的力氣也有用武之地。"
+      ]
+    }
+  },
+  {
+    "id": "char_48",
+    "code": "char_48",
+    "codexNo": 48,
+    "rarity": "R",
+    "stars": 4,
+    "element": "wind",
+    "role": "archer",
+    "owned": false,
+    "level": 1,
+    "power": 14440,
+    "seed": 47,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_48.webp",
+    "cardArt": "assets/heroes/sd/char_48.webp",
+    "sdSprite": "assets/heroes/sd/char_48.webp",
+    "names": {
+      "ko": "늑대 사냥꾼",
+      "en": "Wolf Hunter",
+      "ja": "狼の狩人",
+      "tw": "狼獵人"
+    },
+    "short": {
+      "ko": "늑대 사냥꾼",
+      "en": "Wolf Hunter",
+      "ja": "狼の狩人",
+      "tw": "狼獵人"
+    },
+    "bio": {
+      "ko": "달빛 아래 늑대와 함께 달리는 사냥꾼. 바람을 가로지르는 화살로 멀리서 적을 노린다.",
+      "en": "A hunter who runs with wolves under the moonlight. His wind-splitting arrows strike from far away.",
+      "ja": "月明かりの下、狼と駆ける狩人。風を切る矢で遠くから敵を狙う。",
+      "tw": "在月光下與狼同奔的獵人，以破風之箭自遠處狙擊敵人。"
+    }
+  },
+  {
+    "id": "char_49",
+    "code": "char_49",
+    "codexNo": 49,
+    "rarity": "N",
+    "stars": 3,
+    "element": "fire",
+    "role": "attacker",
+    "owned": false,
+    "level": 1,
+    "power": 10070,
+    "seed": 48,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_49.webp",
+    "cardArt": "assets/heroes/sd/char_49.webp",
+    "sdSprite": "assets/heroes/sd/char_49.webp",
+    "names": {
+      "ko": "호랑이 무술가",
+      "en": "Tiger Martial Artist",
+      "ja": "虎の武術家",
+      "tw": "老虎武術家"
+    },
+    "short": {
+      "ko": "호랑이 무술가",
+      "en": "Tiger Martial Artist",
+      "ja": "虎の武術家",
+      "tw": "老虎武術家"
+    },
+    "bio": {
+      "ko": "호랑이의 발톱을 닮은 권법가. 묵직한 주먹과 민첩한 발놀림으로 상대를 몰아붙인다.",
+      "en": "A tiger-like martial artist. Heavy fists and nimble footwork press his opponent relentlessly.",
+      "ja": "虎の爪を思わせる拳法家。重い拳と素早い足さばきで相手を追い詰める。",
+      "tw": "如虎爪般的拳法家，以沉重拳頭和敏捷步法逼退對手。"
+    }
+  },
+  {
+    "id": "char_50",
+    "code": "char_50",
+    "codexNo": 50,
+    "rarity": "N",
+    "stars": 3,
+    "element": "light",
+    "role": "healer",
+    "owned": true,
+    "level": 35,
+    "power": 18100,
+    "seed": 49,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_50.webp",
+    "cardArt": "assets/heroes/sd/char_50.webp",
+    "sdSprite": "assets/heroes/sd/char_50.webp",
+    "names": {
+      "ko": "판다 승려",
+      "en": "Panda Monk",
+      "ja": "パンダの僧侶",
+      "tw": "熊貓僧人"
+    },
+    "short": {
+      "ko": "판다 승려",
+      "en": "Panda Monk",
+      "ja": "パンダの僧侶",
+      "tw": "熊貓僧人"
+    },
+    "bio": {
+      "ko": "느긋한 판다 승려. 둥글둥글한 미소로 아군의 마음을 편안하게 하고 상처를 어루만진다.",
+      "en": "A laid-back panda monk. His round smile puts allies at ease and soothes their pain.",
+      "ja": "のんびりしたパンダの僧侶。丸い笑顔で仲間の心を和ませ、傷をいたわる。",
+      "tw": "悠閒的熊貓僧人，以圓滾滾的笑容安撫同伴心情、照料傷口。"
+    },
+    "lines": {
+      "ko": [
+        "천천히 해도 괜찮아요. 숨을 고르세요.",
+        "대나무 죽순 차 한 잔 어떠세요?"
+      ],
+      "en": [
+        "It's fine to take it slow. Catch your breath.",
+        "How about a cup of bamboo shoot tea?"
+      ],
+      "ja": [
+        "ゆっくりで大丈夫。息を整えてください。",
+        "たけのこ茶はいかがですか？"
+      ],
+      "tw": [
+        "慢慢來也沒關係，先喘口氣吧。",
+        "要來一杯竹筍茶嗎？"
+      ]
+    }
+  },
+  {
+    "id": "char_51",
+    "code": "char_51",
+    "codexNo": 51,
+    "rarity": "N",
+    "stars": 3,
+    "element": "light",
+    "role": "tank",
+    "owned": false,
+    "level": 1,
+    "power": 9330,
+    "seed": 50,
+    "artMode": "sd",
+    "portrait": "assets/heroes/sd/char_51.webp",
+    "cardArt": "assets/heroes/sd/char_51.webp",
+    "sdSprite": "assets/heroes/sd/char_51.webp",
+    "names": {
+      "ko": "코끼리 상인",
+      "en": "Elephant Merchant",
+      "ja": "象の商人",
+      "tw": "大象商人"
+    },
+    "short": {
+      "ko": "코끼리 상인",
+      "en": "Elephant Merchant",
+      "ja": "象の商人",
+      "tw": "大象商人"
+    },
+    "bio": {
+      "ko": "큰 등짐을 진 코끼리 상인. 코끼리 특유의 힘과 넉넉한 마음으로 짐을 나눠 든다.",
+      "en": "An elephant merchant hauling a great pack. His mighty trunk and generous heart carry more than his share of the load.",
+      "ja": "大きな荷を背負う象の商人。象の力と広い心で、仲間の荷物まで持ち上げる。",
+      "tw": "背著大行囊的大象商人，以大象的力量與寬厚心胸替同伴分擔負重。"
+    }
+  }
+];
 
   global.VELDRIN_HERO_DATA = HEROES;
 })(window);

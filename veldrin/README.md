@@ -1,7 +1,22 @@
 # VELDRIN KNIGHTS — v0.1.0 (Steps 0.1 – 0.7)
 
-Static HTML5 / CSS3 / Vanilla JS title screen + **Step 0.6 Winter Moonlight Shrine Lobby** + **Step 0.7 Hero Roster & Team Formation** + **Step 0.8 51-Hero Master Roster · 5-Tier Rarity (UR~N) · Full Hero Codex**, served from GitHub Pages:
+Static HTML5 / CSS3 / Vanilla JS title screen + **Step 0.6 Winter Moonlight Shrine Lobby** + **Step 0.7 Hero Roster & Team Formation** + **Step 0.8 51-Hero Master Roster · 5-Tier Rarity (UR~N) · Full Hero Codex** + **Official 51-Hero Real Portrait Pass**, served from GitHub Pages:
 **https://jungho11111.github.io/veldrin/**
+
+## Official 51-Hero Real Portrait Roster (current — supersedes the Step 0.8 placeholder notes below)
+- **Source of truth**: `veldrin_sd_51/manifest.json` — exactly **51 heroes** with the official Korean names and official rarity counts **UR 3 · SSR 4 · SR 15 · R 19 · N 10** (plus natural EN / JA / TW names, roles and 4-locale bios with zero Korean leakage outside KO).
+  - UR (3): 여우귀 무녀 유키히메 `#06` · 떠돌이 검사 `#03` · 벚꽃 정령 `#27`
+  - SSR (4): 견습 무녀 `#04` · 성인 닌자 `#05` · 사슴 무녀 `#18` · 불꽃 정령 `#30`
+  - SR (15) · R (19) · N (10): full official roster, see `js/heroes_data.js`
+- **Real portraits everywhere (ZERO silhouettes)**:
+  - `#06 여우귀 무녀 유키히메` keeps the approved full illustration `assets/heroes/yukihime.webp` for card / lobby / profile slots and stores her SD cutout `assets/heroes/sd/char_06.webp` as `sdSprite` for future battle use.
+  - The other 50 heroes render their real crisp SD cutout `assets/heroes/sd/char_XX.webp` (`object-fit: contain`) inside a rarity-coloured gradient backdrop — UR prismatic, SSR gold, SR purple, R blue, N gray — via the `.rc-art-sd` rules at the end of `css/style.css`.
+- **Owned starter roster (18 / 51 = 35%)**: UR 3 · SSR 4 · SR 6 · R 3 · N 2 — every owned roster card is real art; the 33 reserve heroes appear in the Codex dimmed with `ico_lock.webp` (real art still readable). Roster tab counts `18 / 3 / 4 / 6 / 3 / 2`; Codex tab counts `51 / 3 / 4 / 15 / 19 / 10`.
+- **Real SD cutouts in the Lobby**: Slot I swap drives the lobby stage, portrait avatar and team medals with the same real SD cutout (contained, transparent), and `여우귀 무녀 유키히메` shows the full illustration.
+- **#28 대나무 정령 cutout fix**: re-extracted with a strict pure-chroma background threshold (`G > 205, R < 95, B < 95, ex > 105` + enclosed `#00FF00` holes, 2px edge-only despill) so the pastel-mint hair, bangs, twin buns, bamboo leaves and green spirit companion are 100% intact (`veldrin_sd_51/fix_char28_check.png`).
+- **QA**: `../_qa/capture_veldrin_51real.py` (local 61/61, `--live` against GitHub Pages) — screenshots `_qa/veldrin_51real_roster_ultrawide.png` · `veldrin_51real_roster_desktop.png` · `veldrin_51real_codex_desktop.png` · `veldrin_51real_codex_en.png` (+ `veldrin_51real_codex_all51.png`).
+
+> The Step 0.6–0.8 notes below describe the previous placeholder roster (18 fake-named heroes + 3 illustrations + procedural silhouettes) and are kept for history only; where they conflict with this section, this section wins.
 
 ## Scope
 - Step 0.1 App icon (favicon, apple-touch-icon, PWA manifest, og:image)

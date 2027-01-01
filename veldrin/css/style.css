@@ -2996,3 +2996,112 @@ body.codex-open .toast { top: auto; bottom: calc(var(--hu) * 146px + var(--safe-
   .dock-slot[data-rarity="UR"] .ds-medal,
   .codex-prog-bar i::after { animation: none !important; }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   OFFICIAL 51-REAL-PORTRAIT PASS · SD cutout cards & rarity backdrops
+   #06 여우귀 무녀 유키히메 keeps the approved full illustration
+   (assets/heroes/yukihime.webp · cover). The other 50 heroes render
+   their real SD cutouts (assets/heroes/sd/char_XX.webp) with
+   object-fit: contain on a rarity-coloured gradient backdrop:
+   UR prismatic · SSR gold · SR purple · R blue · N gray.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── rarity-tinted portrait backdrop behind the transparent cutout ── */
+.rcard .rc-art,
+.ccard .cc-art,
+.detail-art[data-rarity] {
+  background:
+    radial-gradient(96% 72% at 50% 14%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(165deg, var(--tr-2, #6f8ad8) 0%, var(--tr-3, #2a3d84) 56%, var(--tr-4, #0c1638) 100%);
+}
+.rcard[data-rarity="UR"] .rc-art,
+.ccard[data-rarity="UR"] .cc-art,
+.detail-art[data-rarity="UR"] {
+  background:
+    radial-gradient(90% 66% at 50% 12%, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0) 62%),
+    conic-gradient(from 205deg at 50% 46%, #f3a6d8 0deg, #f2cf88 62deg, #a9edc0 128deg, #92d3f2 196deg, #b9a6ee 264deg, #ef9ad2 330deg, #f3a6d8 360deg);
+}
+.rcard[data-rarity="SSR"] .rc-art,
+.ccard[data-rarity="SSR"] .cc-art,
+.detail-art[data-rarity="SSR"] {
+  background:
+    radial-gradient(96% 72% at 50% 14%, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(165deg, #ffe6a0 0%, #e6ae3c 46%, #8f5a16 100%);
+}
+.rcard[data-rarity="SR"] .rc-art,
+.ccard[data-rarity="SR"] .cc-art,
+.detail-art[data-rarity="SR"] {
+  background:
+    radial-gradient(96% 72% at 50% 14%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(165deg, #d9b6ff 0%, #9a6cf0 46%, #4b2a9c 100%);
+}
+.rcard[data-rarity="R"] .rc-art,
+.ccard[data-rarity="R"] .cc-art,
+.detail-art[data-rarity="R"] {
+  background:
+    radial-gradient(96% 72% at 50% 14%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(165deg, #b9dcff 0%, #5f9ef0 46%, #234e9e 100%);
+}
+.rcard[data-rarity="N"] .rc-art,
+.ccard[data-rarity="N"] .cc-art,
+.detail-art[data-rarity="N"] {
+  background:
+    radial-gradient(96% 72% at 50% 14%, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(165deg, #cdd4e0 0%, #8a95aa 48%, #454d60 100%);
+}
+
+/* ── SD cutouts: crisp contain framing (never cropped) ── */
+.rc-art img.rc-art-sd {
+  object-fit: contain; object-position: 50% 100%;
+  padding: 6% 5% 9%;
+  filter: drop-shadow(0 2px 5px rgba(4, 6, 18, 0.42));
+}
+.cc-art img.rc-art-sd {
+  object-fit: contain; object-position: 50% 100%;
+  padding: 3% 3% 9%;
+  filter: drop-shadow(0 2px 5px rgba(4, 6, 18, 0.42));
+}
+.detail-art img.rc-art-sd {
+  object-fit: contain; object-position: 50% 100%;
+  padding: 6% 5% 4%;
+  filter: drop-shadow(0 4px 10px rgba(4, 6, 18, 0.45));
+}
+
+/* ── Codex locked cards: dimmed but still clearly readable real art ── */
+.ccard.is-locked .cc-art svg,
+.ccard.is-locked .cc-art img {
+  filter: grayscale(0.35) brightness(0.62) saturate(0.78) contrast(1.02);
+}
+.ccard.is-locked .cc-shade {
+  background: linear-gradient(180deg, rgba(4, 6, 18, 0.26) 0%, rgba(4, 6, 18, 0.34) 52%, rgba(4, 6, 18, 0.94) 100%);
+}
+.ccard.is-locked .cc-lock {
+  left: auto; right: 5.4%; top: calc(4.8% + 15.4cqw + 1.4cqw); transform: none;
+  width: 21cqw; height: 21cqw;
+  filter: drop-shadow(0 1cqw 2cqw rgba(0, 0, 0, 0.7));
+}
+
+/* ── Lobby stage / portrait / team medals: real SD cutout rendering ── */
+.hero-art img.hero-art-photo.hero-art-sd {
+  object-fit: contain; object-position: 50% 100%;
+  border-radius: 0; box-shadow: none;
+  padding: 2% 2% 2%;
+  filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.55));
+  transform: scale(1.1);
+}
+.portrait-inner img.portrait-photo.portrait-sd,
+.ds-art img.portrait-photo.portrait-sd,
+.hero-card-thumb img.portrait-photo.portrait-sd {
+  object-fit: contain; object-position: 50% 82%;
+  padding: 4% 3%;
+  transform: scale(1.08);
+}
+
+/* Compact phone landscape (915×412): keep long official names (e.g. 여우귀 무녀 유키히메) fully visible */
+@media (max-height: 600px) and (orientation: landscape) {
+  .rc-band { left: 5.5%; right: 5.5%; gap: 0.8cqw; }
+  .rc-name { font-size: 7.5cqw; letter-spacing: 0; }
+  .rc-lv { font-size: 5.6cqw; }
+  .ds-name { font-size: calc(var(--hu) * 9.6px); max-width: calc(var(--hu) * 100px); }
+  .dock-slots { gap: calc(var(--hu) * 4px); }
+}

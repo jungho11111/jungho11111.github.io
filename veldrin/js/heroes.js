@@ -58,6 +58,7 @@
       lines: d.lines || null,
       portraitSrc: d.portrait || null,
       cardArtSrc: d.cardArt || null,
+      sdSprite: d.sdSprite || null,
       lobbyArt: null,
       slot: 0
     };
@@ -69,7 +70,7 @@
 
   /* Owned heroes (default 18 of 51) — the playable roster. */
   const ROSTER_IDS = OWNED_IDS.slice();
-  const DEFAULT_SLOTS = ['yukihime', 'seolhwa', 'haru', 'sakura', 'shirasaki'];
+  const DEFAULT_SLOTS = ['yukihime', 'char_03', 'char_27', 'char_28', 'char_09'];
   const TEAM_SIZE = 5;
   const TOTAL_HEROES = 51;
   const ROSTER_MAX = TOTAL_HEROES;
@@ -1007,24 +1008,26 @@
   const PORTRAIT_BY_ID = { yukihime: '', seolhwa: PORTRAIT_SEOLHWA, haru: PORTRAIT_HARU };
 
   function artHtml(id) {
-    if (ART_BY_ID[id]) return ART_BY_ID[id];
     const h = getHero(id);
     if (!h) return '';
     if (h.cardArtSrc) {
-      return '<img class="hero-svg hero-art-photo" data-rarity="' + h.rarity + '" src="' + h.cardArtSrc + '" alt="" draggable="false">';
+      const cls = 'hero-svg hero-art-photo' + (h.artMode === 'sd' ? ' hero-art-sd' : '');
+      return '<img class="' + cls + '" data-rarity="' + h.rarity + '" src="' + h.cardArtSrc + '" alt="" draggable="false">';
     }
+    if (ART_BY_ID[id]) return ART_BY_ID[id];
     return silhouetteSvg(h, true);
   }
 
-  /* Card art for the roster / codex grid: approved WebP portraits for
-     yukihime · himura · kaguya, existing illustrated art for seolhwa / haru,
-     clean element silhouette for every other hero (zero broken images). */
+  /* Card art for the roster / codex grid: #06 여우귀 무녀 유키히메 uses the
+     approved full illustration (yukihime.webp) and the other 50 heroes render
+     their real SD cutout (assets/heroes/sd/char_XX.webp) with the rc-art-sd
+     contain class. Procedural SVG only remains as a never-hit fallback. */
   function cardArtHtml(id) {
     const h = getHero(id);
     if (!h) return '';
     const override = artSlot(id);
     if (override) return '<img class="rc-art-img" src="' + override + '" alt="" draggable="false">';
-    if (h.cardArtSrc) return '<img class="rc-art-img" src="' + h.cardArtSrc + '" alt="" draggable="false">';
+    if (h.cardArtSrc) return '<img class="rc-art-img' + (h.artMode === 'sd' ? ' rc-art-sd' : '') + '" src="' + h.cardArtSrc + '" alt="" draggable="false">';
     if (ART_BY_ID[id]) return ART_BY_ID[id].replace('<svg class="hero-svg', '<svg preserveAspectRatio="xMidYMid slice" class="hero-svg rc-svg hero-svg');
     return silhouetteSvg(h);
   }
@@ -1034,13 +1037,18 @@
     if (!h) return '';
     const override = artSlot(id);
     if (h.portraitSrc) {
-      return '<img class="portrait-photo" src="' + h.portraitSrc + '" alt="" draggable="false">';
+      return '<img class="portrait-photo' + (h.artMode === 'sd' ? ' portrait-sd' : '') + '" src="' + h.portraitSrc + '" alt="" draggable="false">';
     }
     if (override) {
       return '<img class="portrait-photo" src="' + override + '" alt="" draggable="false">';
     }
     if (PORTRAIT_BY_ID[id]) return PORTRAIT_BY_ID[id];
     return silhouetteSvg(h);
+  }
+
+  function sdSpriteOf(id) {
+    const h = getHero(id);
+    return (h && h.sdSprite) || null;
   }
 
   function resetAll() {
@@ -1091,6 +1099,7 @@
     artHtml: artHtml,
     cardArtHtml: cardArtHtml,
     portraitHtml: portraitHtml,
+    sdSpriteOf: sdSpriteOf,
     getState: function () { return JSON.parse(JSON.stringify(state)); },
     getTeamSlots: getTeamSlots,
     getRepresentativeHeroId: getRepresentativeHeroId,
