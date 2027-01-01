@@ -87,13 +87,15 @@ export function createArena(assets) {
 
   // ── Torches on walls + warm flickering lights ───────────────────────
   const torches = [];
+  // Phase-1 light budget: only 4 real PointLights (the other 4 torches keep just their emissive flame/glow)
   const torchSpots = [
     // [x, z, rotY, withLight]
-    [-8, -17.42, 0, true], [8, -17.42, 0, true],
-    [-8, 17.42, Math.PI, true], [8, 17.42, Math.PI, true],
-    [-17.42, -8, Math.PI / 2, true], [-17.42, 8, Math.PI / 2, true],
-    [17.42, -8, -Math.PI / 2, true], [17.42, 8, -Math.PI / 2, true],
+    [-8, -17.42, 0, true], [8, -17.42, 0, false],
+    [-8, 17.42, Math.PI, false], [8, 17.42, Math.PI, true],
+    [-17.42, -8, Math.PI / 2, true], [-17.42, 8, Math.PI / 2, false],
+    [17.42, -8, -Math.PI / 2, false], [17.42, 8, -Math.PI / 2, true],
   ];
+  const TORCH_INTENSITY = 10, TORCH_DIST = 9;
   const torchGroup = new THREE.Group();
   torchSpots.forEach(([x, z, ry, withLight], i) => {
     const t = place(E.torch_mounted, torchGroup, x, 2.15, z, ry, 1.15);
@@ -114,11 +116,11 @@ export function createArena(assets) {
 
     let light = null;
     if (withLight) {
-      light = new THREE.PointLight(0xff9a45, 28, 22, 2.0);
+      light = new THREE.PointLight(0xff9a45, TORCH_INTENSITY, TORCH_DIST, 2.0);
       light.position.set(x + dir.x * 0.8, 2.9, z + dir.z * 0.8);
       torchGroup.add(light);
     }
-    torches.push({ light, flame, glow, base: 28, phase: i * 1.37, baseY: 2.78 });
+    torches.push({ light, flame, glow, base: TORCH_INTENSITY, phase: i * 1.37, baseY: 2.78 });
   });
   group.add(torchGroup);
 
@@ -163,14 +165,15 @@ export function createArena(assets) {
 export function createLights(scene) {
   const lights = new THREE.Group();
 
-  const hemi = new THREE.HemisphereLight(0xffd9b0, 0x3a2035, 0.75);
+  // Phase-1 rebalance: lower ambient fill so the warm key + cool rim carve real contrast
+  const hemi = new THREE.HemisphereLight(0xffd9b0, 0x3a2035, 0.35);
   lights.add(hemi);
 
-  const amb = new THREE.AmbientLight(0x5a3a55, 0.45);
+  const amb = new THREE.AmbientLight(0x5a3a55, 0.15);
   lights.add(amb);
 
   // warm key light with real-time shadows
-  const key = new THREE.DirectionalLight(0xffe2b8, 2.4);
+  const key = new THREE.DirectionalLight(0xffe2b8, 1.95);
   key.position.set(10, 24, 9);
   key.target.position.set(0, 0, 0);
   key.castShadow = true;
@@ -187,12 +190,12 @@ export function createLights(scene) {
   lights.add(key.target);
 
   // cool rim light, no shadow
-  const rim = new THREE.DirectionalLight(0x7e9cff, 0.75);
+  const rim = new THREE.DirectionalLight(0x7e9cff, 0.6);
   rim.position.set(-12, 14, -14);
   lights.add(rim);
 
-  // front fill so faces stay readable
-  const fill = new THREE.DirectionalLight(0xffcfa0, 0.55);
+  // cool front fill so faces stay readable without washing the warm palette out
+  const fill = new THREE.DirectionalLight(0x9fb4ff, 0.25);
   fill.position.set(0, 8, 18);
   lights.add(fill);
 

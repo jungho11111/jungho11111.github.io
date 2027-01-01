@@ -79,7 +79,9 @@ export class CharacterRig {
     this.loopName = null;
     this.oneShotName = null;
     this.flash = 0;
-    this._flashColor = new THREE.Color(1, 1, 1);
+    this._flashColor = new THREE.Color(1, 0.78, 0.55);
+    this._flashGate = 0;
+    this._flashApplied = false;
   }
 
   has(name) { return !!this.clips[name]; }
@@ -120,11 +122,13 @@ export class CharacterRig {
     this.oneShotName = null;
   }
 
-  /** one-shot action compressed/expanded to last `dur` seconds (null → native speed) */
-  playOnce(name, dur = null, fade = 0.08) {
+  /** one-shot action compressed/expanded to last `dur` seconds (null → native speed).
+   *  `startAt` (seconds) skips the wind-up part of the source clip. */
+  playOnce(name, dur = null, fade = 0.08, startAt = 0) {
     const a = this._get(name);
     if (!a) return 0;
-    const clipDur = a.getClip().duration || 0.5;
+    const full = a.getClip().duration || 0.5;
+    const clipDur = Math.max(0.05, full - startAt);
     const prev = this.current;
     a.reset();
     a.setLoop(ONCE, 1);
@@ -132,6 +136,7 @@ export class CharacterRig {
     a.enabled = true;
     a.setEffectiveWeight(1);
     a.setEffectiveTimeScale(dur ? clipDur / dur : 1);
+    a.time = startAt;
     a.play();
     if (prev && prev !== a) {
       a.crossFadeFrom(prev, fade, false);
@@ -148,27 +153,44 @@ export class CharacterRig {
     this.current = null;
     this.loopName = null;
     this.oneShotName = null;
+    this.flash = 0;
   }
 
   update(dt) {
     this.mixer.update(dt);
+    if (this._flashGate > 0) this._flashGate = Math.max(0, this._flashGate - dt);
     if (this.flash > 0) {
-      this.flash = Math.max(0, this.flash - dt * 4.8);
+      this.flash = Math.max(0, this.flash - dt * 6.5);
       const v = this.flash;
       for (const m of this.meshes) {
         const mat = m.material;
         if (mat && mat.emissive) {
           if (!mat.userData._baseEmissive) mat.userData._baseEmissive = mat.emissive.clone();
-          mat.emissive.copy(mat.userData._baseEmissive).lerp(this._flashColor, Math.min(1, v * 0.55));
-          mat.emissiveIntensity = 1.0 + v * 0.8;
+          // gentle tint: a brief warm glow instead of a full white ghost
+          mat.emissive.copy(mat.userData._baseEmissive).lerp(this._flashColor, Math.min(1, v * 0.18));
+          mat.emissiveIntensity = 1.0 + v * 0.3;
         }
       }
+    } else if (this._flashApplied) {
+      // restore emissive once
+      for (const m of this.meshes) {
+        const mat = m.material;
+        if (mat && mat.emissive && mat.userData._baseEmissive) {
+          mat.emissive.copy(mat.userData._baseEmissive);
+          mat.emissiveIntensity = 1.0;
+        }
+      }
+      this._flashApplied = false;
     }
   }
 
-  hitFlash(strength = 1, r = 1, g = 1, b = 1) {
+  hitFlash(strength = 1, r = 1, g = 0.78, b = 0.55) {
+    // re-apply gate: rapid multi-hits should not stack into a permanent glow
+    if (this._flashGate > 0 && strength <= this.flash + 0.05) return;
+    this._flashGate = 0.14;
     this.flash = Math.max(this.flash, strength);
     this._flashColor.setRGB(r, g, b);
+    this._flashApplied = true;
   }
 
   setOpacity(v) {

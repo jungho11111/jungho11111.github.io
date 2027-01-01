@@ -95,7 +95,7 @@ export class MontagGame {
         action: null, comboStep: 0, comboTimer: 0,
         cds: { s1: 0, s2: 0, dodge: 0 },
         buffs: { justDodge: 0, speed: 0 },
-        invuln: 0, justDodgeT: 0, deathT: 0,
+        invuln: 0, justDodgeT: 0, deathT: 0, hitT: 0,
         status: { stun: 0, freeze: 0, slow: 0, slowFactor: 1 },
         hitFlashT: 0,
       };
@@ -142,7 +142,7 @@ export class MontagGame {
       h.hp = h.maxHp; h.alive = true; h.action = null; h.deathT = 0;
       h.cds.s1 = 0; h.cds.s2 = 0; h.cds.dodge = 0;
       h.buffs.justDodge = 0; h.buffs.speed = 0;
-      h.invuln = 0; h.justDodgeT = 0; h.comboStep = 0; h.comboTimer = 0;
+      h.invuln = 0; h.justDodgeT = 0; h.comboStep = 0; h.comboTimer = 0; h.hitT = 0;
       h.status.stun = 0; h.status.slow = 0;
       h.rig.model.visible = false;
       h.rig.setOpacity(1);
@@ -396,7 +396,7 @@ export class MontagGame {
       hitAt: c.hitAt * dur / c.dur, hitDone: false,
       lunge: basic.lunge || 0, lungeDur: Math.min(dur * 0.45, 0.22), lungeDone: false,
     };
-    hero.rig.playOnce(c.anim, dur, 0.05);
+    hero.rig.playOnce(c.anim, dur, 0.05, c.start || 0);
     this.sfx.play(basic.type === 'melee' ? 'swing' : 'arrow', { vol: 0.55 });
 
     // melee slash arc visual at hit moment is handled in performActionHit
@@ -424,7 +424,7 @@ export class MontagGame {
       hero.action.dashDir = { x: Math.sin(hero.facing), z: Math.cos(hero.facing) };
       hero.action.dashDone = false;
     }
-    hero.rig.playOnce(skill.anim, dur, 0.07);
+    hero.rig.playOnce(skill.anim, dur, 0.07, skill.start || 0);
     if (skill.sfx) this.sfx.play(skill.sfx);
     // charge-up ring at the feet
     this.fx.groundFlash(hero.pos.x, hero.pos.z, skill.color || 0xffd257, skill.kind === 'nova' ? (skill.radius || 3) * 0.6 : 1.8, 0.25);
@@ -498,6 +498,7 @@ export class MontagGame {
         h.status.stun = Math.max(0, h.status.stun - dt);
         h.status.slow = Math.max(0, h.status.slow - dt);
         if (h.comboTimer > 0) h.comboTimer = Math.max(0, h.comboTimer - dt);
+        if (h.hitT > 0) h.hitT = Math.max(0, h.hitT - dt);
         // waiting hero regen: 3% max HP / s
         if (i !== this.activeIdx) {
           const before = h.hp;
@@ -538,7 +539,10 @@ export class MontagGame {
           const rr = Math.hypot(h.pos.x, h.pos.z);
           if (rr > R) { h.pos.x *= R / rr; h.pos.z *= R / rr; }
           h.facing = Math.atan2(mx, mz);
+          h.hitT = 0;
           h.rig.playLoop(h.def.anim.run, 0.15, 1.0);
+        } else if (h.hitT > 0 && h.rig.oneShotName === h.def.anim.hit) {
+          // let the Hit flinch one-shot play out before returning to Idle
         } else {
           h.rig.playLoop(h.def.anim.idle, 0.2, 1.0);
         }
@@ -821,7 +825,7 @@ export class MontagGame {
     // visuals
     const hx = enemy.pos.x, hy = 1.6 * (enemy.def.scale || 1), hz = enemy.pos.z;
     const col = opts.tagCombo ? 0xffe27a : (opts.cls === 'skill' ? 0x8fe6ff : (crit ? 0xffd23e : 0xfff0c8));
-    enemy.rig.hitFlash(crit ? 1.0 : 0.7, 1, crit ? 0.9 : 0.85, crit ? 0.5 : 0.8);
+    enemy.rig.hitFlash(crit ? 0.95 : 0.55, 1, crit ? 0.80 : 0.70, crit ? 0.42 : 0.50);
     this.fx.burst(hx, hy * 0.75, hz, col, crit ? 12 : 6, { speed: crit ? 6 : 4, life: 0.36, size: crit ? 0.65 : 0.45, up: 0.5 });
 
     const cls = crit ? 'crit' : (opts.cls || 'dmg');
@@ -1342,8 +1346,8 @@ export class MontagGame {
     this.ui.floater(hero.pos.x, 2.6, hero.pos.z, '-' + dmg, 'player');
     this.sfx.play('hit', { vol: 0.8 });
     this.shake = Math.max(this.shake, 0.35);
-    // hit animation when idle
-    if (!hero.action) hero.rig.playOnce(hero.def.anim.hit, 0.3, 0.05);
+    // hit animation when idle (hold Idle off briefly so the flinch actually reads)
+    if (!hero.action) { hero.rig.playOnce(hero.def.anim.hit, 0.3, 0.05); hero.hitT = 0.26; }
     // reset combo briefly? keep combo (action game lenient)
     if (hero.hp <= 0) this.koHero(hero);
   }
@@ -1603,19 +1607,45 @@ export class MontagGame {
   // ════════════════════════════════════════════════════════════════════
   //  CAMERA & HUD
   // ════════════════════════════════════════════════════════════════════
+  // Phase-1 camera: closer + lower pitch so the dungeon wall & torches stay in frame
   camOffset() {
     const aspect = this.camera.aspect || 16 / 9;
-    if (aspect < 1.05) return new THREE.Vector3(0, 16.5, 15.5); // portrait phone
-    if (aspect < 1.55) return new THREE.Vector3(0, 13.8, 12.6); // mobile landscape 844×390
-    return new THREE.Vector3(0, 11.6, 10.8);
+    if (aspect < 1.05) return new THREE.Vector3(0, 11.4, 15.0); // portrait phone
+    if (aspect < 1.55) return new THREE.Vector3(0, 8.2, 12.2); // mobile landscape 844×390
+    return new THREE.Vector3(0, 6.5, 10.9); // wide 16:9 → ~12.0 from look target, pitch ~25° so the dungeon wall stays in frame
+  }
+
+  // look focus: hero, pulled 32% toward the boss / nearest enemy so fights stay framed
+  cameraFocus() {
+    const hero = this.activeHero;
+    if (!hero) return null;
+    let fx = hero.pos.x, fz = hero.pos.z;
+    let tgt = null;
+    if (this.boss && this.boss.alive) tgt = this.boss;
+    else {
+      let bd = 12;
+      for (const e of this.enemies) {
+        if (!e.alive) continue;
+        const d = dist2D(e.pos, hero.pos);
+        if (d < bd) { bd = d; tgt = e; }
+      }
+    }
+    if (tgt) {
+      fx += (tgt.pos.x - fx) * 0.32;
+      fz += (tgt.pos.z - fz) * 0.32;
+    }
+    const rr = Math.hypot(fx, fz);
+    if (rr > 12.5) { fx *= 12.5 / rr; fz *= 12.5 / rr; }
+    return { x: fx, z: fz };
   }
 
   camSnap() {
     const hero = this.activeHero;
     if (!hero) return;
     const off = this.camOffset();
-    this.camera.position.set(hero.pos.x + off.x, off.y, hero.pos.z + off.z);
-    this._camTarget.set(hero.pos.x, 1.5, hero.pos.z);
+    const f = this.cameraFocus() || hero.pos;
+    this.camera.position.set(f.x + off.x, off.y, f.z + off.z);
+    this._camTarget.set(f.x, 1.45, f.z);
     this.camera.lookAt(this._camTarget);
   }
 
@@ -1623,14 +1653,15 @@ export class MontagGame {
     const hero = this.activeHero;
     if (!hero) return;
     const off = this.camOffset();
-    const tx = hero.pos.x * 0.92, tz = hero.pos.z * 0.92;
+    const f = this.cameraFocus() || hero.pos;
+    const tx = f.x * 0.95, tz = f.z * 0.95;
     const k = 1 - Math.exp(-6.5 * dtRaw);
     this.camera.position.x += (tx + off.x - this.camera.position.x) * k;
     this.camera.position.y += (off.y - this.camera.position.y) * k;
     this.camera.position.z += (tz + off.z - this.camera.position.z) * k;
-    this._camTarget.x += (hero.pos.x - this._camTarget.x) * Math.min(1, k * 1.4);
-    this._camTarget.z += (hero.pos.z - this._camTarget.z) * Math.min(1, k * 1.4);
-    this._camTarget.y += (1.5 - this._camTarget.y) * k;
+    this._camTarget.x += (f.x - this._camTarget.x) * Math.min(1, k * 1.5);
+    this._camTarget.z += (f.z - this._camTarget.z) * Math.min(1, k * 1.5);
+    this._camTarget.y += (1.45 - this._camTarget.y) * k;
     const sx = this.shake > 0 ? (Math.random() - 0.5) * this.shake * 0.9 : 0;
     const sy = this.shake > 0 ? (Math.random() - 0.5) * this.shake * 0.6 : 0;
     this.camera.position.x += sx;

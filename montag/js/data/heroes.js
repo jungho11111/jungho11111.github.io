@@ -25,6 +25,7 @@ export const HEROES = [
     id: 'mage', model: 'Mage', roleKey: 'role.mage', color: '#8fd8ff', glow: 0x7fe3ff,
     hp: 1050, atk: 148, def: 0.06, speed: 6.0, crit: 0.16, critDmg: 1.6,
     radius: 0.58,
+    portrait: { cyFrac: 0.74, distF: 1.50 }, // Phase-1 framing: the hat tip was clipping at the frame top
     show: ['2H_Staff'],
     hide: ['1H_Wand', 'Spellbook', 'Spellbook_open'],
     anim: { idle: 'Idle', run: 'Running_A', walk: 'Walking_A', dodge: 'Dodge_Forward', hit: 'Hit_A', death: 'Death_A' },

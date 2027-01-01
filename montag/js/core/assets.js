@@ -20,23 +20,33 @@ export function loadAssets(onProgress) {
   let done = 0;
   const total = jobs.length;
 
+  // one retry on error so a single dropped/cut response cannot leave the loader stuck below 100%
+  function run(job) {
+    loader.load(job.url,
+      gltf => {
+        out[job.bucket][job.name] = gltf;
+        done++;
+        onProgress && onProgress(done / total, job.url, null);
+        if (done === total) resolveAll();
+      },
+      undefined,
+      err => {
+        if (!job.retried) {
+          job.retried = true;
+          console.warn('[assets] retry', job.url, err && err.message);
+          setTimeout(() => run(job), 300);
+          return;
+        }
+        out.failed.push(job.url);
+        console.warn('[assets] failed', job.url, err && err.message);
+        done++;
+        onProgress && onProgress(done / total, job.url, err);
+        if (done === total) resolveAll();
+      });
+  }
+  let resolveAll = () => {};
   return new Promise((resolve) => {
-    jobs.forEach(job => {
-      loader.load(job.url,
-        gltf => {
-          out[job.bucket][job.name] = gltf;
-          done++;
-          onProgress && onProgress(done / total, job.url, null);
-          if (done === total) resolve(out);
-        },
-        undefined,
-        err => {
-          out.failed.push(job.url);
-          console.warn('[assets] failed', job.url, err && err.message);
-          done++;
-          onProgress && onProgress(done / total, job.url, err);
-          if (done === total) resolve(out);
-        });
-    });
+    resolveAll = () => resolve(out);
+    jobs.forEach(run);
   });
 }

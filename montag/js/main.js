@@ -71,8 +71,8 @@ function buildTitle() {
     return rig;
   });
 
-  // soft gold key light pool on the heroes
-  const spot = new THREE.PointLight(0xffc27a, 40, 18, 2);
+  // soft gold key light pool on the heroes (toned down for the new exposure)
+  const spot = new THREE.PointLight(0xffc27a, 18, 16, 2);
   spot.position.set(0, 5.2, 4.5);
   titleScene.add(spot);
 }
@@ -86,24 +86,28 @@ function makePortraits(assetBundle, defs) {
   pr.setSize(size, size, false);
   pr.outputColorSpace = THREE.SRGBColorSpace;
   pr.toneMapping = THREE.ACESFilmicToneMapping;
-  pr.toneMappingExposure = 1.2;
+  pr.toneMappingExposure = 1.0;
   const scene = new THREE.Scene();
-  scene.add(new THREE.AmbientLight(0xffffff, 1.5));
-  const dl = new THREE.DirectionalLight(0xfff0d8, 2.8); dl.position.set(1.5, 3.2, 2.5); scene.add(dl);
-  const rim = new THREE.DirectionalLight(0x8aa4ff, 1.4); rim.position.set(-1.8, 2.2, -1.5); scene.add(rim);
-  const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 20);
+  scene.add(new THREE.AmbientLight(0xffffff, 1.05));
+  const dl = new THREE.DirectionalLight(0xfff0d8, 2.0); dl.position.set(1.5, 3.2, 2.5); scene.add(dl);
+  const rim = new THREE.DirectionalLight(0x8aa4ff, 1.0); rim.position.set(-1.8, 2.2, -1.5); scene.add(rim);
+  const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
   const out = [];
   for (const def of defs) {
     const rig = new CharacterRig(assetBundle.chars[def.model], { show: def.show, hide: def.hide });
-    rig.playLoop('Idle', 0, 1);
+    rig.playLoop(def.anim ? def.anim.idle : 'Idle', 0, 1);
     rig.mixer.update(0.22);
-    rig.model.rotation.y = 0.22;
+    rig.model.rotation.y = 0.32;
     scene.add(rig.model);
     rig.model.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(rig.model);
-    const top = isFinite(box.max.y) ? box.max.y : 2.25;
-    const cy = top * 0.845;
-    cam.position.set(0.38, cy + 0.05, 1.85);
+    const top = isFinite(box.max.y) && box.max.y > 0.5 ? box.max.y : 2.25;
+    // Phase-1 framing fix: pull the camera back and centre lower on the head/shoulders (no more clipped hat/helmet).
+    // cyFrac = look-target height as a fraction of the model's full standing height (per-hero override in heroes.js).
+    const pf = def.portrait || {};
+    const cy = top * (pf.cyFrac != null ? pf.cyFrac : 0.80);
+    const dist = top * (pf.distF != null ? pf.distF : 1.42) + 0.12;
+    cam.position.set(dist * 0.24, cy + 0.06, dist);
     cam.lookAt(0, cy, 0);
     pr.render(scene, cam);
     out.push(pr.domElement.toDataURL('image/png'));
@@ -327,7 +331,7 @@ async function boot() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.18;
+  renderer.toneMappingExposure = 0.95;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -343,7 +347,7 @@ async function boot() {
   const gameScene = new THREE.Scene();
   gameScene.background = new THREE.Color(0x140c18);
   gameScene.fog = new THREE.FogExp2(0x1d1220, 0.013);
-  const gameCamera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
+  const gameCamera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 200);
   gameCamera.position.set(0, 13, 12);
 
   game = new MontagGame({ scene: gameScene, camera: gameCamera, renderer, assets, sfx, ui, i18n });
