@@ -2031,63 +2031,60 @@ body.codex-open .toast { top: auto; bottom: calc(var(--hu) * 146px + var(--safe-
 }
 .roster-rail::-webkit-scrollbar { display: none; }
 .rail-rarity { display: flex; flex-direction: column; gap: calc(var(--hu) * 4px); flex: none; }
-/* Compact tier-styled rarity tabs (전체 / UR / SSR / SR / R / N).
-   Each tab carries data-rarity → --tr-* palette tokens drive the ring, tint & glow. */
+/* Ornate AI-art rarity tabs (전체 / UR / SSR / SR / R / N) — one full-width WebP
+   filigree bar per tier, stacked vertically. The official 544 tier emblem
+   (pack544/tier_*.webp) sits in the tab's left medallion socket; label + count
+   stay live HTML text so all four locales and the counts update in place. */
 .rail-tab {
-  position: relative; display: flex; align-items: center; gap: calc(var(--hu) * 6px);
-  width: 100%; height: calc(var(--hu) * 34px); padding: 0 calc(var(--hu) * 8px) 0 calc(var(--hu) * 5px);
-  border: 0; border-radius: calc(var(--hu) * 9px); cursor: pointer; flex: none;
-  background: linear-gradient(180deg, rgba(22, 32, 76, 0.95), rgba(7, 10, 28, 0.97));
-  color: #fff3d4; overflow: hidden;
-  box-shadow: inset 0 1px 0 rgba(255, 246, 214, 0.14), inset 0 -2px 5px rgba(0, 0, 0, 0.5), 0 2px 7px rgba(0, 0, 0, 0.42);
-  transition: filter 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+  position: relative; display: flex; align-items: center; justify-content: space-between;
+  width: 100%; height: auto; aspect-ratio: 1100 / 254;
+  padding: 0 13.5% 0 34%;
+  border: 0; border-radius: calc(var(--hu) * 8px); background-color: transparent;
+  background-position: center; background-size: 100% 100%; background-repeat: no-repeat;
+  cursor: pointer; flex: none; color: #fff3d4;
+  filter: saturate(0.88) brightness(0.93);
+  transition: filter 0.18s ease, transform 0.14s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.rail-tab::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: calc(var(--hu) * 1.4px);
-  background: linear-gradient(150deg, var(--tr-1), var(--tr-2) 32%, var(--tr-3) 64%, var(--tr-1));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  pointer-events: none; opacity: 0.72; transition: opacity 0.18s ease;
-}
-.rail-tab::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: radial-gradient(120% 150% at 10% 50%, var(--tr-glow), transparent 62%);
-  opacity: 0.42; transition: opacity 0.18s ease;
-}
-.rail-tab:hover { filter: brightness(1.12); }
-.rail-tab:hover::before { opacity: 0.95; }
+.rail-tab[data-rarity="all"] { background-image: url(../assets/ui/roster/roster_tab_all.webp); }
+.rail-tab[data-rarity="UR"] { background-image: url(../assets/ui/roster/roster_tab_ur.webp); }
+.rail-tab[data-rarity="SSR"] { background-image: url(../assets/ui/roster/roster_tab_ssr.webp); }
+.rail-tab[data-rarity="SR"] { background-image: url(../assets/ui/roster/roster_tab_sr.webp); }
+.rail-tab[data-rarity="R"] { background-image: url(../assets/ui/roster/roster_tab_r.webp); }
+.rail-tab[data-rarity="N"] { background-image: url(../assets/ui/roster/roster_tab_n.webp); }
+.rail-tab:hover { filter: saturate(1) brightness(1.04); }
 .rail-tab:active { transform: scale(0.975); }
-.rail-tab:focus-visible { outline: none; box-shadow: 0 0 0 calc(var(--hu) * 2px) #ffe9a8, 0 0 calc(var(--hu) * 8px) rgba(255, 214, 120, 0.55); }
+.rail-tab:focus-visible { outline: none; filter: saturate(1) brightness(1.05) drop-shadow(0 0 calc(var(--hu) * 4px) #ffe9a8); }
 .rail-tab.is-active {
-  transform: translateX(calc(var(--hu) * 1.5px));
-  box-shadow: inset 0 1px 0 rgba(255, 246, 214, 0.2), inset 0 0 calc(var(--hu) * 12px) var(--tr-glow), 0 0 calc(var(--hu) * 9px) var(--tr-glow), 0 2px 8px rgba(0, 0, 0, 0.45);
+  filter: saturate(1.05) brightness(1.08) drop-shadow(0 0 calc(var(--hu) * 5px) rgba(255, 208, 110, 0.58));
+  transform: translateX(calc(var(--hu) * 1.2px));
 }
-.rail-tab.is-active::before { opacity: 1; }
-.rail-tab.is-active::after { opacity: 0.95; }
+.rail-tab.is-active:hover { filter: saturate(1.08) brightness(1.12) drop-shadow(0 0 calc(var(--hu) * 6px) rgba(255, 208, 110, 0.68)); }
+/* Official tier crest overlaid on the tab's left medallion socket (medallion centre ≈ 18.2% / 50%). */
 .tab-emblem {
-  position: relative; z-index: 1; width: calc(var(--hu) * 21px); height: calc(var(--hu) * 21px); flex: none;
-  display: grid; place-items: center; border-radius: 50%;
-  background: radial-gradient(circle at 40% 30%, rgba(255, 255, 255, 0.22), rgba(8, 12, 30, 0.88) 72%);
-  box-shadow: inset 0 0 0 calc(var(--hu) * 1px) var(--tr-2), 0 0 calc(var(--hu) * 5px) var(--tr-glow);
-  color: var(--tr-1);
+  position: absolute; left: 18.2%; top: 50%; width: 19.5%; aspect-ratio: 1;
+  transform: translate(-50%, -50%); z-index: 1; pointer-events: none; display: block;
+  filter: drop-shadow(0 calc(var(--hu) * 1px) calc(var(--hu) * 2px) rgba(0, 0, 0, 0.6)) drop-shadow(0 0 calc(var(--hu) * 3px) var(--tr-glow));
+  transition: filter 0.18s ease;
 }
-.tab-emblem svg { width: 72%; height: 72%; fill: currentColor; display: block; filter: drop-shadow(0 0 calc(var(--hu) * 2px) var(--tr-glow)); }
-.rail-tab[data-rarity="UR"] .tab-emblem { color: #ffe6f8; }
+.tab-emblem-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.rail-tab .tab-emblem { opacity: 0.94; transition: opacity 0.18s ease, filter 0.18s ease; }
+.rail-tab.is-active .tab-emblem { opacity: 1; filter: drop-shadow(0 calc(var(--hu) * 1px) calc(var(--hu) * 2px) rgba(0, 0, 0, 0.6)) drop-shadow(0 0 calc(var(--hu) * 5px) var(--tr-glow)); }
 .tab-label {
-  position: relative; z-index: 1; font-size: calc(var(--hu) * 12.5px); font-weight: 800; letter-spacing: 0.02em; white-space: nowrap;
+  position: relative; z-index: 1; font-size: calc(var(--hu) * 13px); font-weight: 800; letter-spacing: 0.02em; white-space: nowrap;
   color: #fff4d8; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 calc(var(--hu) * 6px) rgba(0, 0, 0, 0.45);
 }
 .tab-count {
-  position: relative; z-index: 1; margin-left: auto;
+  position: relative; z-index: 1;
   display: inline-flex; align-items: center; justify-content: center; flex: none;
-  min-width: calc(var(--hu) * 19px); height: calc(var(--hu) * 16px); padding: 0 calc(var(--hu) * 4px);
+  min-width: calc(var(--hu) * 17px); height: calc(var(--hu) * 15px); padding: 0 calc(var(--hu) * 4px);
   border-radius: 999px; font-size: calc(var(--hu) * 10.5px); font-weight: 800; font-variant-numeric: tabular-nums;
-  color: #ffe9c0; background: rgba(6, 8, 22, 0.68); border: 1px solid var(--tr-2);
+  color: #ffe6a6; background: rgba(6, 8, 22, 0.68); border: 1px solid var(--tr-2);
 }
-.rail-tab.is-active .tab-count { color: #fff8e2; box-shadow: 0 0 calc(var(--hu) * 5px) var(--tr-glow); }
+.rail-tab.is-active .tab-count {
+  color: #fff8e2; border-color: rgba(255, 232, 170, 0.82);
+  box-shadow: 0 0 calc(var(--hu) * 5px) var(--tr-glow);
+}
 
 .rail-group { display: flex; flex-direction: column; gap: calc(var(--hu) * 4px); flex: none; }
 .rail-row {
@@ -2449,6 +2446,11 @@ body.codex-open .toast { top: auto; bottom: calc(var(--hu) * 146px + var(--safe-
   border: 1px solid rgba(255, 255, 255, 0.55);
   box-shadow: 0 0 10px var(--tr-glow, rgba(255, 220, 140, 0.35));
 }
+/* Official 544 tier crest shown beside the rarity label in both detail modals. */
+.detail-tier {
+  width: 40px; height: 40px; flex: none; display: block; object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 9px var(--tr-glow, rgba(255, 220, 140, 0.4)));
+}
 .detail-stars { display: flex; gap: 3px; }
 .detail-stars .st { width: 16px; height: 16px; fill: #ffd86b; display: block; filter: drop-shadow(0 0 4px rgba(255, 190, 60, 0.6)); }
 .detail-el {
@@ -2514,14 +2516,14 @@ body.codex-open .toast { top: auto; bottom: calc(var(--hu) * 146px + var(--safe-
   .roster-dir svg { width: calc(var(--hu) * 18px); height: calc(var(--hu) * 18px); }
   .roster-count-pill { height: calc(var(--hu) * 42px); padding: 0 calc(var(--hu) * 14px); font-size: calc(var(--hu) * 15px); }
 
-  /* ── Left filter rail: +32% wider, chunky 40hu tabs & 38hu rows ── */
-  .roster-rail { padding: calc(var(--hu) * 4px); gap: calc(var(--hu) * 3px); border-radius: calc(var(--hu) * 12px); }
-  .rail-rarity { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--hu) * 3px); }
-  .rail-tab { height: calc(var(--hu) * 34px); padding: 0 calc(var(--hu) * 4px); gap: calc(var(--hu) * 2px); justify-content: center; border-radius: calc(var(--hu) * 8px); }
-  .tab-emblem { display: none; }
-  .tab-label { font-size: calc(var(--hu) * 12.5px); }
-  .tab-count { min-width: calc(var(--hu) * 15px); height: calc(var(--hu) * 15px); padding: 0 calc(var(--hu) * 3px); font-size: calc(var(--hu) * 9.5px); }
-  .tab-count { margin-left: 0; }
+  /* ── Left filter rail: +32% wider, 6 ornate WebP tier tabs stacked 1-col (no scroll) + 38hu rows ── */
+  .roster-rail { padding: calc(var(--hu) * 4px); gap: calc(var(--hu) * 2px); border-radius: calc(var(--hu) * 12px); }
+  .rail-rarity { display: flex; flex-direction: column; gap: 0; }
+  /* 6 × 28.2hu = 169.2hu + 3 × 38hu rows + 38hu reset + 4 × 2hu gaps = 329.2hu ≤ 331.9hu rail interior */
+  .rail-tab { height: calc(var(--hu) * 28.2px); aspect-ratio: auto; padding: 0 12% 0 31%; border-radius: calc(var(--hu) * 7px); }
+  .tab-emblem { width: calc(var(--hu) * 23.5px); height: calc(var(--hu) * 23.5px); aspect-ratio: auto; }
+  .tab-label { font-size: calc(var(--hu) * 15.5px); }
+  .tab-count { min-width: calc(var(--hu) * 20px); height: calc(var(--hu) * 18px); padding: 0 calc(var(--hu) * 4px); font-size: calc(var(--hu) * 11.5px); }
   .rail-group { gap: calc(var(--hu) * 2px); }
   .rail-row { height: calc(var(--hu) * 38px); gap: calc(var(--hu) * 4px); padding: 0 calc(var(--hu) * 7px); border-radius: calc(var(--hu) * 9px); }
   .rr-ico { width: calc(var(--hu) * 17px); height: calc(var(--hu) * 17px); }
@@ -2764,6 +2766,13 @@ body.codex-open .toast { top: auto; bottom: calc(var(--hu) * 146px + var(--safe-
 }
 .ctab-emblem svg { width: 72%; height: 72%; fill: currentColor; display: block; filter: drop-shadow(0 0 calc(var(--hu) * 2px) var(--tr-glow)); }
 .ctab[data-rarity="UR"] .ctab-emblem { color: #ffe6f8; }
+/* Official 544 tier crest (pack544/tier_*.webp) replaces the round placeholder glyph. */
+.ctab-emblem.is-art {
+  width: calc(var(--hu) * 23px); height: calc(var(--hu) * 23px);
+  border-radius: 0; background: none; box-shadow: none;
+  filter: drop-shadow(0 0 calc(var(--hu) * 2.5px) var(--tr-glow));
+}
+.ctab-emblem-img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .ctab-label {
   position: relative; z-index: 1; font-size: calc(var(--hu) * 12px); font-weight: 800; letter-spacing: 0.02em;
   white-space: nowrap; color: #fff4d8; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
@@ -2894,10 +2903,12 @@ body.codex-open .toast { top: auto; bottom: calc(var(--hu) * 146px + var(--safe-
 }
 .cc-el-img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .cc-lock {
-  position: absolute; left: 50%; top: 43%; transform: translate(-50%, -50%); z-index: 3; pointer-events: none;
-  font-family: var(--font-serif); font-size: 24cqw; font-weight: 700; line-height: 1;
-  color: rgba(255, 255, 255, 0.5);
-  text-shadow: 0 0.6cqw 2cqw rgba(0, 0, 0, 0.85), 0 0 4cqw var(--tr-glow);
+  position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 3; pointer-events: none;
+  width: 30cqw; height: 30cqw; display: block;
+}
+.cc-lock-img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+  filter: drop-shadow(0 1cqw 2.4cqw rgba(0, 0, 0, 0.72)) drop-shadow(0 0 2.6cqw rgba(255, 206, 110, 0.3));
 }
 .cc-own {
   position: absolute; right: 5.4cqw; top: calc(4.8% + 15.4cqw + 1.2cqw); z-index: 4; pointer-events: none;
@@ -2956,6 +2967,7 @@ body.codex-open .toast { top: auto; bottom: calc(var(--hu) * 146px + var(--safe-
   .codex-tabs { gap: calc(var(--hu) * 3px); }
   .ctab { height: calc(var(--hu) * 34px); padding: 0 calc(var(--hu) * 7px) 0 calc(var(--hu) * 4px); gap: calc(var(--hu) * 3px); }
   .ctab-emblem { width: calc(var(--hu) * 17px); height: calc(var(--hu) * 17px); }
+  .ctab-emblem.is-art { width: calc(var(--hu) * 22px); height: calc(var(--hu) * 22px); }
   .ctab-label { font-size: calc(var(--hu) * 13px); }
   .ctab-count { min-width: calc(var(--hu) * 20px); height: calc(var(--hu) * 16px); padding: 0 calc(var(--hu) * 4px); font-size: calc(var(--hu) * 10.5px); }
   .codex-elchips { gap: calc(var(--hu) * 3px); }
@@ -2966,7 +2978,7 @@ body.codex-open .toast { top: auto; bottom: calc(var(--hu) * 146px + var(--safe-
   .cc-no { font-size: 6cqw; padding: 0.5cqw 2.4cqw; }
   .cc-el { right: 2.6%; top: 2.4%; width: 17cqw; height: 17cqw; }
   .cc-own { width: 13cqw; height: 13cqw; top: calc(5.2% + 19.4cqw); }
-  .cc-lock { font-size: 27cqw; }
+  .cc-lock { width: 32cqw; height: 32cqw; }
   .cc-name { font-size: 8.6cqw; }
   .cc-state { font-size: 6cqw; }
   .cc-band { bottom: 6%; gap: 0.6cqw; }

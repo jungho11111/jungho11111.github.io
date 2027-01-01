@@ -124,7 +124,7 @@
         '<span class="cc-no" aria-hidden="true">' + no + '</span>' +
         '<span class="cc-el" style="--el:' + el.badge + '" aria-hidden="true"><img class="cc-el-img" src="' + elArt(h.element) + '" alt="" draggable="false"></span>' +
         (locked
-          ? '<span class="cc-lock" aria-hidden="true">?</span>'
+          ? '<span class="cc-lock" aria-hidden="true"><img class="cc-lock-img" src="assets/ui/pack544/ico_lock.webp" alt="" draggable="false"><span class="sr-only">?</span></span>'
           : '<span class="cc-own" aria-hidden="true">' + CHECK_SVG + '</span>') +
         '<span class="cc-band">' +
           '<span class="cc-name">' + esc(name) + '</span>' +
@@ -179,6 +179,10 @@
     els.modalNo.textContent = H.codexNoText(id) + (epithet ? ' · ' + epithet : '');
     els.modalRarity.textContent = hero.rarity;
     els.modalRarity.setAttribute('data-rarity', hero.rarity);
+    if (els.modalTier) {
+      els.modalTier.src = 'assets/ui/pack544/tier_' + String(hero.rarity).toLowerCase() + '.webp';
+      els.modalTier.setAttribute('data-rarity', hero.rarity);
+    }
     els.modalStars.innerHTML = starsHtml(hero.stars);
     els.modalEl.innerHTML = '<img class="detail-el-ico" src="' + elArt(hero.element) + '" alt="" draggable="false"><span>' + esc(t(EL_LABEL[hero.element] || 'rosterElLight')) + '</span>';
     els.modalEl.style.setProperty('--el', elMeta.badge);
@@ -269,6 +273,7 @@
       modal: $('modalCodexHero'),
       modalArt: $('codexModalArt'),
       modalNo: $('codexModalNo'),
+      modalTier: $('codexModalTier'),
       modalRarity: $('codexModalRarity'),
       modalStars: $('codexModalStars'),
       modalEl: $('codexModalEl'),

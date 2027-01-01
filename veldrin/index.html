@@ -790,33 +790,32 @@
         <!-- Left filter rail -->
         <aside class="roster-rail" id="rosterRail" aria-label="Filters">
           <div class="rail-rarity" role="tablist" aria-label="Rarity">
-            <button class="rail-tab is-active" type="button" data-rarity="all" role="tab" aria-selected="true">
-              <span class="tab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.2a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2zM5.4 7.2a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zM18.6 7.2a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zM12 10.6c2.5 0 4.2 1.5 4.6 4.4H7.4c.4-2.9 2.1-4.4 4.6-4.4zM5 12.4c1.8 0 3.1 1 3.5 3.1H2.2c.3-2 1.4-3.1 2.8-3.1zM19 12.4c1.4 0 2.5 1.1 2.8 3.1h-6.3c.4-2.1 1.7-3.1 3.5-3.1z"/></svg></span>
+            <button class="rail-tab rail-tab-all is-active" type="button" data-rarity="all" role="tab" aria-selected="true">
               <span class="tab-label" data-i18n="rosterRarityAll">전체</span>
-              <span class="tab-count" id="countall">18</span>
+              <span class="tab-count" id="countAll">18</span>
             </button>
             <button class="rail-tab" type="button" data-rarity="UR" role="tab" aria-selected="false">
-              <span class="tab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l2.3 5.5L20 5.2l-2.7 4.7L22 12l-4.7 2.1L20 18.8l-5.7-2.3L12 22l-2.3-5.5L4 18.8l2.7-4.7L2 12l4.7-2.1L4 5.2l5.7 2.3z"/><circle cx="12" cy="12" r="2.1" fill="#1a0a2b" opacity=".6"/></svg></span>
+              <span class="tab-emblem" aria-hidden="true"><img class="tab-emblem-img" src="assets/ui/pack544/tier_ur.webp" alt="" width="200" height="200" decoding="async" draggable="false"></span>
               <span class="tab-label">UR</span>
               <span class="tab-count" id="countUR">1</span>
             </button>
             <button class="rail-tab" type="button" data-rarity="SSR" role="tab" aria-selected="false">
-              <span class="tab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.9 6.2 20l1.5-6.5-5-4.4 6.6-.6z"/><circle cx="12" cy="11" r="1.5" fill="#1a1205" opacity=".55"/></svg></span>
+              <span class="tab-emblem" aria-hidden="true"><img class="tab-emblem-img" src="assets/ui/pack544/tier_ssr.webp" alt="" width="200" height="200" decoding="async" draggable="false"></span>
               <span class="tab-label">SSR</span>
               <span class="tab-count" id="countSSR">4</span>
             </button>
             <button class="rail-tab" type="button" data-rarity="SR" role="tab" aria-selected="false">
-              <span class="tab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4l3.4 5.1L12 13.2 8.6 7.5zM7.2 9.6l3.1 4.6-2 7-3.6-5.3zM16.8 9.6l2.5 6.3-3.6 5.3-2-7z"/></svg></span>
+              <span class="tab-emblem" aria-hidden="true"><img class="tab-emblem-img" src="assets/ui/pack544/tier_sr.webp" alt="" width="200" height="200" decoding="async" draggable="false"></span>
               <span class="tab-label">SR</span>
               <span class="tab-count" id="countSR">8</span>
             </button>
             <button class="rail-tab" type="button" data-rarity="R" role="tab" aria-selected="false">
-              <span class="tab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2l6.4 5.4L12 20.8 5.6 8.6zM12 5.9 8.9 8.9h6.2z" fill-rule="evenodd"/></svg></span>
+              <span class="tab-emblem" aria-hidden="true"><img class="tab-emblem-img" src="assets/ui/pack544/tier_r.webp" alt="" width="200" height="200" decoding="async" draggable="false"></span>
               <span class="tab-label">R</span>
               <span class="tab-count" id="countR">2</span>
             </button>
             <button class="rail-tab" type="button" data-rarity="N" role="tab" aria-selected="false">
-              <span class="tab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.8" fill="#0b1024" opacity=".6"/></svg></span>
+              <span class="tab-emblem" aria-hidden="true"><img class="tab-emblem-img" src="assets/ui/pack544/tier_n.webp" alt="" width="200" height="200" decoding="async" draggable="false"></span>
               <span class="tab-label">N</span>
               <span class="tab-count" id="countN">3</span>
             </button>
@@ -946,11 +945,11 @@
         <div class="codex-bar">
           <div class="codex-tabs" id="codexTabs" role="tablist" aria-label="등급" data-i18n-aria="codexTierAria">
           <button class="ctab is-active" type="button" role="tab" data-rarity="all" aria-selected="true"><span class="ctab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.2a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2zM5.4 7.2a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zM18.6 7.2a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zM12 10.6c2.5 0 4.2 1.5 4.6 4.4H7.4c.4-2.9 2.1-4.4 4.6-4.4zM5 12.4c1.8 0 3.1 1 3.5 3.1H2.2c.3-2 1.4-3.1 2.8-3.1zM19 12.4c1.4 0 2.5 1.1 2.8 3.1h-6.3c.4-2.1 1.7-3.1 3.5-3.1z"/></svg></span><span class="ctab-label" data-i18n="rosterRarityAll">전체</span><span class="ctab-count" id="codexCountall">51</span></button>
-          <button class="ctab" type="button" role="tab" data-rarity="UR" aria-selected="false"><span class="ctab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l2.3 5.5L20 5.2l-2.7 4.7L22 12l-4.7 2.1L20 18.8l-5.7-2.3L12 22l-2.3-5.5L4 18.8l2.7-4.7L2 12l4.7-2.1L4 5.2l5.7 2.3z"/><circle cx="12" cy="12" r="2.1" fill="#1a0a2b" opacity=".6"/></svg></span><span class="ctab-label">UR</span><span class="ctab-count" id="codexCountUR">3</span></button>
-          <button class="ctab" type="button" role="tab" data-rarity="SSR" aria-selected="false"><span class="ctab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.9 6.2 20l1.5-6.5-5-4.4 6.6-.6z"/><circle cx="12" cy="11" r="1.5" fill="#1a1205" opacity=".55"/></svg></span><span class="ctab-label">SSR</span><span class="ctab-count" id="codexCountSSR">8</span></button>
-          <button class="ctab" type="button" role="tab" data-rarity="SR" aria-selected="false"><span class="ctab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4l3.4 5.1L12 13.2 8.6 7.5zM7.2 9.6l3.1 4.6-2 7-3.6-5.3zM16.8 9.6l2.5 6.3-3.6 5.3-2-7z"/></svg></span><span class="ctab-label">SR</span><span class="ctab-count" id="codexCountSR">12</span></button>
-          <button class="ctab" type="button" role="tab" data-rarity="R" aria-selected="false"><span class="ctab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2l6.4 5.4L12 20.8 5.6 8.6zM12 5.9 8.9 8.9h6.2z" fill-rule="evenodd"/></svg></span><span class="ctab-label">R</span><span class="ctab-count" id="codexCountR">14</span></button>
-          <button class="ctab" type="button" role="tab" data-rarity="N" aria-selected="false"><span class="ctab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.8" fill="#0b1024" opacity=".6"/></svg></span><span class="ctab-label">N</span><span class="ctab-count" id="codexCountN">14</span></button>
+          <button class="ctab" type="button" role="tab" data-rarity="UR" aria-selected="false"><span class="ctab-emblem is-art" aria-hidden="true"><img class="ctab-emblem-img" src="assets/ui/pack544/tier_ur.webp" alt="" width="200" height="200" decoding="async" draggable="false"></span><span class="ctab-label">UR</span><span class="ctab-count" id="codexCountUR">3</span></button>
+          <button class="ctab" type="button" role="tab" data-rarity="SSR" aria-selected="false"><span class="ctab-emblem is-art" aria-hidden="true"><img class="ctab-emblem-img" src="assets/ui/pack544/tier_ssr.webp" alt="" width="200" height="200" decoding="async" draggable="false"></span><span class="ctab-label">SSR</span><span class="ctab-count" id="codexCountSSR">8</span></button>
+          <button class="ctab" type="button" role="tab" data-rarity="SR" aria-selected="false"><span class="ctab-emblem is-art" aria-hidden="true"><img class="ctab-emblem-img" src="assets/ui/pack544/tier_sr.webp" alt="" width="200" height="200" decoding="async" draggable="false"></span><span class="ctab-label">SR</span><span class="ctab-count" id="codexCountSR">12</span></button>
+          <button class="ctab" type="button" role="tab" data-rarity="R" aria-selected="false"><span class="ctab-emblem is-art" aria-hidden="true"><img class="ctab-emblem-img" src="assets/ui/pack544/tier_r.webp" alt="" width="200" height="200" decoding="async" draggable="false"></span><span class="ctab-label">R</span><span class="ctab-count" id="codexCountR">14</span></button>
+          <button class="ctab" type="button" role="tab" data-rarity="N" aria-selected="false"><span class="ctab-emblem is-art" aria-hidden="true"><img class="ctab-emblem-img" src="assets/ui/pack544/tier_n.webp" alt="" width="200" height="200" decoding="async" draggable="false"></span><span class="ctab-label">N</span><span class="ctab-count" id="codexCountN">14</span></button>
           </div>
           <div class="codex-elchips" id="codexElChips" role="group" aria-label="속성" data-i18n-aria="rosterFilterElement">
             <button class="cel-chip is-active" type="button" data-element="all"><span data-i18n="rosterElAll">전체</span></button>
@@ -1469,6 +1468,7 @@
           <div class="detail-art" id="heroDetailArt"></div>
           <div class="detail-info">
             <div class="detail-top">
+              <img class="detail-tier" id="heroDetailTier" src="assets/ui/pack544/tier_ssr.webp" alt="" width="200" height="200" decoding="async" draggable="false">
               <span class="detail-rarity" id="heroDetailRarity">SSR</span>
               <span class="detail-stars" id="heroDetailStars"></span>
               <span class="detail-el" id="heroDetailEl"></span>
@@ -1506,6 +1506,7 @@
           <div class="detail-art detail-art-codex" id="codexModalArt"></div>
           <div class="detail-info">
             <div class="detail-top">
+              <img class="detail-tier" id="codexModalTier" src="assets/ui/pack544/tier_ur.webp" alt="" width="200" height="200" decoding="async" draggable="false">
               <span class="detail-rarity" id="codexModalRarity">UR</span>
               <span class="detail-stars" id="codexModalStars"></span>
               <span class="detail-el" id="codexModalEl"></span>

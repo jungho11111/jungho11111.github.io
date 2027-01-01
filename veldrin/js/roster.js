@@ -329,6 +329,11 @@
     els.detailEpithet.textContent = epithet;
     els.detailRarity.textContent = hero.rarity;
     els.detailRarity.setAttribute('data-rarity', hero.rarity);
+    if (els.detailTier) {
+      els.detailTier.src = 'assets/ui/pack544/tier_' + String(hero.rarity).toLowerCase() + '.webp';
+      els.detailTier.setAttribute('data-rarity', hero.rarity);
+      els.detailTier.alt = '';
+    }
     els.detailStars.innerHTML = starsHtml(hero.stars);
     els.detailEl.innerHTML = '<img class="detail-el-ico" src="' + elArt(hero.element) + '" alt="" draggable="false"><span>' + esc(t(EL_LABEL[hero.element] || 'rosterElLight')) + '</span>';
     els.detailEl.style.setProperty('--el', elMeta.badge);
@@ -502,6 +507,7 @@
       detailModal: $('modalHeroDetail'),
       detailArt: $('heroDetailArt'),
       detailEpithet: $('heroDetailEpithet'),
+      detailTier: $('heroDetailTier'),
       detailRarity: $('heroDetailRarity'),
       detailStars: $('heroDetailStars'),
       detailEl: $('heroDetailEl'),

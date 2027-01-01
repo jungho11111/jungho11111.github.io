@@ -81,17 +81,25 @@ Static HTML5 / CSS3 / Vanilla JS title screen + **Step 0.6 Winter Moonlight Shri
   - QA: `../_qa/capture_veldrin_codex51.py` (local 52/52, `--live` against GitHub Pages), screenshots
     `_qa/veldrin_51_roster_ultrawide.png` · `veldrin_51_codex_ultrawide.png` · `veldrin_51_codex_desktop.png` · `veldrin_51_codex_en.png`.
 - **Step 0.7 Hero Roster & Team Formation (`영웅 보유 목록`)**:
-  - **Ornate roster UI pack (5 AI-generated text-free assets in `assets/ui/roster/`)**: `roster_tab_all · roster_tab_ssr ·
-    roster_tab_sr · roster_tab_r · roster_btn_team_cta` (WebP, RGBA cut out from `#00FF00`; the 6 tier tabs are now CSS-styled
-    for Step 0.8 so `UR` and `N` sit with the rest, and `roster_btn_team_cta` stays in the dock). Every tab asset carries its emblem on
-    the left ~30% with the right ~70% blank so live localized text (`전체/ALL`, `팀 편성/TEAM EDIT`, …) is layered in HTML/CSS.
+  - **Ornate roster UI pack (7 AI-generated text-free assets in `assets/ui/roster/`)**: `roster_tab_all · roster_tab_ur ·
+    roster_tab_ssr · roster_tab_sr · roster_tab_r · roster_tab_n · roster_btn_team_cta` (WebP, RGBA cut out from `#00FF00`).
+    `roster_tab_ur` (prismatic rainbow crystal filigree) and `roster_tab_n` (brushed silver / slate filigree) were generated
+    as `--edit` variants of the approved SSR tab so all 6 tier tabs share the same frame geometry. Every tab asset carries its
+    medallion on the left ~30% with the right ~70% blank so live localized text (`전체/ALL`, `팀 편성/TEAM EDIT`, …) is layered in HTML/CSS.
+  - **Official 544 tier emblems** (`assets/ui/pack544/tier_ur · tier_ssr · tier_sr · tier_r · tier_n.webp`, from
+    `veldrin_ui544/raw/ui_491 · ui_490 · ui_489 · ui_488 · ui_487`): the crest sits in every ornate tab's medallion socket,
+    in the Hero Codex rarity filter tabs, and beside the rarity label of both detail modals. Unowned codex cards show the
+    ornate gold padlock `ico_lock.webp` (`ui_418`) over the dimmed silhouette.
   - Clicking the Lobby **영웅 / HERO** card opens the full-viewport (`100vw × 100dvh` + safe-area) **Hero Roster** with a smooth
     transition; the top-left **← Lobby** button returns to the Winter Lobby keeping the current Slot I hero.
   - **Top bar**: back button, `영웅 보유 목록` title + `보유 영웅 18 / 51` subtitle, live name **search** (matches the current
     locale + every locale variant), **sort dropdown** (Rarity / Level / Name / Power) with asc/desc direction toggle, roster
     count pill (`18 / 51`), and compact Gold / Gems pills using the crisp `ico_gold.webp` · `ico_gem.webp` art (≥1400px wide).
-  - **Left filter rail**: rarity tabs `전체 · UR · SSR · SR · R · N` (Step 0.8 tier-styled tabs) + live owned counts
-    (18 / 6 / 7 / 5); accordion groups **속성** (All / Fire / Water / Wind / Light / Dark), **장착** (All / In Team /
+  - **Left filter rail**: 6 full-width **ornate WebP rarity tabs** (`roster_tab_*.webp`) stacked in ONE vertical column —
+    `전체 · UR · SSR · SR · R · N` — with the official `tier_*.webp` crest overlaid on each tab's medallion, live labels and
+    live owned counts (18 / 1 / 4 / 8 / 2 / 3). On `915×412` the 6 tabs are `28.2hu` tall each (169.2hu + 3×38hu rows + 38hu
+    reset + gaps = 329.2hu of the 331.9hu rail interior) so all 6 tabs plus **속성 / 장착 / 정렬 / 초기화** fit with zero rail
+    scroll; desktop `1920×1080` renders them at the natural `1100:254` aspect. Accordion groups **속성** (All / Fire / Water / Wind / Light / Dark), **장착** (All / In Team /
     Unassigned) and **정렬** (typo `징렬` fixed → `정렬`, synced with the top sort dropdown); **초기화** resets every filter,
     sort and search.
   - **Hero card grid**: compact landscape cards (`aspect-ratio 1.25`) in **6 columns × 3 rows = all 18 owned cards visible
@@ -147,9 +155,10 @@ veldrin/
 └─ assets/
    ├─ ui/               approved 17-asset global UI pack as WebP: btn_hero/gacha/shop/guild/adventure.webp,
    │                     ico_gold/gem/energy/mail/settings/menu/attendance/quest/friend/codex/ranking/chat.webp
-   ├─ ui/pack544/       official 544-pack medallions + element tiles (WebP): ico_gold/gem/settings/menu/attendance/quest/
-   │                     friend/codex/ranking/chat/back/reset.webp, el_fire/water/wind/light/dark.webp
-   ├─ ui/roster/        roster_tab_all/ssr/sr/r.webp · roster_btn_team_cta.webp
+   ├─ ui/pack544/       official 544-pack medallions + element tiles + tier crests (WebP): ico_gold/gem/settings/menu/
+   │                     attendance/quest/friend/codex/ranking/chat/back/reset/lock.webp, el_fire/water/wind/light/dark.webp,
+   │                     tier_ur/ssr/sr/r/n.webp (ui_491/490/489/488/487)
+   ├─ ui/roster/        roster_tab_all/ur/ssr/sr/r/n.webp · roster_btn_team_cta.webp
    ├─ ui/frames/        official rarity card frames hero_card_1star.png ~ hero_card_7star.png (240×320)
    ├─ bg_title.webp (1920) · bg_title-960.webp · bg_title.jpg fallback
    ├─ logo.webp (1600×812 RGBA cut-out of the CI logo)
@@ -214,10 +223,12 @@ Deliverable screenshots in `_qa/`: `veldrin_roster_final_desktop.png`, `veldrin_
 `veldrin_roster_final_en.png`, `veldrin_roster_detail_modal.png`, `veldrin_heroes_slot1_synced.png`.
 
 ## Step 0.8 QA
-`_qa/capture_veldrin_codex51.py` (run with `--live` to target `https://jungho11111.github.io/veldrin/`) verifies 52 checks:
+`_qa/capture_veldrin_codex51.py` (run with `--live` to target `https://jungho11111.github.io/veldrin/`) verifies 58 checks:
 51 heroes (UR 3 · SSR 8 · SR 12 · R 14 · N 14), 18 owned (18/51 · 35 %), codex numbers #01–#51 complete, 4-locale fields,
-3 approved WebP portraits loaded on Roster + Codex + modals, 6 rarity tabs fitting 915×412 with no clipping / rail scroll /
-page overflow, 5 distinct tier frames (UR conic spin, SSR shimmer, SR/R/N static), team-medal tier rings, Lobby 도감 → Codex
+3 approved WebP portraits loaded on Roster + Codex + modals, the 6 ornate rarity tabs (WebP background art naturalWidth > 0,
+100% × 100% background-size) fitting 915×412 in one column with no clipping / rail scroll / page overflow, the 5 official
+`tier_*.webp` crests in the tabs · codex filter tabs · both detail modals, the ornate padlock on unowned codex cards,
+5 distinct tier frames (UR conic spin, SSR shimmer, SR/R/N static), team-medal tier rings, Lobby 도감 → Codex
 with all 51 cards, rarity/element/owned filters, Codex Hero Info Modal (owned portrait hero + locked reserve hero),
 desktop 1920×1080 6-column codex, EN locale 0 Korean on Lobby · Roster · Codex · modals, JA/TW compact fit,
 0 console errors · 0 page errors · 0 failed requests.
