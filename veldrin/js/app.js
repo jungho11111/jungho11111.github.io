@@ -459,9 +459,13 @@
 
     bind();
 
+    // "ready" flips true only once the splash screen has finished its cross-fade
+    // (js/splash.js calls setDone → __veldrin.ready = true).
+    var splashDone = !!(global.__veldrinSplash && global.__veldrinSplash.done);
     global.__veldrin = {
       version: VERSION,
-      ready: true,
+      ready: splashDone,
+      splashDone: splashDone,
       openModal: null,
       get state() { return JSON.parse(JSON.stringify(state)); },
       get guest() { return guest ? JSON.parse(JSON.stringify(guest)) : null; },

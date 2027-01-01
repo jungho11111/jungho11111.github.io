@@ -34,9 +34,269 @@
 
   <link rel="preload" as="image" href="assets/bg_title.webp" imagesrcset="assets/bg_title-960.webp 960w, assets/bg_title.webp 1920w" imagesizes="100vw" type="image/webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/logo.webp" type="image/webp">
-  <link rel="stylesheet" href="css/style.css">
+
+  <!-- ══════════ Splash / Logo Loading Screen — critical inline CSS ══════════
+       Self-contained so the very first paint (splash on screen) never waits on,
+       or flashes without, the external stylesheet. -->
+  <style id="splashCritical">
+    html, body { margin: 0; height: 100%; background: #050814; overflow: hidden; }
+    #splash {
+      position: fixed; inset: 0; z-index: 9999; overflow: hidden; isolation: isolate;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(112% 90% at 50% 40%, #131f45 0%, #0e1730 30%, #090f23 62%, #050814 100%);
+      color: #f4f1e8; cursor: default;
+      /* absorbs every pointer/touch gesture — never skippable by tap or click */
+      pointer-events: auto; touch-action: none;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+      font-family: "Pretendard", "Pretendard Variable", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic",
+                   "Hiragino Sans", "Yu Gothic", "PingFang TC", "Microsoft JhengHei", "WenQuanYi Zen Hei", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+      transition: opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: opacity;
+    }
+    #splash *, #splash *::before, #splash *::after { box-sizing: border-box; }
+    /* stays on top (still absorbing input) through the whole cross-fade; removed only once the fade ends */
+    #splash.is-out { opacity: 0; }
+
+    /* backdrop layers: foxfire aura · drifting motes · vignette */
+    .splash-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .splash-aura {
+      position: absolute; left: 50%; top: 43%; width: min(78vw, 940px); aspect-ratio: 1.6;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(closest-side,
+        rgba(104, 170, 255, 0.30) 0%,
+        rgba(78, 134, 250, 0.17) 32%,
+        rgba(64, 104, 214, 0.07) 56%,
+        rgba(40, 70, 180, 0) 74%);
+      filter: blur(28px); mix-blend-mode: screen;
+      animation: splashAura 5.4s ease-in-out infinite alternate;
+    }
+    @keyframes splashAura {
+      from { opacity: 0.6; transform: translate(-50%, -50%) scale(0.94); }
+      to   { opacity: 1;   transform: translate(-50%, -50%) scale(1.06); }
+    }
+    .splash-ember {
+      position: absolute; left: 50%; top: 47%; width: min(46vw, 560px); aspect-ratio: 2.4;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(closest-side, rgba(255, 205, 130, 0.12) 0%, rgba(255, 195, 110, 0.05) 45%, rgba(255, 190, 100, 0) 72%);
+      filter: blur(24px); mix-blend-mode: screen;
+    }
+    .splash-motes { position: absolute; inset: 0; }
+    .splash-motes span {
+      position: absolute; left: var(--x); top: var(--y);
+      width: var(--s, 3px); height: var(--s, 3px); border-radius: 50%;
+      background: radial-gradient(circle, rgba(220, 238, 255, 0.95) 0%, rgba(140, 196, 255, 0.55) 44%, rgba(120, 170, 255, 0) 72%);
+      opacity: 0; filter: blur(0.4px);
+      animation: splashMote var(--d, 16s) linear var(--dl, 0s) infinite;
+      will-change: transform, opacity;
+    }
+    @keyframes splashMote {
+      0%   { transform: translate3d(0, 16px, 0) scale(0.8); opacity: 0; }
+      14%  { opacity: var(--o, 0.42); }
+      80%  { opacity: var(--o, 0.42); }
+      100% { transform: translate3d(var(--dx, 12px), -130px, 0) scale(1.06); opacity: 0; }
+    }
+    .splash-vignette {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(118% 96% at 50% 44%, rgba(0, 0, 0, 0) 50%, rgba(2, 4, 14, 0.55) 100%),
+        linear-gradient(0deg, rgba(2, 3, 12, 0.5) 0%, rgba(2, 3, 12, 0) 24%);
+    }
+
+    /* center stack */
+    .splash-core { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: 0 20px; }
+    .splash-logo-wrap {
+      position: relative; width: clamp(220px, min(46vw, 84vh), 600px);
+      animation: splashLogoIn 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    @keyframes splashLogoIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.93); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .splash-logo-glow {
+      position: absolute; inset: -14% -9%; z-index: 1; pointer-events: none;
+      background:
+        radial-gradient(48% 44% at 36% 42%, rgba(255, 205, 130, 0.26), transparent 70%),
+        radial-gradient(44% 44% at 72% 58%, rgba(96, 160, 255, 0.32), transparent 72%);
+      filter: blur(26px); mix-blend-mode: screen;
+      animation: splashGlow 3.4s ease-in-out infinite alternate;
+    }
+    @keyframes splashGlow { from { opacity: 0.55; } to { opacity: 1; } }
+    .splash-logo {
+      position: relative; z-index: 2; display: block; width: 100%; height: auto;
+      filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 26px rgba(112, 170, 255, 0.18));
+      pointer-events: none;
+    }
+    .splash-logo-shimmer {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none;
+      -webkit-mask-image: url("assets/logo.webp"); mask-image: url("assets/logo.webp");
+      -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      background-image: linear-gradient(112deg,
+        rgba(255, 246, 220, 0) 41%,
+        rgba(255, 246, 220, 0.10) 46%,
+        rgba(255, 250, 232, 0.70) 50%,
+        rgba(255, 246, 220, 0.10) 54%,
+        rgba(255, 246, 220, 0) 59%);
+      background-size: 280% 100%; background-repeat: no-repeat; background-position: 140% 0;
+      mix-blend-mode: screen; opacity: 0.95;
+      animation: splashSheen 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.55s infinite;
+    }
+    @keyframes splashSheen {
+      0%   { background-position: 140% 0; }
+      55%  { background-position: -40% 0; }
+      100% { background-position: -40% 0; }
+    }
+
+    /* progress meter */
+    .splash-meter {
+      position: relative; z-index: 2; display: flex; align-items: center; gap: 14px;
+      width: clamp(236px, min(38vw, 64vh), 456px);
+      margin-top: clamp(16px, 3.4vh, 36px); padding-left: 20px;
+    }
+    .splash-bar {
+      position: relative; flex: 1 1 auto; height: 3px; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(232, 200, 119, 0.10), rgba(232, 200, 119, 0.20));
+      box-shadow: 0 0 0 1px rgba(232, 200, 119, 0.16), inset 0 0 3px rgba(0, 0, 0, 0.65), 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+    .splash-bar-fill {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: inherit;
+      background: linear-gradient(90deg, #8a5f1f 0%, #d4a84f 40%, #f6e2a6 76%, #fff3d0 100%);
+      box-shadow: 0 0 10px rgba(255, 214, 130, 0.55), 0 0 22px rgba(212, 168, 79, 0.28);
+    }
+    .splash-bar-spark {
+      position: absolute; top: 50%; left: 0%; width: 30px; height: 30px; margin: -15px 0 0 -15px;
+      border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 0.3s ease;
+      background: radial-gradient(circle, #fffdf2 0%, #ffe9a8 15%, rgba(255, 205, 110, 0.55) 30%, rgba(255, 190, 90, 0) 62%);
+      mix-blend-mode: screen;
+    }
+    .splash-bar-spark::before {
+      content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 2px; margin: -1px 0 0 -23px;
+      background: linear-gradient(90deg, rgba(255, 243, 208, 0), #fff6da 50%, rgba(255, 243, 208, 0));
+      opacity: 0.85;
+    }
+    .splash-bar-spark::after {
+      content: ""; position: absolute; left: 50%; top: 50%; width: 2px; height: 20px; margin: -10px 0 0 -1px;
+      background: linear-gradient(180deg, rgba(255, 243, 208, 0), #fff6da 50%, rgba(255, 243, 208, 0));
+      opacity: 0.7;
+    }
+    .splash-percent {
+      flex: 0 0 auto; min-width: 3.6ch; text-align: right;
+      font-family: "Cinzel", "Trajan Pro", "Cormorant Garamond", "Noto Serif KR", Georgia, "Times New Roman", serif;
+      font-size: 14px; font-weight: 600; letter-spacing: 0.08em; font-variant-numeric: tabular-nums;
+      color: #f6e2a6; text-shadow: 0 0 12px rgba(255, 214, 130, 0.45);
+    }
+    .splash-status {
+      position: relative; z-index: 2; margin: clamp(10px, 1.8vh, 16px) 0 0; min-height: 1.4em;
+      font-size: clamp(10.5px, 1.55vh, 12.5px); letter-spacing: 0.18em; padding-left: 0.18em;
+      color: rgba(214, 222, 245, 0.62); text-align: center; white-space: nowrap;
+      transition: color 0.35s ease, text-shadow 0.35s ease;
+    }
+    #splash.is-ready .splash-status { color: #f6e2a6; text-shadow: 0 0 14px rgba(255, 214, 130, 0.45); }
+    #splash.is-ready .splash-logo { filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 34px rgba(255, 214, 140, 0.32)); }
+
+    /* bottom version line */
+    .splash-foot {
+      position: absolute; left: 0; right: 0; bottom: clamp(13px, 3vh, 28px); z-index: 2;
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      font-family: "Cinzel", "Trajan Pro", "Noto Serif KR", Georgia, serif;
+      font-size: clamp(9.5px, 1.3vh, 11px); letter-spacing: 0.28em; padding-left: 0.28em;
+      color: rgba(232, 200, 119, 0.42); white-space: nowrap;
+    }
+    .splash-foot::before, .splash-foot::after {
+      content: ""; width: 34px; height: 1px;
+      background: linear-gradient(90deg, rgba(232, 200, 119, 0), rgba(232, 200, 119, 0.38));
+    }
+    .splash-foot::after { background: linear-gradient(90deg, rgba(232, 200, 119, 0.38), rgba(232, 200, 119, 0)); }
+
+    @media (prefers-reduced-motion: reduce) {
+      #splash { transition-duration: 0.01s; }
+      .splash-aura, .splash-logo-glow, .splash-logo-shimmer, .splash-logo-wrap, .splash-motes span { animation: none !important; }
+      .splash-logo-shimmer { display: none; }
+      .splash-motes span { opacity: 0.3; }
+    }
+  </style>
+
+  <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
+  <link id="cssMain" rel="preload" as="style" href="css/style.css" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css"></noscript>
 </head>
 <body>
+<!-- ══════════ Splash / Logo Loading Screen ══════════ -->
+<div id="splash" class="splash" data-lang="ko" role="dialog" aria-modal="true" aria-label="VELDRIN KNIGHTS" aria-busy="true">
+  <div class="splash-bg" aria-hidden="true">
+    <span class="splash-aura"></span>
+    <span class="splash-ember"></span>
+    <span class="splash-motes">
+      <span style="--x:12%;--y:78%;--s:3px;--d:15s;--dl:-2s;--o:.45;--dx:14px"></span>
+      <span style="--x:22%;--y:42%;--s:2px;--d:19s;--dl:-8s;--o:.40;--dx:-10px"></span>
+      <span style="--x:31%;--y:88%;--s:4px;--d:17s;--dl:-5s;--o:.32;--dx:8px"></span>
+      <span style="--x:41%;--y:26%;--s:2px;--d:21s;--dl:-12s;--o:.38;--dx:16px"></span>
+      <span style="--x:52%;--y:82%;--s:3px;--d:14s;--dl:-1s;--o:.50;--dx:-12px"></span>
+      <span style="--x:60%;--y:34%;--s:2px;--d:18s;--dl:-9s;--o:.35;--dx:10px"></span>
+      <span style="--x:68%;--y:72%;--s:3px;--d:16s;--dl:-4s;--o:.42;--dx:-14px"></span>
+      <span style="--x:76%;--y:22%;--s:2px;--d:20s;--dl:-14s;--o:.34;--dx:12px"></span>
+      <span style="--x:84%;--y:66%;--s:4px;--d:15s;--dl:-6s;--o:.30;--dx:9px"></span>
+      <span style="--x:90%;--y:44%;--s:2px;--d:22s;--dl:-16s;--o:.36;--dx:-8px"></span>
+      <span style="--x:17%;--y:18%;--s:2px;--d:19s;--dl:-11s;--o:.34;--dx:13px"></span>
+      <span style="--x:47%;--y:60%;--s:3px;--d:18s;--dl:-7s;--o:.30;--dx:-9px"></span>
+    </span>
+    <span class="splash-vignette"></span>
+  </div>
+  <div class="splash-core">
+    <div class="splash-logo-wrap">
+      <span class="splash-logo-glow" aria-hidden="true"></span>
+      <img class="splash-logo" id="splashLogo" src="assets/logo.webp" width="1600" height="812" alt="VELDRIN KNIGHTS" draggable="false" decoding="async" fetchpriority="high">
+      <span class="splash-logo-shimmer" aria-hidden="true"></span>
+    </div>
+    <div class="splash-meter">
+      <div class="splash-bar" id="splashBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%">
+        <span class="splash-bar-fill" id="splashFill"></span>
+        <span class="splash-bar-spark" id="splashSpark" aria-hidden="true"></span>
+      </div>
+      <span class="splash-percent" id="splashPercent" aria-hidden="true">0%</span>
+    </div>
+    <p class="splash-status" id="splashStatus" aria-live="polite">리소스를 불러오는 중...</p>
+  </div>
+  <footer class="splash-foot">v0.1.0 · GLOBAL-1</footer>
+</div>
+<script>
+/* Splash language: honour saved language (veldrin.settings.v1) / browser locale before any app JS runs */
+(function () {
+  try {
+    var T = {
+      ko: ['리소스를 불러오는 중...', '준비 완료'],
+      en: ['Loading resources...', 'Ready'],
+      ja: ['リソースを読み込み中...', '準備完了'],
+      tw: ['正在載入資源...', '準備完成']
+    };
+    var H = { ko: 'ko', en: 'en', ja: 'ja', tw: 'zh-Hant' };
+    var lang = '', raw = null;
+    try { raw = JSON.parse(localStorage.getItem('veldrin.settings.v1') || 'null'); } catch (e) {}
+    if (raw && typeof raw.lang === 'string' && T[raw.lang]) lang = raw.lang;
+    if (!lang) {
+      var L = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'ko'];
+      for (var i = 0; i < L.length; i++) {
+        var l = String(L[i] || '').toLowerCase();
+        if (l.indexOf('ko') === 0) { lang = 'ko'; break; }
+        if (l.indexOf('ja') === 0) { lang = 'ja'; break; }
+        if (l.indexOf('zh') === 0) { lang = 'tw'; break; }
+        if (l.indexOf('en') === 0) { lang = 'en'; break; }
+      }
+      if (!lang) lang = 'ko';
+    }
+    var sp = document.getElementById('splash');
+    if (sp) {
+      sp.setAttribute('data-lang', lang);
+      sp.setAttribute('data-ready-text', T[lang][1]);
+      var st = document.getElementById('splashStatus');
+      if (st) st.textContent = T[lang][0];
+    }
+    document.documentElement.setAttribute('lang', H[lang]);
+    document.documentElement.setAttribute('data-lang', lang);
+  } catch (e) { /* keep default ko text */ }
+})();
+</script>
 <!-- Shared SVG paint servers (kept rendered so every modal can reference them) -->
 <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
   <defs>
@@ -459,6 +719,7 @@
   </div>
 </div>
 
+<script src="js/splash.js" defer></script>
 <script src="js/i18n.js" defer></script>
 <script src="js/audio.js" defer></script>
 <script src="js/fx.js" defer></script>
