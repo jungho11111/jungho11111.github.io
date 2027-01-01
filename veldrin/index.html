@@ -790,23 +790,19 @@
         <!-- Left filter rail -->
         <aside class="roster-rail" id="rosterRail" aria-label="Filters">
           <div class="rail-rarity" role="tablist" aria-label="Rarity">
-            <button class="rail-tab is-active" type="button" data-rarity="all" role="tab" aria-selected="true">
-              <span class="tab-ico tab-all" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="9" cy="8.4" r="3" fill="currentColor"/><path d="M3 19c.6-3.2 3-5.2 6-5.2s5.4 2 6 5.2z" fill="currentColor"/><circle cx="17.2" cy="9.6" r="2.3" fill="currentColor" opacity=".78"/><path d="M15.6 14.4c2.6.2 4.5 1.8 5.1 4.6h-4.2" fill="currentColor" opacity=".78"/></svg></span>
+            <button class="rail-tab rail-tab-all is-active" type="button" data-rarity="all" role="tab" aria-selected="true">
               <span class="tab-label" data-i18n="rosterRarityAll">전체</span>
               <span class="tab-count" id="countAll">18</span>
             </button>
-            <button class="rail-tab" type="button" data-rarity="SSR" role="tab" aria-selected="false">
-              <span class="tab-ico tab-ssr" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.9 6.2 6.8.8-5 4.6 1.3 6.8L12 17.5 6 20.8l1.3-6.8-5-4.6 6.8-.8z" fill="currentColor"/></svg></span>
+            <button class="rail-tab rail-tab-ssr" type="button" data-rarity="SSR" role="tab" aria-selected="false">
               <span class="tab-label">SSR</span>
               <span class="tab-count" id="countSSR">6</span>
             </button>
-            <button class="rail-tab" type="button" data-rarity="SR" role="tab" aria-selected="false">
-              <span class="tab-ico tab-sr" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.9 6.2 6.8.8-5 4.6 1.3 6.8L12 17.5 6 20.8l1.3-6.8-5-4.6 6.8-.8z" fill="currentColor"/></svg></span>
+            <button class="rail-tab rail-tab-sr" type="button" data-rarity="SR" role="tab" aria-selected="false">
               <span class="tab-label">SR</span>
               <span class="tab-count" id="countSR">7</span>
             </button>
-            <button class="rail-tab" type="button" data-rarity="R" role="tab" aria-selected="false">
-              <span class="tab-ico tab-r" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.9 6.2 6.8.8-5 4.6 1.3 6.8L12 17.5 6 20.8l1.3-6.8-5-4.6 6.8-.8z" fill="currentColor"/></svg></span>
+            <button class="rail-tab rail-tab-r" type="button" data-rarity="R" role="tab" aria-selected="false">
               <span class="tab-label">R</span>
               <span class="tab-count" id="countR">5</span>
             </button>
@@ -889,6 +885,15 @@
             <div class="dock-hint" id="dockHint" aria-live="polite" data-i18n="rosterSelectHint">영웅을 선택한 뒤 슬롯 I~V를 누르면 배치됩니다</div>
           </div>
           <div class="dock-slots" id="dockSlots" role="group" aria-label="현재 팀"></div>
+          <div class="dock-actions">
+            <button class="dock-cta" id="rosterTeamBtn" type="button" aria-pressed="false">
+              <span class="dock-cta-label" data-i18n="rosterTeamEdit">팀 편성</span>
+            </button>
+            <button class="dock-detail" id="rosterDetailBtn" type="button" aria-haspopup="dialog" aria-controls="modalHeroDetail">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="18.4" cy="17" r="1.5" fill="currentColor"/></svg>
+              <span data-i18n="rosterDetail">상세 정보</span>
+            </button>
+          </div>
         </footer>
 
       </div>
@@ -1364,6 +1369,43 @@
             <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.4 9.4 10 3.6l6.6 5.8M5.2 8.4v7.8h9.6V8.4M8.4 16.2v-4.4h3.2v4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span data-i18n="lobbyBackToTitle">타이틀로 돌아가기</span>
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ STEP 0.7 · HERO DETAIL MODAL (opened from the roster dock 상세 정보) ══════════ -->
+    <div class="modal-layer modal-hero-detail" id="modalHeroDetail" role="dialog" aria-modal="true" aria-labelledby="heroDetailTitle" hidden>
+      <div class="scrim-blur" data-close-scrim></div>
+      <div class="panel panel-detail" role="document">
+        <header class="panel-head">
+          <div class="medallion" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><g fill="none" stroke="url(#goldStroke2)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 9.4 19.8 4.2M17.4 3.4l3.2 3.2M6.2 17.8l4.2-4.2M4.6 13.2l6.2 6.2"/><path d="M12.4 11.6 5.2 18.8M8.2 20.2l-4.4-4.4"/></g></svg>
+          </div>
+          <div class="head-text">
+            <h2 class="panel-title" id="heroDetailTitle" data-i18n="rosterDetailTitle">영웅 상세</h2>
+            <p class="panel-kicker" id="heroDetailEpithet"></p>
+          </div>
+          <button class="btn-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2.2 2.2 11.8 11.8M11.8 2.2 2.2 11.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <div class="detail-body">
+          <div class="detail-art" id="heroDetailArt"></div>
+          <div class="detail-info">
+            <div class="detail-top">
+              <span class="detail-rarity" id="heroDetailRarity">SSR</span>
+              <span class="detail-stars" id="heroDetailStars"></span>
+              <span class="detail-el" id="heroDetailEl"></span>
+            </div>
+            <h3 class="detail-name" id="heroDetailName"></h3>
+            <div class="detail-meta" id="heroDetailMeta"></div>
+            <div class="detail-stats-head" data-i18n="rosterDetailStats">기본 능력치</div>
+            <div class="detail-stats" id="heroDetailStats"></div>
+            <div class="detail-quote-wrap">
+              <span class="detail-quote-label" data-i18n="rosterDetailQuote">대표 대사</span>
+              <p class="detail-quote" id="heroDetailQuote"></p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
