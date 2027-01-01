@@ -1,6 +1,6 @@
 # VELDRIN KNIGHTS — v0.1.0 (Steps 0.1 – 0.7)
 
-Static HTML5 / CSS3 / Vanilla JS title screen + **Step 0.6 Winter Moonlight Shrine Lobby** + **Step 0.7 Hero Roster & Team Formation**, served from GitHub Pages:
+Static HTML5 / CSS3 / Vanilla JS title screen + **Step 0.6 Winter Moonlight Shrine Lobby** + **Step 0.7 Hero Roster & Team Formation** + **Step 0.8 51-Hero Master Roster · 5-Tier Rarity (UR~N) · Full Hero Codex**, served from GitHub Pages:
 **https://jungho11111.github.io/veldrin/**
 
 ## Scope
@@ -43,16 +43,54 @@ Static HTML5 / CSS3 / Vanilla JS title screen + **Step 0.6 Winter Moonlight Shri
     scaling set by `resizeFrame()`, so 20:9 phones get zero 16:9 letterbox; HUD hugs real edges + safe-area insets.
     On compact landscape phones (≤600px tall) the HUD unit is boosted (design height 514.3 units) for enlarged thumb-friendly
     buttons (~1.3–1.6×), and the speech bubble stays anchored left of the center hero with clear air from the `길드` card.
+- **Step 0.8 · 51-Hero Master Roster + 5-Tier Rarity (`UR / SSR / SR / R / N`) + Full 51-Hero Codex (`도감`)** — 0 AI image generations:
+  - **`js/heroes_data.js` → `VELDRIN_HERO_DATA`** holds **exactly 51 heroes** in codex order `#01`–`#51`, each with
+    `id · codexNo · rarity · stars · element (fire/water/wind/light/dark) · role (7 roles) · owned · level · power · seed ·
+    names/short/bio in ko·en·ja·tw` (pure Japanese fantasy naming; zero Chinese xianxia naming):
+
+    | Tier | Count | Codex # | Owned by default | Stars | Frame |
+    |---|---|---|---|---|---|
+    | **UR** | 3 | #01–#03 | 1 (`유키히메` #01) | ★7 | rainbow prismatic ring (animated conic spin) + soft corner gleam |
+    | **SSR** | 8 | #04–#11 | 4 (`히무라` #04 · `카구야` #05 · `설화` #06 · `하루` #07) | ★6 | ornate double gold border + shimmer sweep + corner studs |
+    | **SR** | 12 | #12–#23 | 8 (`미즈하` … `미도리` #12–#19) | ★4–★5 | amethyst purple ring + inner glow |
+    | **R** | 14 | #24–#37 | 2 (`카에데` #24 · `아카네` #25) | ★3 | sapphire blue ring + subtle sheen |
+    | **N** | 14 | #38–#51 | 3 (`유키노` #38 · `네코` #39 · `나미` #40) | ★2 | understated gray/slate metal ring |
+
+    **18 owned / 33 reserve = 51** → collection rate **18 / 51 (35 %)**. Every tier appears in both Roster and Codex.
+  - **Approved portraits wired to `assets/heroes/` (WebP)**: `yukihime.webp` (existing approved portrait, cropped 1.25:1),
+    `himura.webp` + `kaguya.webp` (optimised from `veldrin_hero_samples/ssr_himura_fire.png` · `ssr_kaguya_dark.png`).
+    They render in the Roster grid, Codex grid, both detail modals and the Lobby centre stage/avatar when leader.
+    The 48 remaining heroes render the existing procedural CJK silhouette emblem (rarity-framed, element-tinted,
+    **zero broken images**); unowned codex cards show the same silhouette dark-tinted with `?` + `미보유`.
+  - **5-tier rarity borders (pure CSS, container-query units)** driven by one `--tr-*` palette per `[data-rarity]`:
+    `.rc-frame` / `.cc-frame` (outer metal ring + inner hairline, `mask-composite: exclude`), team medallions `.ds-medal`,
+    detail-modal art (`.detail-art::after` + rarity badge) — applied consistently across Roster cards, Team `I~V` medals,
+    Codex cards and both detail modals. `@property --ur-angle` spins the UR conic rainbow (6 s), SSR shimmers (3.6 s);
+    all motion is disabled under `prefers-reduced-motion`.
+  - **Hero Roster upgrades**: left-rail rarity tabs are now **6 compact tier-styled tabs `전체 / UR / SSR / SR / R / N`**
+    (tier ring + emblem medallion + count, 3×2 grid on compact phones — all 6 + `속성/장착/정렬/초기화` fit the rail
+    with zero scroll on `915×412`), count pill `18 / 51`, sort `UR → SSR → SR → R → N` (`유키히메` #1, `히무라` · `카구야`
+    right next to her), the 6-column `1.25:1` compact card geometry and enlarged touch controls from commit `c90d8b1` untouched.
+  - **Hero Codex (`도감`) — full-viewport overlay (`#codexView` + `js/codex.js`), opened from the Lobby bottom-left 도감 button**:
+    `← 로비` + `영웅 도감` + progress bar `수집률 18 / 51 (35%)` + `전체/보유/미보유` segmented toggle; filter bar with
+    `전체 (51) / UR (3) / SSR (8) / SR (12) / R (14) / N (14)` tabs + element chips (`pack544` icons);
+    **6-column scrollable grid of all 51 codex cards `#01`–`#51`** (owned: full bright card + ✓ + `Lv. · 보유`;
+    reserve: dark-tinted silhouette + `?` + `미보유`, tier border still visible); tapping any card opens the
+    **Codex Hero Info Modal** (`#modalCodexHero`: art/placeholder with tier ring, `#No · 칭호`, rarity badge, ★, element pill,
+    role, 4-locale name · title · bio, base-stat preview, owned/locked note). Fully localized ko · en · ja · tw.
+  - QA: `../_qa/capture_veldrin_codex51.py` (local 52/52, `--live` against GitHub Pages), screenshots
+    `_qa/veldrin_51_roster_ultrawide.png` · `veldrin_51_codex_ultrawide.png` · `veldrin_51_codex_desktop.png` · `veldrin_51_codex_en.png`.
 - **Step 0.7 Hero Roster & Team Formation (`영웅 보유 목록`)**:
   - **Ornate roster UI pack (5 AI-generated text-free assets in `assets/ui/roster/`)**: `roster_tab_all · roster_tab_ssr ·
-    roster_tab_sr · roster_tab_r · roster_btn_team_cta` (WebP, RGBA cut out from `#00FF00`). Every asset carries its emblem on
+    roster_tab_sr · roster_tab_r · roster_btn_team_cta` (WebP, RGBA cut out from `#00FF00`; the 6 tier tabs are now CSS-styled
+    for Step 0.8 so `UR` and `N` sit with the rest, and `roster_btn_team_cta` stays in the dock). Every tab asset carries its emblem on
     the left ~30% with the right ~70% blank so live localized text (`전체/ALL`, `팀 편성/TEAM EDIT`, …) is layered in HTML/CSS.
   - Clicking the Lobby **영웅 / HERO** card opens the full-viewport (`100vw × 100dvh` + safe-area) **Hero Roster** with a smooth
     transition; the top-left **← Lobby** button returns to the Winter Lobby keeping the current Slot I hero.
-  - **Top bar**: back button, `영웅 보유 목록` title + `보유 영웅 18 / 24` subtitle, live name **search** (matches the current
+  - **Top bar**: back button, `영웅 보유 목록` title + `보유 영웅 18 / 51` subtitle, live name **search** (matches the current
     locale + every locale variant), **sort dropdown** (Rarity / Level / Name / Power) with asc/desc direction toggle, roster
-    count pill (`18 / 24`), and compact Gold / Gems pills using the crisp `ico_gold.webp` · `ico_gem.webp` art (≥1400px wide).
-  - **Left filter rail**: rarity tabs `전체 · SSR · SR · R` drawn with the generated `roster_tab_*.webp` artwork + live counts
+    count pill (`18 / 51`), and compact Gold / Gems pills using the crisp `ico_gold.webp` · `ico_gem.webp` art (≥1400px wide).
+  - **Left filter rail**: rarity tabs `전체 · UR · SSR · SR · R · N` (Step 0.8 tier-styled tabs) + live owned counts
     (18 / 6 / 7 / 5); accordion groups **속성** (All / Fire / Water / Wind / Light / Dark), **장착** (All / In Team /
     Unassigned) and **정렬** (typo `징렬` fixed → `정렬`, synced with the top sort dropdown); **초기화** resets every filter,
     sort and search.
@@ -63,9 +101,9 @@ Static HTML5 / CSS3 / Vanilla JS title screen + **Step 0.6 Winter Moonlight Shri
     illustrated art for 설화 · 하루, clean element-tinted placeholder silhouettes for the other 15 holders — zero broken
     images), star row top-left, element badge top-right, team badge (`I`~`V`, crown for `I`), favorite star toggle and a slim
     bottom scrim for `Lv.60 유키히메`.
-  - **18 owned holders / 24 capacity** (`yukihime · seolhwa · haru · himura · kaguya · mizuha · tsukiyo · shirasaki · sakura ·
-    kurone · aoi · momo · midori · kaede · akane · yukino · neko · nami`), every hero localized in ko · en · ja · tw with
-    lobby dialogue lines.
+  - **18 owned holders / 51-hero master roster** (`yukihime · himura · kaguya · seolhwa · haru · mizuha · tsukiyo · shirasaki ·
+    sakura · kurone · aoi · momo · midori · kaede · akane · yukino · neko · nami`), every hero localized in ko · en · ja · tw with
+    lobby dialogue lines (see Step 0.8 for the 33 reserve heroes in the Codex).
   - **Hero → Slot assignment flow**: click/tap a hero to highlight it (dock slots pulse gold), then click any Team Slot
     `I`~`V` to assign or swap; or click a slot first, then pick a hero. Swapping never duplicates a hero (the outgoing hero
     trades places with the incoming one).
@@ -100,7 +138,9 @@ veldrin/
 ├─ js/i18n.js          ko · en · ja · zh-Hant strings
 ├─ js/audio.js         WebAudio BGM (pentatonic breeze + koto plucks) & SFX
 ├─ js/fx.js            title Canvas 2D petals / embers / sparkles (quality + fps throttled)
-├─ js/heroes.js        HERO_ROSTER, ART_SLOTS, veldrin.lobby.v1 state, setRepresentativeHero, procedural hero art
+├─ js/heroes_data.js   51-HERO master roster (VELDRIN_HERO_DATA · codex #01–#51 · 5 tiers · 5 elements · 7 roles · 4-locale names/bios)
+├─ js/heroes.js        HERO_ROSTER map, ART_SLOTS, veldrin.lobby.v1 state, setRepresentativeHero, procedural hero art
+├─ js/codex.js         Step 0.8 Hero Codex (51-hero grid · filters · progress · Codex Hero Info Modal)
 ├─ js/lobby-fx.js      winter lobby Canvas 2D snow + blue foxfire embers + tap snow burst
 ├─ js/lobby.js         lobby HUD, hero stage, hero formation modal, menu drawer, notices, rename, energy timer
 ├─ js/app.js           state, view transitions (title ⇄ lobby), modals, fullscreen, safe-area scaling (title --fs · lobby --hu)
@@ -172,6 +212,15 @@ hero→Slot I~V assign & swap (no duplicates), Slot I live-sync back to the Lobb
 live text, compact 915×412 @2x layout (zero overflow/overlap), and zero console/page/request errors.
 Deliverable screenshots in `_qa/`: `veldrin_roster_final_desktop.png`, `veldrin_roster_final_ultrawide.png`,
 `veldrin_roster_final_en.png`, `veldrin_roster_detail_modal.png`, `veldrin_heroes_slot1_synced.png`.
+
+## Step 0.8 QA
+`_qa/capture_veldrin_codex51.py` (run with `--live` to target `https://jungho11111.github.io/veldrin/`) verifies 52 checks:
+51 heroes (UR 3 · SSR 8 · SR 12 · R 14 · N 14), 18 owned (18/51 · 35 %), codex numbers #01–#51 complete, 4-locale fields,
+3 approved WebP portraits loaded on Roster + Codex + modals, 6 rarity tabs fitting 915×412 with no clipping / rail scroll /
+page overflow, 5 distinct tier frames (UR conic spin, SSR shimmer, SR/R/N static), team-medal tier rings, Lobby 도감 → Codex
+with all 51 cards, rarity/element/owned filters, Codex Hero Info Modal (owned portrait hero + locked reserve hero),
+desktop 1920×1080 6-column codex, EN locale 0 Korean on Lobby · Roster · Codex · modals, JA/TW compact fit,
+0 console errors · 0 page errors · 0 failed requests.
 
 ## Local preview
 ```

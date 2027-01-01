@@ -398,7 +398,12 @@
     els.btnAttendance.addEventListener('click', function () { sfxClick(); openNotice('attendance'); });
     els.btnMission.addEventListener('click', function () { sfxClick(); openNotice('mission'); });
     els.btnFriend.addEventListener('click', function () { sfxClick(); openNotice('friend'); });
-    els.btnCodex.addEventListener('click', function () { sfxClick(); openNotice('codex'); });
+    // 도감 → Step 0.8 full-viewport 51-hero Hero Codex
+    els.btnCodex.addEventListener('click', function () {
+      sfxClick();
+      if (global.VeldrinCodex && typeof global.VeldrinCodex.open === 'function') global.VeldrinCodex.open();
+      else openNotice('codex');
+    });
 
     // bottom-right circles
     els.btnRanking.addEventListener('click', function () { sfxClick(); openNotice('ranking'); });

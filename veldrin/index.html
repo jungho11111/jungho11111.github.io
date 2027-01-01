@@ -756,7 +756,7 @@
 
           <div class="roster-heading">
             <h1 class="roster-title" id="rosterTitle" data-i18n="rosterTitle">영웅 보유 목록</h1>
-            <p class="roster-sub"><span data-i18n="rosterOwned">보유 영웅</span> <b id="rosterOwned">18 / 24</b></p>
+            <p class="roster-sub"><span data-i18n="rosterOwned">보유 영웅</span> <b id="rosterOwned">18 / 51</b></p>
           </div>
 
           <div class="roster-tools">
@@ -779,7 +779,7 @@
             </button>
           </div>
 
-          <span class="roster-count-pill" id="rosterCount" aria-live="polite">18 / 24</span>
+          <span class="roster-count-pill" id="rosterCount" aria-live="polite">18 / 51</span>
 
           <div class="roster-res" aria-hidden="true">
             <span class="roster-pill"><img src="assets/ui/pack544/ico_gold.webp" alt="" width="32" height="32" draggable="false"><b id="rosterGold">12,500</b></span>
@@ -790,21 +790,35 @@
         <!-- Left filter rail -->
         <aside class="roster-rail" id="rosterRail" aria-label="Filters">
           <div class="rail-rarity" role="tablist" aria-label="Rarity">
-            <button class="rail-tab rail-tab-all is-active" type="button" data-rarity="all" role="tab" aria-selected="true">
+            <button class="rail-tab is-active" type="button" data-rarity="all" role="tab" aria-selected="true">
+              <span class="tab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.2a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2zM5.4 7.2a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zM18.6 7.2a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zM12 10.6c2.5 0 4.2 1.5 4.6 4.4H7.4c.4-2.9 2.1-4.4 4.6-4.4zM5 12.4c1.8 0 3.1 1 3.5 3.1H2.2c.3-2 1.4-3.1 2.8-3.1zM19 12.4c1.4 0 2.5 1.1 2.8 3.1h-6.3c.4-2.1 1.7-3.1 3.5-3.1z"/></svg></span>
               <span class="tab-label" data-i18n="rosterRarityAll">전체</span>
-              <span class="tab-count" id="countAll">18</span>
+              <span class="tab-count" id="countall">18</span>
             </button>
-            <button class="rail-tab rail-tab-ssr" type="button" data-rarity="SSR" role="tab" aria-selected="false">
+            <button class="rail-tab" type="button" data-rarity="UR" role="tab" aria-selected="false">
+              <span class="tab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l2.3 5.5L20 5.2l-2.7 4.7L22 12l-4.7 2.1L20 18.8l-5.7-2.3L12 22l-2.3-5.5L4 18.8l2.7-4.7L2 12l4.7-2.1L4 5.2l5.7 2.3z"/><circle cx="12" cy="12" r="2.1" fill="#1a0a2b" opacity=".6"/></svg></span>
+              <span class="tab-label">UR</span>
+              <span class="tab-count" id="countUR">1</span>
+            </button>
+            <button class="rail-tab" type="button" data-rarity="SSR" role="tab" aria-selected="false">
+              <span class="tab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.9 6.2 20l1.5-6.5-5-4.4 6.6-.6z"/><circle cx="12" cy="11" r="1.5" fill="#1a1205" opacity=".55"/></svg></span>
               <span class="tab-label">SSR</span>
-              <span class="tab-count" id="countSSR">6</span>
+              <span class="tab-count" id="countSSR">4</span>
             </button>
-            <button class="rail-tab rail-tab-sr" type="button" data-rarity="SR" role="tab" aria-selected="false">
+            <button class="rail-tab" type="button" data-rarity="SR" role="tab" aria-selected="false">
+              <span class="tab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4l3.4 5.1L12 13.2 8.6 7.5zM7.2 9.6l3.1 4.6-2 7-3.6-5.3zM16.8 9.6l2.5 6.3-3.6 5.3-2-7z"/></svg></span>
               <span class="tab-label">SR</span>
-              <span class="tab-count" id="countSR">7</span>
+              <span class="tab-count" id="countSR">8</span>
             </button>
-            <button class="rail-tab rail-tab-r" type="button" data-rarity="R" role="tab" aria-selected="false">
+            <button class="rail-tab" type="button" data-rarity="R" role="tab" aria-selected="false">
+              <span class="tab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2l6.4 5.4L12 20.8 5.6 8.6zM12 5.9 8.9 8.9h6.2z" fill-rule="evenodd"/></svg></span>
               <span class="tab-label">R</span>
-              <span class="tab-count" id="countR">5</span>
+              <span class="tab-count" id="countR">2</span>
+            </button>
+            <button class="rail-tab" type="button" data-rarity="N" role="tab" aria-selected="false">
+              <span class="tab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.8" fill="#0b1024" opacity=".6"/></svg></span>
+              <span class="tab-label">N</span>
+              <span class="tab-count" id="countN">3</span>
             </button>
           </div>
 
@@ -895,6 +909,68 @@
             </button>
           </div>
         </footer>
+
+      </div>
+    </section>
+
+    <!-- ══════════ STEP 0.8 · HERO CODEX (51 heroes · 5 tiers · full viewport) ══════════ -->
+    <section class="roster-view codex-view" id="codexView" role="region" aria-labelledby="codexTitle" aria-hidden="true" inert>
+      <div class="roster-bg codex-bg" aria-hidden="true"></div>
+      <div class="codex-inner">
+
+        <!-- Top bar: back · title + collection progress · owned toggle -->
+        <header class="codex-top">
+          <button class="roster-back" id="codexBack" type="button" aria-label="로비로 돌아가기" data-i18n-aria="rosterBackAria" title="로비로 돌아가기" data-i18n-title="rosterBackAria">
+            <img class="roster-back-ico" src="assets/ui/pack544/ico_back.webp" alt="" width="192" height="192" draggable="false">
+            <span data-i18n="rosterBack">로비</span>
+          </button>
+
+          <div class="roster-heading codex-heading">
+            <h1 class="roster-title" id="codexTitle" data-i18n="codexTitle">영웅 도감</h1>
+            <div class="codex-progress" role="group" aria-label="수집 현황" data-i18n-aria="codexProgressAria">
+              <span class="codex-prog-label" data-i18n="codexProgress">수집률</span>
+              <b class="codex-prog-count" id="codexCount">18 / 51</b>
+              <span class="codex-prog-bar" aria-hidden="true"><i id="codexBar" style="width:35%"></i></span>
+              <span class="codex-prog-pct" id="codexPct">(35%)</span>
+            </div>
+          </div>
+
+          <div class="codex-owned-seg" id="codexOwnedSeg" role="group" aria-label="보유 상태" data-i18n-aria="codexOwnedAria">
+            <button class="cseg-btn is-active" type="button" data-owned="all" aria-pressed="true"><span data-i18n="codexOwnedAll">전체</span></button>
+            <button class="cseg-btn" type="button" data-owned="owned" aria-pressed="false"><span data-i18n="codexStateOwned">보유</span></button>
+            <button class="cseg-btn" type="button" data-owned="locked" aria-pressed="false"><span data-i18n="codexStateLocked">미보유</span></button>
+          </div>
+        </header>
+
+        <!-- Filter bar: rarity tabs + element chips -->
+        <div class="codex-bar">
+          <div class="codex-tabs" id="codexTabs" role="tablist" aria-label="등급" data-i18n-aria="codexTierAria">
+          <button class="ctab is-active" type="button" role="tab" data-rarity="all" aria-selected="true"><span class="ctab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.2a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2zM5.4 7.2a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zM18.6 7.2a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zM12 10.6c2.5 0 4.2 1.5 4.6 4.4H7.4c.4-2.9 2.1-4.4 4.6-4.4zM5 12.4c1.8 0 3.1 1 3.5 3.1H2.2c.3-2 1.4-3.1 2.8-3.1zM19 12.4c1.4 0 2.5 1.1 2.8 3.1h-6.3c.4-2.1 1.7-3.1 3.5-3.1z"/></svg></span><span class="ctab-label" data-i18n="rosterRarityAll">전체</span><span class="ctab-count" id="codexCountall">51</span></button>
+          <button class="ctab" type="button" role="tab" data-rarity="UR" aria-selected="false"><span class="ctab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l2.3 5.5L20 5.2l-2.7 4.7L22 12l-4.7 2.1L20 18.8l-5.7-2.3L12 22l-2.3-5.5L4 18.8l2.7-4.7L2 12l4.7-2.1L4 5.2l5.7 2.3z"/><circle cx="12" cy="12" r="2.1" fill="#1a0a2b" opacity=".6"/></svg></span><span class="ctab-label">UR</span><span class="ctab-count" id="codexCountUR">3</span></button>
+          <button class="ctab" type="button" role="tab" data-rarity="SSR" aria-selected="false"><span class="ctab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.9 6.2 20l1.5-6.5-5-4.4 6.6-.6z"/><circle cx="12" cy="11" r="1.5" fill="#1a1205" opacity=".55"/></svg></span><span class="ctab-label">SSR</span><span class="ctab-count" id="codexCountSSR">8</span></button>
+          <button class="ctab" type="button" role="tab" data-rarity="SR" aria-selected="false"><span class="ctab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4l3.4 5.1L12 13.2 8.6 7.5zM7.2 9.6l3.1 4.6-2 7-3.6-5.3zM16.8 9.6l2.5 6.3-3.6 5.3-2-7z"/></svg></span><span class="ctab-label">SR</span><span class="ctab-count" id="codexCountSR">12</span></button>
+          <button class="ctab" type="button" role="tab" data-rarity="R" aria-selected="false"><span class="ctab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2l6.4 5.4L12 20.8 5.6 8.6zM12 5.9 8.9 8.9h6.2z" fill-rule="evenodd"/></svg></span><span class="ctab-label">R</span><span class="ctab-count" id="codexCountR">14</span></button>
+          <button class="ctab" type="button" role="tab" data-rarity="N" aria-selected="false"><span class="ctab-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.8" fill="#0b1024" opacity=".6"/></svg></span><span class="ctab-label">N</span><span class="ctab-count" id="codexCountN">14</span></button>
+          </div>
+          <div class="codex-elchips" id="codexElChips" role="group" aria-label="속성" data-i18n-aria="rosterFilterElement">
+            <button class="cel-chip is-active" type="button" data-element="all"><span data-i18n="rosterElAll">전체</span></button>
+            <button class="cel-chip" type="button" data-element="fire"><img class="chip-el" src="assets/ui/pack544/el_fire.webp" alt="" width="20" height="20" draggable="false"><span data-i18n="rosterElFire">불</span></button>
+            <button class="cel-chip" type="button" data-element="water"><img class="chip-el" src="assets/ui/pack544/el_water.webp" alt="" width="20" height="20" draggable="false"><span data-i18n="rosterElWater">물</span></button>
+            <button class="cel-chip" type="button" data-element="wind"><img class="chip-el" src="assets/ui/pack544/el_wind.webp" alt="" width="20" height="20" draggable="false"><span data-i18n="rosterElWind">바람</span></button>
+            <button class="cel-chip" type="button" data-element="light"><img class="chip-el" src="assets/ui/pack544/el_light.webp" alt="" width="20" height="20" draggable="false"><span data-i18n="rosterElLight">빛</span></button>
+            <button class="cel-chip" type="button" data-element="dark"><img class="chip-el" src="assets/ui/pack544/el_dark.webp" alt="" width="20" height="20" draggable="false"><span data-i18n="rosterElDark">어둠</span></button>
+          </div>
+        </div>
+
+        <!-- 6-column scrollable grid of all 51 codex cards (#01–#51) -->
+        <main class="roster-main codex-main" id="codexMain">
+          <div class="codex-grid" id="codexGrid" role="list"></div>
+          <div class="roster-empty" id="codexEmpty" hidden>
+            <div class="empty-ico" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><circle cx="21" cy="21" r="12.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M30.4 30.4 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M16 21h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+            <p class="empty-title" data-i18n="codexEmptyTitle">조건에 맞는 영웅이 없습니다</p>
+            <p class="empty-hint" data-i18n="codexEmptyHint">필터를 바꿔 보세요</p>
+          </div>
+        </main>
 
       </div>
     </section>
@@ -1410,6 +1486,41 @@
       </div>
     </div>
 
+    <!-- ══════════ STEP 0.8 · CODEX HERO INFO MODAL (opened from a codex card) ══════════ -->
+    <div class="modal-layer modal-codex-hero" id="modalCodexHero" role="dialog" aria-modal="true" aria-labelledby="codexModalTitle" hidden>
+      <div class="scrim-blur" data-close-scrim></div>
+      <div class="panel panel-detail panel-codex" role="document">
+        <header class="panel-head">
+          <div class="medallion" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><g fill="none" stroke="url(#goldStroke2)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.4C10.4 5 8 4.4 4.4 4.8v13c3.6-.4 6 .2 7.6 1.7 1.6-1.5 4-2.1 7.6-1.7v-13C16 4.4 13.6 5 12 6.4zM12 6.4v13.1"/></g></svg>
+          </div>
+          <div class="head-text">
+            <h2 class="panel-title" id="codexModalTitle" data-i18n="codexDetailTitle">도감 상세</h2>
+            <p class="panel-kicker" id="codexModalNo">#01</p>
+          </div>
+          <button class="btn-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2.2 2.2 11.8 11.8M11.8 2.2 2.2 11.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <div class="detail-body">
+          <div class="detail-art detail-art-codex" id="codexModalArt"></div>
+          <div class="detail-info">
+            <div class="detail-top">
+              <span class="detail-rarity" id="codexModalRarity">UR</span>
+              <span class="detail-stars" id="codexModalStars"></span>
+              <span class="detail-el" id="codexModalEl"></span>
+            </div>
+            <h3 class="detail-name" id="codexModalName"></h3>
+            <div class="detail-meta" id="codexModalMeta"></div>
+            <p class="codex-bio" id="codexModalBio"></p>
+            <div class="detail-stats-head" data-i18n="rosterDetailStats">기본 능력치</div>
+            <div class="detail-stats" id="codexModalStats"></div>
+            <div class="codex-modal-state" id="codexModalState"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="sr-only" id="srLive" aria-live="polite"></div>
   </div>
@@ -1419,10 +1530,12 @@
 <script src="js/i18n.js" defer></script>
 <script src="js/audio.js" defer></script>
 <script src="js/fx.js" defer></script>
+<script src="js/heroes_data.js" defer></script>
 <script src="js/heroes.js" defer></script>
 <script src="js/lobby-fx.js" defer></script>
 <script src="js/lobby.js" defer></script>
 <script src="js/roster.js" defer></script>
+<script src="js/codex.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>

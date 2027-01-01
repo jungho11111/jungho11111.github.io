@@ -21,6 +21,10 @@
   const SORT_LABEL = { rarity: 'rosterSortRarity', level: 'rosterSortLevel', name: 'rosterSortName', power: 'rosterSortPower' };
   const EL_LABEL = { all: 'rosterElAll', fire: 'rosterElFire', water: 'rosterElWater', wind: 'rosterElWind', light: 'rosterElLight', dark: 'rosterElDark' };
   const EQ_LABEL = { all: 'rosterEqAll', in: 'rosterEqIn', out: 'rosterEqOut' };
+  const ROLE_LABEL = {
+    attacker: 'roleAttacker', tank: 'roleTank', healer: 'roleHealer', mage: 'roleMage',
+    support: 'roleSupport', assassin: 'roleAssassin', archer: 'roleArcher'
+  };
   const LOCALE_TAG = { ko: 'ko', en: 'en', ja: 'ja', tw: 'zh-Hant' };
 
   const STAR_D = 'M12 2.4l2.9 6.2 6.8.8-5 4.6 1.3 6.8L12 17.5 6 20.8l1.3-6.8-5-4.6 6.8-.8z';
@@ -77,7 +81,7 @@
     let raw = null;
     try { raw = JSON.parse(global.localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { raw = null; }
     if (!raw || typeof raw !== 'object') return d;
-    if (['all', 'SSR', 'SR', 'R'].indexOf(raw.rarity) >= 0) d.rarity = raw.rarity;
+    if (['all'].concat(H.RARITY_ORDER).indexOf(raw.rarity) >= 0) d.rarity = raw.rarity;
     if (['all'].concat(H.ELEMENTS).indexOf(raw.element) >= 0) d.element = raw.element;
     if (['all', 'in', 'out'].indexOf(raw.equipped) >= 0) d.equipped = raw.equipped;
     if (SORT_KEYS.indexOf(raw.sortBy) >= 0) d.sortBy = raw.sortBy;
@@ -169,10 +173,12 @@
   function paintCounts() {
     const c = H.getRosterCounts();
     if (els.countAll) els.countAll.textContent = String(c.all);
-    if (els.countSSR) els.countSSR.textContent = String(c.SSR);
-    if (els.countSR) els.countSR.textContent = String(c.SR);
-    if (els.countR) els.countR.textContent = String(c.R);
-    const txt = c.all + ' / ' + H.ROSTER_MAX;
+    H.RARITY_ORDER.forEach(function (r) {
+      const el = els['count' + r];
+      if (el) el.textContent = String(c[r] || 0);
+    });
+    // 18 owned / 51 total in the full 51-hero codex
+    const txt = c.all + ' / ' + H.TOTAL_HEROES;
     if (els.owned) els.owned.textContent = txt;
     if (els.count) els.count.textContent = txt;
   }
@@ -221,7 +227,7 @@
     const fav = isFavorite(h.id);
     const cls = 'rcard' + (inSlot >= 0 ? ' is-team' : '') + (selectedHero === h.id ? ' is-selected' : '') + (fav ? ' is-fav' : '');
     const aria = fmt(t('rosterCardAria'), { name: name, rarity: h.rarity, level: h.level });
-    return '<div class="' + cls + '" data-hero="' + h.id + '" data-stars="' + h.stars + '" data-rarity="' + h.rarity + '" data-element="' + h.element + '" role="listitem">' +
+    return '<div class="' + cls + '" data-hero="' + h.id + '" data-stars="' + h.stars + '" data-rarity="' + h.rarity + '" data-element="' + h.element + '" data-owned="true" role="listitem">' +
       '<button class="rcard-btn" type="button" data-hero="' + h.id + '" aria-pressed="' + (selectedHero === h.id ? 'true' : 'false') + '" aria-label="' + esc(aria) + '" title="' + esc(aria) + '">' +
         '<span class="rc-frame" aria-hidden="true"></span>' +
         '<span class="rc-art">' + H.cardArtHtml(h.id) + '<span class="rc-shade" aria-hidden="true"></span></span>' +
@@ -254,7 +260,7 @@
     const leader = index === 0;
     const cls = 'dock-slot' + (leader ? ' is-leader' : '') + (armedSlot === index ? ' is-target' : '') + (selectedHero ? ' is-ready' : '');
     const ariaLabel = (leader ? t('rosterLeader') + ' · ' : '') + name + ' · Lv.' + hero.level;
-    return '<button class="' + cls + '" type="button" data-slot="' + index + '" aria-label="' + esc(ariaLabel) + '" title="' + esc(name + ' · Lv.' + hero.level) + '">' +
+    return '<button class="' + cls + '" type="button" data-slot="' + index + '" data-rarity="' + hero.rarity + '" aria-label="' + esc(ariaLabel) + '" title="' + esc(name + ' · Lv.' + hero.level) + '">' +
       '<span class="ds-medal">' +
         '<span class="ds-art">' + H.portraitHtml(heroId) + '</span>' +
         (leader ? '<span class="ds-crown" aria-hidden="true">' + CROWN_SVG + '</span>' : '') +
@@ -329,6 +335,8 @@
     els.detailEl.setAttribute('data-element', hero.element);
     els.detailName.textContent = name;
     els.detailMeta.innerHTML =
+      '<span class="dm-item"><em>' + esc(t('rosterDetailRarity')) + '</em><b>' + esc(hero.rarity) + '</b></span>' +
+      '<span class="dm-item"><em>' + esc(t('codexDetailRole')) + '</em><b>' + esc(t(ROLE_LABEL[hero.role] || 'roleAttacker')) + '</b></span>' +
       '<span class="dm-item"><em>' + esc(t('rosterDetailLevel')) + '</em><b>Lv.' + hero.level + '</b></span>' +
       '<span class="dm-item"><em>' + esc(t('rosterDetailPower')) + '</em><b>' + Number(hero.power).toLocaleString('en-US') + '</b></span>' +
       '<span class="dm-item"><em>' + esc(t('rosterDetailTeam')) + '</em><b>' +
@@ -479,7 +487,7 @@
       count: $('rosterCount'),
       gold: $('rosterGold'),
       gems: $('rosterGems'),
-      countAll: $('countAll'), countSSR: $('countSSR'), countSR: $('countSR'), countR: $('countR'),
+      countAll: $('countAll'), countUR: $('countUR'), countSSR: $('countSSR'), countSR: $('countSR'), countR: $('countR'), countN: $('countN'),
       railElementBtn: $('railElementBtn'), railElementOpts: $('railElementOpts'), railElementVal: $('railElementVal'),
       railEquippedBtn: $('railEquippedBtn'), railEquippedOpts: $('railEquippedOpts'), railEquippedVal: $('railEquippedVal'),
       railSortBtn: $('railSortBtn'), railSortOpts: $('railSortOpts'), railSortVal: $('railSortVal'),
