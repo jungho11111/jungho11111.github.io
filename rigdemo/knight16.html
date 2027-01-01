@@ -283,8 +283,8 @@ var S = {
 };
 
 var ANIMS = {
-  idle: { label:'대기', loop:true, fade:true, segs:[
-    {f:0,d:0.46},{f:1,d:0.46},{f:2,d:0.46},{f:3,d:0.46},{f:2,d:0.46},{f:1,d:0.46}
+  idle: { label:'대기', loop:true, fade:false, segs:[
+    {f:0,d:0.55},{f:1,d:0.55},{f:3,d:0.55},{f:1,d:0.55}
   ]},
   walk: { label:'걷기', loop:true, fade:true, segs:[
     {f:4,d:0.16},{f:5,d:0.16},{f:6,d:0.16},{f:7,d:0.16}
@@ -1508,7 +1508,18 @@ function drawCharacter(){
     var im = img[fi]; if(!im) return;
     var x = lay.anchorX + (FWD[fi]-BODY_CX[fi])*sc;
     ctx.globalAlpha = alpha;
-    ctx.drawImage(im, x, baseY, lay.spriteW, lay.spriteH);
+    if(S.anim === 'idle'){
+      var br = Math.sin(S.time*TAU/2.4);
+      var sx = 1 - br*0.008, sy = 1 + br*0.014;
+      var cx = x + lay.spriteW*0.5;
+      ctx.save();
+      ctx.translate(cx, bottomY);
+      ctx.scale(sx, sy);
+      ctx.drawImage(im, -lay.spriteW*0.5, -lay.spriteH, lay.spriteW, lay.spriteH);
+      ctx.restore();
+    } else {
+      ctx.drawImage(im, x, baseY, lay.spriteW, lay.spriteH);
+    }
   }
   ctx.globalCompositeOperation = 'source-over';
   ctx.imageSmoothingEnabled = true;
