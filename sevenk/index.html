@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0a08">
+<title>묵금록 · INK &amp; GOLD</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315100a'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23e8c26a' stroke-width='4'/%3E%3Cpath d='M32 14l5 12 13 1.6-9.6 8.8 2.6 13-11-6.6-11 6.6 2.6-13L15 27.6 28 26z' fill='%23e8c26a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- ===== SVG ICON DEFS ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#e3b65a"/><stop offset="1" stop-color="#8a5d1c"/>
+    </linearGradient>
+    <linearGradient id="gGoldV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e2b357"/><stop offset="1" stop-color="#9a6c22"/>
+    </linearGradient>
+    <linearGradient id="gPurple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c59cff"/><stop offset=".5" stop-color="#7b3fd4"/><stop offset="1" stop-color="#34145f"/>
+    </linearGradient>
+    <linearGradient id="gRuby" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff9aa8"/><stop offset=".5" stop-color="#e0264a"/><stop offset="1" stop-color="#7d0a22"/>
+    </linearGradient>
+    <symbol id="ic-key" viewBox="0 0 24 24"><path fill="url(#gGold)" d="M14.5 3a6.5 6.5 0 0 0-6.2 8.4L3 16.7V21h4.3l1.2-1.2v-2.1h2.1l1.4-1.4a6.5 6.5 0 1 0 2.5-13.3Zm2 6.5a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2Z"/></symbol>
+    <symbol id="ic-gold" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="url(#gGold)"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#7a5316" stroke-width="1.3"/><path fill="#7a5316" d="M12 6.6l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5Z"/></symbol>
+    <symbol id="ic-ruby" viewBox="0 0 24 24"><path fill="url(#gRuby)" stroke="#ffd0d8" stroke-width=".6" d="M12 2.2 20.4 8.8 12 21.8 3.6 8.8Z"/><path fill="none" stroke="#ffb6c2" stroke-width=".7" opacity=".8" d="M3.6 8.8h16.8M12 2.2 8.2 8.8 12 21.8l3.8-13Z"/></symbol>
+    <symbol id="ic-honor" viewBox="0 0 24 24"><path fill="url(#gPurple)" stroke="#e8c26a" stroke-width=".9" d="M12 2.5 21 6v6.2c0 5-3.8 8-9 9.3-5.2-1.3-9-4.3-9-9.3V6Z"/><path fill="#ffe9a8" d="M12 6.4l1.7 3.4 3.8.6-2.7 2.6.6 3.8-3.4-1.8-3.4 1.8.6-3.8L7.5 10.4l3.8-.6Z"/></symbol>
+    <symbol id="ic-sound" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4Zm11.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4Zm-2.5-8v2a6.7 6.7 0 0 1 0 12v2a8.7 8.7 0 0 0 0-16Z"/></symbol>
+    <symbol id="ic-mute" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4Zm14.6 3 2.4-2.4-1.4-1.4-2.4 2.4-2.4-2.4-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4Z"/></symbol>
+    <symbol id="ic-gear" viewBox="0 0 24 24"><path fill="currentColor" d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm9 3.8-1.9-.6a7 7 0 0 0-.5-1.3l1-1.7-1.9-2-1.7 1a7 7 0 0 0-1.3-.5L13.7 5h-2.7l-.6 1.9a7 7 0 0 0-1.3.5l-1.7-1-1.9 2 1 1.7a7 7 0 0 0-.5 1.3L4 12v2.7l1.9.6c.1.4.3.9.5 1.3l-1 1.7 1.9 1.9 1.7-1c.4.2.8.4 1.3.5l.6 1.9h2.7l.6-1.9c.4-.1.9-.3 1.3-.5l1.7 1 1.9-1.9-1-1.7c.2-.4.4-.8.5-1.3l1.9-.6Z"/></symbol>
+    <symbol id="ic-globe" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-9 9h18M12 3c2.6 2.5 3.9 5.5 3.9 9S14.6 18.5 12 21c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3Z"/></symbol>
+    <!-- menu icons -->
+    <symbol id="m-hero" viewBox="0 0 32 32"><path fill="url(#gGoldV)" d="M16 3 6 8v7c0 7 4.2 11.3 10 14 5.8-2.7 10-7 10-14V8Z"/><path fill="#1a130c" d="M16 8.5c-3.3 0-5.5 2.2-5.5 5.4V17c0 3.4 2.2 5.6 5.5 5.6s5.5-2.2 5.5-5.6v-3.1c0-3.2-2.2-5.4-5.5-5.4Zm0 3c1.6 0 2.6 1 2.6 2.4v.6h-5.2v-.6c0-1.4 1-2.4 2.6-2.4Zm-3.6 6h7.2v1.4c0 2.2-1 3.5-3.6 3.5s-3.6-1.3-3.6-3.5Z"/></symbol>
+    <symbol id="m-equip" viewBox="0 0 32 32"><path fill="url(#gGoldV)" d="M22.6 4 26 7.4l-7 7 2.6 2.6 7-7L32 13.4V4ZM4 4v9.4L7.4 10l7 7 2.6-2.6-7-7L13.4 4ZM12 18.4 9.4 21l4.2 4.2-2.1 2.1-4.2-4.2L4 26.4 7.4 30l5-5 4.6-4.6-3.6-2.4Zm8 0-3.6 2.4L21 25.4l5 5L29.4 30 32 27.4l-3.3-3.3-4.2 4.2-2.1-2.1 4.2-4.2-2.6-2.6Z" transform="scale(.86) translate(2.5 2.5)"/></symbol>
+    <symbol id="m-guild" viewBox="0 0 32 32"><path fill="url(#gGoldV)" d="M16 3 3 11v4h26v-4Zm-9 14v8H4v3h24v-3h-3v-8h-3v8h-3.5v-8h-3v8H10v-8Z"/></symbol>
+    <symbol id="m-summon" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.5" fill="none" stroke="url(#gGoldV)" stroke-width="2.2"/><circle cx="16" cy="16" r="8" fill="url(#gPurple)"/><path fill="#fff0b8" d="M16 8.5l2.4 5 5.6.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.8Z"/></symbol>
+    <symbol id="m-quest" viewBox="0 0 32 32"><path fill="url(#gGoldV)" d="M7 3h15l4 4v22H7Zm4 7h10v2.4H11Zm0 5h10v2.4H11Zm0 5h7v2.4h-7Z"/></symbol>
+    <symbol id="m-shop" viewBox="0 0 32 32"><path fill="url(#gGoldV)" d="M5 6h22l-1.6 4.5a3 3 0 0 1-4.9 1.3 3 3 0 0 1-4.5 0 3 3 0 0 1-4.5 0 3 3 0 0 1-4.9-1.3Z"/><path fill="url(#gGoldV)" d="M7 15.4a4.6 4.6 0 0 0 3.4-.6 4.7 4.7 0 0 0 5.6 0 4.7 4.7 0 0 0 5.6 0 4.6 4.6 0 0 0 3.4.6V26H7Z"/></symbol>
+    <symbol id="m-event" viewBox="0 0 32 32"><path fill="url(#gGoldV)" d="M16 4 19.6 11l7.8 1-5.7 5.4 1.4 7.8L16 21.6 8.9 25.2l1.4-7.8L4.6 12l7.8-1Z"/><path fill="#fff6d0" d="M16 9.2l1.7 3.4 3.7.5-2.7 2.6.7 3.7-3.4-1.8-3.4 1.8.7-3.7-2.7-2.6 3.7-.5Z"/></symbol>
+    <symbol id="ic-dragon" viewBox="0 0 64 64"><path fill="url(#gGoldV)" d="M32 4c3 5 7 7 12 6-2 3-2 6 0 9 3-1 6-1 9 1-4 2-6 5-7 9 4-2 7-1 10 2-6 1-9 4-10 9-3-3-6-4-10-4 1 4 0 7-3 10-2-4-5-6-8-7 2 6 1 12-3 18-4-6-5-12-3-18-3 1-6 3-8 7-3-3-4-6-3-10-4 0-7 1-10 4-1-5-4-8-10-9 3-3 6-4 10-2-1-4-3-7-7-9 3-2 6-2 9-1 2-3 2-6 0-9 5 1 9-1 12-6Z"/><circle cx="26" cy="27" r="2.4" fill="#ff3b2f"/><circle cx="38" cy="27" r="2.4" fill="#ff3b2f"/></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+  <canvas id="ambient"></canvas>
+  <canvas id="vfx"></canvas>
+
+  <!-- ================= LOBBY ================= -->
+  <section id="lobby" class="screen active">
+    <div class="lobby-bg" id="lobbyBg">
+      <div class="lb-layer lb-far"></div>
+      <div class="lb-layer lb-glow"></div>
+      <div class="lb-layer lb-mist"></div>
+    </div>
+    <div class="lobby-vignette"></div>
+
+    <header class="topbar">
+      <div class="profile">
+        <div class="profile-emblem"><b>Lv.60</b></div>
+        <div class="profile-meta">
+          <div class="profile-name"><span id="pName">짱규</span><em id="pServer">· 묵금 서버</em></div>
+          <div class="power"><span data-i18n="cp">전투력</span> <b id="cpVal">128,450</b></div>
+        </div>
+      </div>
+      <div class="currencies">
+        <div class="cur" title="Keys"><svg><use href="#ic-key"/></svg><span id="curKeys">0</span></div>
+        <div class="cur" title="Gold"><svg><use href="#ic-gold"/></svg><span id="curGold">0</span></div>
+        <div class="cur" title="Rubies"><svg><use href="#ic-ruby"/></svg><span id="curRubies">0</span></div>
+        <div class="cur" title="Honor"><svg><use href="#ic-honor"/></svg><span id="curHonor">0</span></div>
+      </div>
+      <div class="top-right">
+        <div class="lang-wrap">
+          <svg class="globe"><use href="#ic-globe"/></svg>
+          <select id="langSel" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ko">한국어</option>
+            <option value="ja">日本語</option>
+            <option value="zh">繁體中文</option>
+          </select>
+        </div>
+        <button id="btnSound" class="icon-btn" aria-label="Sound"><svg><use href="#ic-sound"/></svg></button>
+        <button id="btnSettings" class="icon-btn" aria-label="Settings"><svg><use href="#ic-gear"/></svg></button>
+      </div>
+    </header>
+
+    <button id="raidBtn" class="raid-btn">
+      <span class="raid-pulse"></span>
+      <svg class="raid-dragon"><use href="#ic-dragon"/></svg>
+      <span class="raid-text"><b>RAID OPEN</b><small data-i18n="raidSub">재앙의 흑룡 · 월드 보스</small></span>
+    </button>
+
+    <div class="lobby-stage" id="lobbyStage"></div>
+
+    <footer class="bottombar">
+      <nav class="menu" id="menuBar"></nav>
+      <div class="cta">
+        <button id="arenaBtn" class="cta-btn arena"><span class="cta-ico">⚔</span><span class="cta-tx"><b>ARENA</b><small data-i18n="arenaSub">투기장</small></span></button>
+        <button id="advBtn" class="cta-btn adventure"><span class="cta-ico">✦</span><span class="cta-tx"><b>ADVENTURE</b><small data-i18n="advSub">모험</small></span></button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ================= CODEX ================= -->
+  <section id="codex" class="screen">
+    <div class="codex-bg"></div>
+    <header class="sub-header">
+      <button class="back-btn" id="codexBack"><span>‹</span><em data-i18n="back">로비</em></button>
+      <div class="sub-title"><b data-i18n="codexTitle">영웅 도감</b><span>HERO CODEX</span></div>
+      <div class="codex-tabs" id="codexTabs"></div>
+    </header>
+    <div class="codex-body">
+      <div class="codex-grid" id="codexGrid"></div>
+      <aside class="codex-detail" id="codexDetail"></aside>
+    </div>
+  </section>
+
+  <!-- ================= MODAL ================= -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ================= BATTLE ================= -->
+  <section id="battle" class="screen">
+    <div id="camera">
+      <div class="battle-scene">
+        <div class="b-layer b-far"></div>
+        <div class="b-layer b-mid"></div>
+        <div class="b-layer b-floor"></div>
+      </div>
+      <div class="field" id="field">
+        <div class="enemy-group" id="enemyGroup"></div>
+        <div class="hero-group" id="heroGroup"></div>
+      </div>
+    </div>
+    <div class="shot-flash" id="shotFlash"></div>
+    <div class="battle-vignette"></div>
+
+    <div class="b-topleft">
+      <b id="stageLabel">STAGE 1</b>
+      <span id="roundLabel">ROUND 1</span>
+      <small id="stageName"></small>
+    </div>
+    <div class="b-topright">
+      <button id="btnSpeed" class="hud-btn"><b>2X</b></button>
+      <button id="btnAuto" class="hud-btn"><b>AUTO</b></button>
+      <button id="btnPause" class="hud-btn"><b>❚❚</b></button>
+      <button id="btnExit" class="hud-btn"><b>✕</b></button>
+    </div>
+    <div class="boss-hp hidden" id="bossHp">
+      <div class="boss-name"><span id="bossName">재앙의 흑룡</span><em>WORLD BOSS</em></div>
+      <div class="boss-track"><i id="bossFill"></i></div>
+    </div>
+    <div class="b-party" id="party"></div>
+    <div class="b-queue">
+      <label data-i18n="queueLabel">SKILL QUEUE</label>
+      <div class="q-slots" id="queueSlots"></div>
+    </div>
+
+  </section>
+
+    <div class="cutin" id="cutin">
+      <div class="cutin-band"></div>
+      <div class="cutin-art" id="cutinArt"></div>
+      <div class="cutin-frame"></div>
+      <div class="cutin-text">
+        <span class="cutin-ssr">SSR ULTIMATE</span>
+        <b id="cutinSkill">만검귀종</b>
+        <em id="cutinHero">황금 동양 검선 · 백운</em>
+      </div>
+      <div class="cutin-slash"></div>
+    </div>
+
+    <div class="result hidden" id="result">
+      <div class="result-box">
+        <div class="result-ribbon" id="resultTitle">VICTORY</div>
+        <div class="result-sub" id="resultSub"></div>
+        <div class="result-rewards" id="resultRewards"></div>
+        <div class="result-btns" id="resultBtns"></div>
+      </div>
+    </div>
+
+  <div id="toast" class="toast"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/state.js"></script>
+<script src="js/vfx.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
