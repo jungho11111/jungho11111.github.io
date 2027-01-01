@@ -514,6 +514,7 @@
       dockPower: $('dockPower'),
       dockHint: $('dockHint'),
       teamBtn: $('rosterTeamBtn'),
+      formationBtn: $('rosterFormationBtn'),
       detailBtn: $('rosterDetailBtn'),
       detailModal: $('modalHeroDetail'),
       detailPanel: $('heroDetailPanel'),
@@ -623,6 +624,14 @@
       });
     }
 
+    // top-bar 대형 button → Step 0.16 battle formation overlay (keeps roster underneath)
+    if (els.formationBtn) {
+      els.formationBtn.addEventListener('click', function () {
+        sfxClick();
+        if (global.VeldrinFormation && typeof global.VeldrinFormation.open === 'function') global.VeldrinFormation.open();
+      });
+    }
+
     // dock 상세 정보 → clean hero detail modal (selected hero, else the leader)
     if (els.detailBtn) {
       els.detailBtn.addEventListener('click', function () {
@@ -670,6 +679,8 @@
       if (localChange) return;
       if (ev.type === 'hero' || ev.type === 'reset' || ev.type === 'resources') {
         renderAll();
+      } else if (ev.type === 'formation') {
+        if (els.dockPower) els.dockPower.textContent = Number(H.getTeamPower()).toLocaleString('en-US');
       }
     });
 

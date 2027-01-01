@@ -152,7 +152,7 @@
      in style.css via the same body classes (modal-open · roster-open · codex-open). */
   function syncMotion() {
     const top = topModal();
-    const overlay = document.body.classList.contains('roster-open') || document.body.classList.contains('codex-open') || document.body.classList.contains('gacha-open');
+    const overlay = document.body.classList.contains('roster-open') || document.body.classList.contains('codex-open') || document.body.classList.contains('gacha-open') || document.body.classList.contains('formation-open');
     const inLobby = view === 'lobby';
     document.body.classList.toggle('modal-open', !!top);
     if (FX) FX.setPaused(inLobby || !!top);

@@ -112,7 +112,14 @@
     const r = H.getResources();
     els.resGold.textContent = Number(r.gold).toLocaleString('en-US');
     els.resGems.textContent = Number(r.gems).toLocaleString('en-US');
+    paintPower();
     paintEnergy();
+  }
+
+  function paintPower() {
+    if (!els.lobbyPower) return;
+    const p = H.getTeamPower ? H.getTeamPower() : 0;
+    els.lobbyPower.textContent = Number(p).toLocaleString('en-US');
   }
 
   function paintEnergy() {
@@ -419,6 +426,14 @@
       else openNotice('codex');
     });
 
+    // battle formation entry (bottom-left 대형 medal)
+    if (els.btnFormation) {
+      els.btnFormation.addEventListener('click', function () {
+        sfxClick();
+        if (global.VeldrinFormation && typeof global.VeldrinFormation.open === 'function') global.VeldrinFormation.open();
+      });
+    }
+
     // bottom-right circles
     els.btnRanking.addEventListener('click', function () { sfxClick(); openNotice('ranking'); });
     els.btnChat.addEventListener('click', function () { sfxClick(); openNotice('chat'); });
@@ -465,11 +480,14 @@
         if (ev.leaderChanged !== false) renderHero({ animate: true, resetBubble: true });
       } else if (ev.type === 'resources') {
         paintResources();
+      } else if (ev.type === 'formation') {
+        paintPower();
       } else if (ev.type === 'nickname') {
         paintNickname();
       } else if (ev.type === 'reset') {
         paintNickname();
         paintResources();
+        paintPower();
         buildHeroCards();
         renderHero({ animate: false });
       }
@@ -508,6 +526,7 @@
 
   function leave() {
     entered = false;
+    if (global.VeldrinFormation && global.VeldrinFormation.isOpen && typeof global.VeldrinFormation.close === 'function') global.VeldrinFormation.close(true);
     if (global.VeldrinRoster && typeof global.VeldrinRoster.close === 'function') global.VeldrinRoster.close(true);
     if (global.VeldrinGacha && global.VeldrinGacha.isOpen && typeof global.VeldrinGacha.close === 'function') global.VeldrinGacha.close(true);
     clearInterval(energyTimer);
@@ -556,6 +575,8 @@
       btnMission: $('btnMission'),
       btnFriend: $('btnFriend'),
       btnCodex: $('btnCodex'),
+      btnFormation: $('btnFormation'),
+      lobbyPower: $('lobbyPower'),
       btnRanking: $('btnRanking'),
       btnChat: $('btnChat'),
       btnAdventure: $('btnAdventure'),

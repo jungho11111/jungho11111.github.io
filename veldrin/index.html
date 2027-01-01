@@ -223,8 +223,8 @@
   </style>
 
   <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
-  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-gacha1" onload="this.onload=null;this.rel='stylesheet';">
-  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-gacha1"></noscript>
+  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-form1" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-form1"></noscript>
 </head>
 <body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
@@ -653,6 +653,13 @@
         </div>
       </div>
 
+      <!-- Live team combat power (formation upgrade aware) -->
+      <div class="lobby-power-pill" id="lobbyPowerPill" aria-live="polite">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.6 4.4l.8 3-9.4 9.4-2.8-2.8 9.4-9.4zM8.2 12.4l3.4 3.4M6.6 15.4l2.2 2.2-4.4 2 2.2-4.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="rosterPower">전투력</span>
+        <b id="lobbyPower">8,400</b>
+      </div>
+
       <!-- Top-right: Mail · Settings · Menu -->
       <div class="hud-top-right">
         <button class="hud-circle" id="lobbyBtnMail" type="button" aria-label="우편함" data-i18n-aria="lobbyMail" title="우편함" data-i18n-title="lobbyMail">
@@ -721,6 +728,10 @@
           <img class="round-ico" src="assets/ui/pack544/ico_codex.webp" alt="" width="192" height="192" decoding="async" draggable="false">
           <span class="round-label" data-i18n="lobbyCodex">도감</span>
         </button>
+        <button class="round-btn round-btn-formation" id="btnFormation" type="button" aria-label="전투 대형 열기" data-i18n-aria="lobbyFormationAria" title="전투 대형" data-i18n-title="formationTitle">
+          <span class="round-ico round-ico-fmt" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3.4" y="3.8" width="4.8" height="4.2" rx="1.1"/><rect x="9.6" y="3.8" width="4.8" height="4.2" rx="1.1"/><rect x="15.8" y="3.8" width="4.8" height="4.2" rx="1.1"/><rect x="3.4" y="9.9" width="4.8" height="4.2" rx="1.1"/><rect x="9.6" y="9.9" width="4.8" height="4.2" rx="1.1"/><rect x="15.8" y="9.9" width="4.8" height="4.2" rx="1.1"/><rect x="3.4" y="16" width="4.8" height="4.2" rx="1.1"/><rect x="9.6" y="16" width="4.8" height="4.2" rx="1.1"/><rect x="15.8" y="16" width="4.8" height="4.2" rx="1.1"/></svg></span>
+          <span class="round-label" data-i18n="lobbyFormation">대형</span>
+        </button>
       </div>
 
       <!-- Bottom-center: illustrated adventure CTA banner -->
@@ -763,6 +774,11 @@
             <h1 class="roster-title" id="rosterTitle" data-i18n="rosterTitle">영웅 보유 목록</h1>
             <p class="roster-sub"><span data-i18n="rosterOwned">보유 영웅</span> <b id="rosterOwned">51 / 51</b></p>
           </div>
+
+          <button class="roster-form-btn" id="rosterFormationBtn" type="button" aria-label="전투 대형 열기" data-i18n-aria="formationOpenAria" title="전투 대형" data-i18n-title="formationTitle">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.4" y="3.8" width="4.8" height="4.2" rx="1.1"/><rect x="9.6" y="3.8" width="4.8" height="4.2" rx="1.1"/><rect x="15.8" y="3.8" width="4.8" height="4.2" rx="1.1"/><rect x="3.4" y="9.9" width="4.8" height="4.2" rx="1.1"/><rect x="9.6" y="9.9" width="4.8" height="4.2" rx="1.1"/><rect x="15.8" y="9.9" width="4.8" height="4.2" rx="1.1"/><rect x="3.4" y="16" width="4.8" height="4.2" rx="1.1"/><rect x="9.6" y="16" width="4.8" height="4.2" rx="1.1"/><rect x="15.8" y="16" width="4.8" height="4.2" rx="1.1"/></svg>
+            <span data-i18n="formationBtn">대형</span>
+          </button>
 
           <div class="roster-tools">
             <label class="roster-search" for="rosterSearch">
@@ -1175,6 +1191,102 @@
           <span data-i18n="gachaSkip">건너뛰기</span>
           <svg viewBox="0 0 18 12" aria-hidden="true" focusable="false"><path d="M1.4 1.6 7.4 6 1.4 10.4zM8.2 1.6 14.2 6 8.2 10.4zM15.6 3v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
         </button>
+      </div>
+    </section>
+
+    <!-- ══════════ STEP 0.16 · BATTLE FORMATION (3×3 free placement + 대형 강화) ══════════ -->
+    <section class="formation-view" id="formationView" role="region" aria-labelledby="formationTitle" aria-hidden="true" inert>
+      <div class="formation-bg" aria-hidden="true"></div>
+      <div class="formation-shade" aria-hidden="true"></div>
+      <div class="formation-stage">
+        <div class="formation-inner">
+          <header class="form-top">
+            <button class="form-back" id="formationBack" type="button" aria-label="로비로 돌아가기" data-i18n-aria="rosterBackAria">
+              <img class="form-back-ico" src="assets/ui/pack544/ico_back.webp" alt="" width="192" height="192" draggable="false">
+              <span id="formationBackLabel" data-i18n="rosterBack">로비</span>
+            </button>
+            <div class="form-heading">
+              <h1 class="form-title" id="formationTitle" data-i18n="formationTitle">전투 대형</h1>
+              <span class="form-kicker" data-i18n="formationKicker">FORMATION</span>
+            </div>
+            <div class="form-res">
+              <span class="form-pill form-pill-gold">
+                <img src="assets/ui/pack544/ico_gold.webp" alt="" width="64" height="64" draggable="false" decoding="async">
+                <span class="form-pill-label" data-i18n="lobbyGold">골드</span>
+                <b id="formationGold">12,500</b>
+              </span>
+              <button class="form-refill" id="formationGoldAdd" type="button" aria-label="테스트용 골드 10,000 충전" data-i18n-aria="formationRefillAria" title="+10,000" data-i18n-title="formationRefillAria">+10,000</button>
+              <span class="form-pill form-pill-power">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.6 4.4l.8 3-9.4 9.4-2.8-2.8 9.4-9.4zM8.2 12.4l3.4 3.4M6.6 15.4l2.2 2.2-4.4 2 2.2-4.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="form-pill-label" data-i18n="rosterPower">전투력</span>
+                <b id="formationPower">8,400</b>
+                <em class="form-power-mult" id="formationPowerMult">+0%</em>
+              </span>
+            </div>
+          </header>
+
+          <div class="form-body">
+            <section class="form-board" aria-label="3×3 전투 대형 배치" data-i18n-aria="formationBoardAria">
+              <span class="panel-crest form-crest form-crest-board" aria-hidden="true"></span>
+              <div class="form-cols" aria-hidden="true">
+                <span data-i18n="formationColBack">후열</span>
+                <span data-i18n="formationColMid">중열</span>
+                <span data-i18n="formationColFront">전열</span>
+              </div>
+              <div class="form-grid" id="formationGrid" role="grid"></div>
+              <p class="form-hint" id="formationHint" data-i18n="formationSelectHint">영웅을 탭한 뒤 타일을 탭하세요 · 타일끼리 탭해 교체</p>
+            </section>
+
+            <aside class="form-upgrade" id="formationUpgrade" aria-label="대형 강화" data-i18n-aria="formationUpgradeAria">
+              <span class="panel-crest form-crest form-crest-up" aria-hidden="true"></span>
+              <header class="form-up-head">
+                <h2 class="form-up-title" data-i18n="formationUpgradeTitle">대형 강화</h2>
+                <span class="up-power-mini"><span data-i18n="rosterPower">전투력</span> <b id="formationPowerMini">8,400</b></span>
+              </header>
+              <div class="up-track" data-track="atk">
+                <span class="up-ico up-ico-atk" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M19.6 4.4l.8 3-9.4 9.4-2.8-2.8 9.4-9.4zM8.2 12.4l3.4 3.4M6.6 15.4l2.2 2.2-4.4 2 2.2-4.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <div class="up-info">
+                  <div class="up-top"><b class="up-name" data-i18n="formationAtk">공격력</b><span class="up-lv">Lv.1</span></div>
+                  <span class="up-bonus">보너스 +0% → +3%</span>
+                </div>
+                <button class="up-btn" type="button" data-up="atk">
+                  <span class="up-btn-label" data-i18n="formationUpgrade">강화</span>
+                  <span class="up-cost-wrap"><img src="assets/ui/pack544/ico_gold.webp" alt="" width="40" height="40" draggable="false" decoding="async"><span class="up-cost">500</span></span>
+                </button>
+              </div>
+              <div class="up-track" data-track="def">
+                <span class="up-ico up-ico-def" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.2 18.8 5.6v6.2c0 4.2-2.7 7.2-6.8 9.2-4.1-2-6.8-5-6.8-9.2V5.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+                <div class="up-info">
+                  <div class="up-top"><b class="up-name" data-i18n="formationDef">방어력</b><span class="up-lv">Lv.1</span></div>
+                  <span class="up-bonus">보너스 +0% → +3%</span>
+                </div>
+                <button class="up-btn" type="button" data-up="def">
+                  <span class="up-btn-label" data-i18n="formationUpgrade">강화</span>
+                  <span class="up-cost-wrap"><img src="assets/ui/pack544/ico_gold.webp" alt="" width="40" height="40" draggable="false" decoding="async"><span class="up-cost">500</span></span>
+                </button>
+              </div>
+              <div class="up-track" data-track="hp">
+                <span class="up-ico up-ico-hp" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 20.2S4.2 15.6 4.2 9.6A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.8 2.2c0 6-7.8 10.6-7.8 10.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+                <div class="up-info">
+                  <div class="up-top"><b class="up-name" data-i18n="formationHp">체력</b><span class="up-lv">Lv.1</span></div>
+                  <span class="up-bonus">보너스 +0% → +3%</span>
+                </div>
+                <button class="up-btn" type="button" data-up="hp">
+                  <span class="up-btn-label" data-i18n="formationUpgrade">강화</span>
+                  <span class="up-cost-wrap"><img src="assets/ui/pack544/ico_gold.webp" alt="" width="40" height="40" draggable="false" decoding="async"><span class="up-cost">500</span></span>
+                </button>
+              </div>
+            </aside>
+          </div>
+
+          <footer class="form-dock">
+            <div class="form-dock-head">
+              <span class="form-dock-title" data-i18n="formationDockTitle">현재 팀</span>
+              <span class="form-dock-hint" data-i18n="formationDockHint">탭하여 선택</span>
+            </div>
+            <div class="form-heroes" id="formationHeroes" role="group"></div>
+          </footer>
+        </div>
       </div>
     </section>
 
@@ -1803,19 +1915,20 @@
   </div>
 </div>
 
-<script src="js/splash.js?v=20270102-gacha1" defer></script>
-<script src="js/i18n.js?v=20270102-gacha1" defer></script>
-<script src="js/audio.js?v=20270102-gacha1" defer></script>
-<script src="js/fx.js?v=20270102-gacha1" defer></script>
-<script src="js/heroes_data.js?v=20270102-gacha1" defer></script>
-<script src="js/skills_data.js?v=20270102-gacha1" defer></script>
-<script src="js/heroes.js?v=20270102-gacha1" defer></script>
-<script src="js/showcase.js?v=20270102-gacha1" defer></script>
-<script src="js/lobby-fx.js?v=20270102-gacha1" defer></script>
-<script src="js/lobby.js?v=20270102-gacha1" defer></script>
-<script src="js/roster.js?v=20270102-gacha1" defer></script>
-<script src="js/codex.js?v=20270102-gacha1" defer></script>
-<script src="js/gacha.js?v=20270102-gacha1" defer></script>
-<script src="js/app.js?v=20270102-gacha1" defer></script>
+<script src="js/splash.js?v=20270102-form1" defer></script>
+<script src="js/i18n.js?v=20270102-form1" defer></script>
+<script src="js/audio.js?v=20270102-form1" defer></script>
+<script src="js/fx.js?v=20270102-form1" defer></script>
+<script src="js/heroes_data.js?v=20270102-form1" defer></script>
+<script src="js/skills_data.js?v=20270102-form1" defer></script>
+<script src="js/heroes.js?v=20270102-form1" defer></script>
+<script src="js/showcase.js?v=20270102-form1" defer></script>
+<script src="js/lobby-fx.js?v=20270102-form1" defer></script>
+<script src="js/lobby.js?v=20270102-form1" defer></script>
+<script src="js/roster.js?v=20270102-form1" defer></script>
+<script src="js/codex.js?v=20270102-form1" defer></script>
+<script src="js/gacha.js?v=20270102-form1" defer></script>
+<script src="js/formation.js?v=20270102-form1" defer></script>
+<script src="js/app.js?v=20270102-form1" defer></script>
 </body>
 </html>

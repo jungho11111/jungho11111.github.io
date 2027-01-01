@@ -107,11 +107,63 @@
     if (!h || !h.lines) return [];
     return h.lines[lang] || h.lines.en || h.lines.ko || [];
   }
-  /* Approved full-body standing cutouts (transparent WebP, no box).
+  /* Approved full-body standing cutouts (transparent WebP, no box) — 51 / 51.
      yukihime → assets/heroes/standing/yukihime_v2.webp (2027-01-02 v2 signature outfit)
+     batch1 (UR/SSR 6) + batch2 (SR 15) + batch3 (R 19) + batch4 (N 10)
+     → standing_char_XX.webp (2027-01-02)
      Used by the Main Lobby centre stage AND the open-stage Detail / Codex screens. */
   const STANDING_ART = {
-    yukihime: 'assets/heroes/standing/yukihime_v2.webp'
+    char_01: 'assets/heroes/standing/standing_char_01.webp',
+    char_02: 'assets/heroes/standing/standing_char_02.webp',
+    char_03: 'assets/heroes/standing/standing_char_03.webp',
+    char_04: 'assets/heroes/standing/standing_char_04.webp',
+    char_05: 'assets/heroes/standing/standing_char_05.webp',
+    yukihime: 'assets/heroes/standing/yukihime_v2.webp',
+    char_07: 'assets/heroes/standing/standing_char_07.webp',
+    char_08: 'assets/heroes/standing/standing_char_08.webp',
+    char_09: 'assets/heroes/standing/standing_char_09.webp',
+    char_10: 'assets/heroes/standing/standing_char_10.webp',
+    char_11: 'assets/heroes/standing/standing_char_11.webp',
+    char_12: 'assets/heroes/standing/standing_char_12.webp',
+    char_13: 'assets/heroes/standing/standing_char_13.webp',
+    char_14: 'assets/heroes/standing/standing_char_14.webp',
+    char_15: 'assets/heroes/standing/standing_char_15.webp',
+    char_16: 'assets/heroes/standing/standing_char_16.webp',
+    char_17: 'assets/heroes/standing/standing_char_17.webp',
+    char_18: 'assets/heroes/standing/standing_char_18.webp',
+    char_19: 'assets/heroes/standing/standing_char_19.webp',
+    char_20: 'assets/heroes/standing/standing_char_20.webp',
+    char_21: 'assets/heroes/standing/standing_char_21.webp',
+    char_22: 'assets/heroes/standing/standing_char_22.webp',
+    char_23: 'assets/heroes/standing/standing_char_23.webp',
+    char_24: 'assets/heroes/standing/standing_char_24.webp',
+    char_25: 'assets/heroes/standing/standing_char_25.webp',
+    char_26: 'assets/heroes/standing/standing_char_26.webp',
+    char_27: 'assets/heroes/standing/standing_char_27.webp',
+    char_28: 'assets/heroes/standing/standing_char_28.webp',
+    char_29: 'assets/heroes/standing/standing_char_29.webp',
+    char_30: 'assets/heroes/standing/standing_char_30.webp',
+    char_31: 'assets/heroes/standing/standing_char_31.webp',
+    char_32: 'assets/heroes/standing/standing_char_32.webp',
+    char_33: 'assets/heroes/standing/standing_char_33.webp',
+    char_34: 'assets/heroes/standing/standing_char_34.webp',
+    char_35: 'assets/heroes/standing/standing_char_35.webp',
+    char_36: 'assets/heroes/standing/standing_char_36.webp',
+    char_37: 'assets/heroes/standing/standing_char_37.webp',
+    char_38: 'assets/heroes/standing/standing_char_38.webp',
+    char_39: 'assets/heroes/standing/standing_char_39.webp',
+    char_40: 'assets/heroes/standing/standing_char_40.webp',
+    char_41: 'assets/heroes/standing/standing_char_41.webp',
+    char_42: 'assets/heroes/standing/standing_char_42.webp',
+    char_43: 'assets/heroes/standing/standing_char_43.webp',
+    char_44: 'assets/heroes/standing/standing_char_44.webp',
+    char_45: 'assets/heroes/standing/standing_char_45.webp',
+    char_46: 'assets/heroes/standing/standing_char_46.webp',
+    char_47: 'assets/heroes/standing/standing_char_47.webp',
+    char_48: 'assets/heroes/standing/standing_char_48.webp',
+    char_49: 'assets/heroes/standing/standing_char_49.webp',
+    char_50: 'assets/heroes/standing/standing_char_50.webp',
+    char_51: 'assets/heroes/standing/standing_char_51.webp'
   };
   function standingArt(id) { return STANDING_ART[id] || null; }
   function artSlot(id) {
@@ -188,7 +240,7 @@
   function getTeamSlotOf(heroId) {
     return state.teamSlots.indexOf(heroId); // -1 when not deployed, 0..4 otherwise
   }
-  function getTeamPower() {
+  function getTeamPowerBase() {
     let total = 0;
     for (let i = 0; i < state.teamSlots.length; i++) {
       const h = HERO_ROSTER[state.teamSlots[i]];
@@ -196,6 +248,15 @@
     }
     return total;
   }
+  /* Live team combat power = base sum × formation upgrade multiplier
+     (공격력/방어력/체력 각 +3% per level, averaged into one power factor). */
+  function getTeamPower() {
+    const base = getTeamPowerBase();
+    const mult = (global.VeldrinFormation && typeof global.VeldrinFormation.powerMultiplier === 'function')
+      ? global.VeldrinFormation.powerMultiplier() : 1;
+    return Math.round(base * mult);
+  }
+  function notifyFormation() { emit('formation', {}); }
 
   /* ── persistent lobby state (veldrin.lobby.v1) ────────────────── */
   function defaultState() {
@@ -356,6 +417,25 @@
     state.gems -= n;
     save();
     emit('resources', { gems: state.gems, delta: -n });
+    return true;
+  }
+
+  /* ── gold wallet (Formation upgrade spends / test refill adds) ── */
+  function addGold(n) {
+    n = Math.round(Number(n) || 0);
+    if (!n) return state.gold;
+    state.gold = Math.max(0, state.gold + n);
+    save();
+    emit('resources', { gold: state.gold, delta: n });
+    return state.gold;
+  }
+  function spendGold(n) {
+    n = Math.round(Number(n) || 0);
+    if (n <= 0) return true;
+    if (state.gold < n) return false;
+    state.gold -= n;
+    save();
+    emit('resources', { gold: state.gold, delta: -n });
     return true;
   }
 
@@ -1218,6 +1298,8 @@
     codexNoText: codexNoText,
     getTeamSlotOf: getTeamSlotOf,
     getTeamPower: getTeamPower,
+    getTeamPowerBase: getTeamPowerBase,
+    notifyFormation: notifyFormation,
     silhouetteSvg: silhouetteSvg,
     artHtml: artHtml,
     cardArtHtml: cardArtHtml,
@@ -1236,6 +1318,8 @@
     getResources: getResources,
     addGems: addGems,
     spendGems: spendGems,
+    addGold: addGold,
+    spendGold: spendGold,
     tickEnergy: tickEnergy,
     formatEnergyTimer: formatEnergyTimer,
     resetAll: resetAll,
