@@ -25,13 +25,14 @@
 
   const STAR_D = 'M12 2.4l2.9 6.2 6.8.8-5 4.6 1.3 6.8L12 17.5 6 20.8l1.3-6.8-5-4.6 6.8-.8z';
   const CROWN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.2 8.2 7.8 12 12 5l4.2 7 4.6-3.8-1.6 10.2H4.8z" fill="currentColor"/></svg>';
-  const EL_ICON = {
-    fire: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6c1.3 2.6 4.4 4.1 4.4 7.7a4.4 4.4 0 0 1-8.8 0c0-1.5.6-2.6 1.4-3.4.3 1.2 1 1.9 1.7 2.3-.3-2.7.6-5 1.3-6.6z" fill="currentColor"/><path d="M12 12.4c.9 1 1.9 1.7 1.9 3.1a1.9 1.9 0 0 1-3.8 0c0-1.4 1-2.1 1.9-3.1z" fill="#fff" opacity=".55"/></svg>',
-    water: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4c3 3.8 5.4 6.6 5.4 9.6a5.4 5.4 0 0 1-10.8 0c0-3 2.4-5.8 5.4-9.6z" fill="currentColor"/><path d="M9.4 12.4c0 2 1.1 3.4 2.9 3.9" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".6"/></svg>',
-    wind: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.6 9h9.6a2.9 2.9 0 1 0-2.9-2.9M3.6 13h12.8a2.9 2.9 0 1 1-2.9 2.9M5.6 17h5.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>',
-    light: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4l2.5 6.7 6.7 2.5-6.7 2.5L12 20.8l-2.5-6.7L2.8 11.6l6.7-2.5z" fill="currentColor"/></svg>',
-    dark: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.6 3.2a8.6 8.6 0 1 0 6.2 14.6A9.4 9.4 0 0 1 14.6 3.2z" fill="currentColor"/></svg>'
+  const EL_ART = {
+    fire: 'assets/ui/pack544/el_fire.webp',
+    water: 'assets/ui/pack544/el_water.webp',
+    wind: 'assets/ui/pack544/el_wind.webp',
+    light: 'assets/ui/pack544/el_light.webp',
+    dark: 'assets/ui/pack544/el_dark.webp'
   };
+  function elArt(element) { return EL_ART[element] || EL_ART.light; }
 
   let isOpen = false;
   let bound = false;
@@ -225,7 +226,7 @@
         '<span class="rc-frame" aria-hidden="true"></span>' +
         '<span class="rc-art">' + H.cardArtHtml(h.id) + '<span class="rc-shade" aria-hidden="true"></span></span>' +
         '<span class="rc-stars" aria-hidden="true">' + starsHtml(h.stars) + '</span>' +
-        '<span class="rc-el el-' + h.element + '" style="--el:' + el.badge + '" aria-hidden="true">' + (EL_ICON[h.element] || EL_ICON.light) + '</span>' +
+        '<span class="rc-el el-' + h.element + '" style="--el:' + el.badge + '" aria-hidden="true"><img class="rc-el-img" src="' + elArt(h.element) + '" alt="" draggable="false"></span>' +
         (inSlot >= 0
           ? '<span class="rc-team' + (inSlot === 0 ? ' is-leader' : '') + '" aria-hidden="true">' + (inSlot === 0 ? CROWN_SVG : '') + '<b>' + ROMAN[inSlot] + '</b></span>'
           : '') +
@@ -323,7 +324,7 @@
     els.detailRarity.textContent = hero.rarity;
     els.detailRarity.setAttribute('data-rarity', hero.rarity);
     els.detailStars.innerHTML = starsHtml(hero.stars);
-    els.detailEl.textContent = t(EL_LABEL[hero.element] || 'rosterElLight');
+    els.detailEl.innerHTML = '<img class="detail-el-ico" src="' + elArt(hero.element) + '" alt="" draggable="false"><span>' + esc(t(EL_LABEL[hero.element] || 'rosterElLight')) + '</span>';
     els.detailEl.style.setProperty('--el', elMeta.badge);
     els.detailEl.setAttribute('data-element', hero.element);
     els.detailName.textContent = name;

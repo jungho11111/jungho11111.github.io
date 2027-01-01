@@ -107,11 +107,41 @@ veldrin/
 └─ assets/
    ├─ ui/               approved 17-asset global UI pack as WebP: btn_hero/gacha/shop/guild/adventure.webp,
    │                     ico_gold/gem/energy/mail/settings/menu/attendance/quest/friend/codex/ranking/chat.webp
+   ├─ ui/pack544/       official 544-pack medallions + element tiles (WebP): ico_gold/gem/settings/menu/attendance/quest/
+   │                     friend/codex/ranking/chat/back/reset.webp, el_fire/water/wind/light/dark.webp
+   ├─ ui/roster/        roster_tab_all/ssr/sr/r.webp · roster_btn_team_cta.webp
    ├─ ui/frames/        official rarity card frames hero_card_1star.png ~ hero_card_7star.png (240×320)
    ├─ bg_title.webp (1920) · bg_title-960.webp · bg_title.jpg fallback
    ├─ logo.webp (1600×812 RGBA cut-out of the CI logo)
    ├─ icon-192.png · icon-512.png · apple-touch-icon.png · favicon-16.png
 ```
+
+## Touch pass — Hero Roster buttons enlarged (6×3 grid untouched) + official 544 icon pack
+- **Scope: controls only.** On compact landscape phones (`max-height: 600px`, e.g. `915×412` @2x — the real phone) every
+  Hero Roster control is enlarged in `--hu` units while the hero card grid keeps its exact `125hu` width and `1.25` aspect
+  (**6 × 3 = 18 cards, zero scroll, zero page overflow** on `740×360`, `844×390`, `915×412`, `1024×600`).
+  The extra room comes from the previously unused right-side margin of the grid panel and the dead gap in the left rail.
+- **Before → after at `915×412` (CSS px, hu = 0.8011):**
+  - `← 로비` pill **24 → 34.4** · search **24 → 33.6** · `등급순` dropdown **24 → 33.6** · sort-direction arrow **24 → 33.6** · `18 / 24` pill **20.8 → 33.6**
+  - Left rail **99.3 → 134.6** wide (+35.5%): rarity tabs `전체/SSR/SR/R` **20.3 → 32**, `속성/장착/정렬` rows **23.2 → 30.4**,
+    `초기화` **21.6 → 30.4** — all four groups now fill the rail with no dead gap (rail content 330hu of 334.3hu available → 3.4px slack at 915×412, no rail scroll).
+  - Bottom dock: team medals `I~V` **48.1 → 51.3** dia. · `팀 편성` CTA **215×49.7 → 277.5×64.1** · `상세 정보` **73×36.8 → 91.6×41.7**
+  - Labels grew with their buttons (tab 10.4 → 12.8px, rail rows 9.2 → 11.2px, CTA 15.2 → 18.4px, `상세 정보` 10 → 12.4px, top pills 9.6 → 12px).
+  - Font sizes are capped so all four locales fit without clipping (JA `並び替え / レア度順` included).
+- **Official asset pack `veldrin_ui544` (`assets/ui/pack544/`, optimised WebP, ~250 KB total, zero AI generation):**
+  - Element tiles `el_fire (ui_229) · el_water (ui_233) · el_wind (ui_232) · el_light (ui_235) · el_dark (ui_236)` — hero-card
+    corner badge (`.rc-el`), the **속성 / Element** filter chips (`.chip-el`) and the hero detail modal element pill.
+  - Resource medallions `ico_gold (ui_215) · ico_gem (ui_214)` — Lobby resource pills **and** the Roster Gold / Gem pills.
+  - Utility medallions `ico_settings (ui_090) · ico_attendance (ui_223) · ico_quest (ui_219) · ico_friend (ui_093) ·
+    ico_codex (ui_201) · ico_ranking (ui_225) · ico_chat (ui_096) · ico_menu (ui_186)`, plus the Roster `← 로비` arrow
+    `ico_back (ui_184)` and `초기화` refresh `ico_reset (ui_187)`.
+  - **Kept as-is**: the 5 illustrated custom buttons (`btn_hero/gacha/shop/guild/adventure.webp`), the 5 generated roster
+    pieces (`roster_tab_all/ssr/sr/r.webp`, `roster_btn_team_cta.webp`), `ico_energy.webp` (no 544 match) and `ico_mail.webp`
+    (`ui_089` has a baked yellow dot, so the existing clean envelope stays; the red dot is still the CSS `.hud-dot`).
+- QA: `../_qa/capture_veldrin_roster.py` 84/84, `../_qa/capture_veldrin_ui_final.py` 69/69,
+  `../_qa/check_roster_mobile_locales.py` 10/10 (EN/JA/TW compact fit, accordion chips, detail modal, 0 errors).
+  Final mobile proof: `_qa/veldrin_roster_bigbtn_ultrawide.png` (`915×412` @2x KO); EN/JA/TW compact shots:
+  `_qa/roster_mobile_en_915.png`, `_qa/roster_mobile_en_accordion.png`, `_qa/roster_mobile_detail_modal.png`.
 
 ## Drop-in art slots (1-line swap)
 No extra AI images are generated for Step 0.6. When clean, UI-free art is ready, drop the files into `assets/`
