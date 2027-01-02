@@ -6358,7 +6358,6 @@ body.modal-open #lobbyLayer #modalFusionResult.is-open * { animation-play-state:
 .bd-chips i { font-style: normal; font-family: var(--font-ui); font-size: calc(var(--d) * 7.4px); font-weight: 800; padding: calc(var(--d) * 1.5px) calc(var(--d) * 5px); border-radius: 999px; white-space: nowrap; }
 .bd-rar { color: #fff1cf; background: rgba(232, 200, 119, 0.16); border: 1px solid rgba(232, 200, 119, 0.5); }
 .bd-slot { color: #c4e6ff; background: rgba(20, 40, 90, 0.62); border: 1px solid rgba(140, 190, 255, 0.42); }
-.bd-trade { color: #9df0b8; background: rgba(8, 24, 18, 0.8); border: 1px solid rgba(120, 230, 170, 0.45); }
 .bd-status { font-family: var(--font-ui); font-size: calc(var(--d) * 8px); font-weight: 700; color: #aeb7cf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bd-status.is-on { color: #ffe08a; }
 .bd-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--d) * 4px); margin-top: calc(var(--d) * 9px); flex: none; }
@@ -6679,7 +6678,6 @@ body.modal-open #lobbyLayer #modalFusionResult.is-open * { animation-play-state:
 .slot.sel::after { box-shadow: inset 0 0 calc(var(--d) * 16px) rgba(255, 214, 120, 0.26), inset 0 calc(var(--d) * 2px) calc(var(--d) * 3px) rgba(0, 0, 0, 0.5); }
 .bd { position: absolute; z-index: 4; font-weight: 900; line-height: 1; border-radius: calc(var(--d) * 3px); display: grid; place-items: center; pointer-events: none; }
 .bd-e { left: calc(var(--d) * 2px); top: calc(var(--d) * 2px); width: calc(var(--d) * 13px); height: calc(var(--d) * 13px); font-family: var(--font-rpg); font-size: calc(var(--d) * 7.5px); font-weight: 900; color: #2a1703; background: linear-gradient(180deg, #ffeeb8, #e0b357 55%, #b9862e); box-shadow: 0 0 0 1px rgba(90, 55, 10, 0.92), 0 1px 3px rgba(0, 0, 0, 0.7); }
-.bd-trade { right: calc(var(--d) * 2px); top: calc(var(--d) * 2px); padding: calc(var(--d) * 1.5px) calc(var(--d) * 3px) calc(var(--d) * 1px); font-family: var(--font-ui); font-size: calc(var(--d) * 6.5px); letter-spacing: -0.03em; color: #b7f6e3; background: linear-gradient(180deg, rgba(18, 66, 58, 0.96), rgba(8, 34, 32, 0.96)); box-shadow: inset 0 0 0 1px rgba(120, 230, 196, 0.55), 0 1px 2px rgba(0, 0, 0, 0.7); white-space: nowrap; }
 
 /* ── middle: 6×6 bag grid (36 square cells visible · scroll 7~8+ rows up to 148) ── */
 .bag-mid-panel .bag-toolbar { display: flex; align-items: center; gap: calc(var(--d) * 4px); flex: none; }
@@ -6774,18 +6772,6 @@ body.modal-open #lobbyLayer #modalFusionResult.is-open * { animation-play-state:
 }
 .cmp-cta:hover { filter: brightness(1.1); }
 .cmp-cta:active { transform: scale(0.97); }
-.cmp-trade {
-  width: 100%; height: calc(var(--d) * 32px); border: 0; border-radius: 0; background-color: transparent; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; padding: 0 calc(var(--d) * 10px);
-  background-image: url(../assets/ui/pack544/frames/btn167_l.webp), url(../assets/ui/pack544/frames/btn167_r.webp), url(../assets/ui/pack544/frames/btn167_m.webp);
-  background-position: left center, right center, center; background-size: auto 100%, auto 100%, 100% 100%; background-repeat: no-repeat;
-  font-family: var(--font-rpg); font-size: calc(var(--d) * 10.5px); font-weight: 900; letter-spacing: 0.03em; color: #f6e8c6;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); filter: drop-shadow(0 calc(var(--d) * 2px) calc(var(--d) * 5px) rgba(0, 0, 0, 0.45));
-  -webkit-tap-highlight-color: transparent;
-}
-.cmp-trade:hover { filter: brightness(1.12); }
-.cmp-trade:active { transform: scale(0.97); }
-.cmp-trade:disabled { filter: grayscale(0.6) brightness(0.62); cursor: default; }
 .bag-cmp-body .bd-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--d) * 6px); color: rgba(226, 214, 186, 0.62); text-align: center; padding: 0 calc(var(--d) * 8px); }
 .bag-cmp-body .bd-empty-ico { width: calc(var(--d) * 38px); height: calc(var(--d) * 38px); display: block; opacity: 0.55; }
 .bag-cmp-body .bd-empty-ico svg { width: 100%; height: 100%; display: block; }
@@ -6794,18 +6780,23 @@ body.modal-open #lobbyLayer #modalFusionResult.is-open * { animation-play-state:
 /* option2 bag: fit the compare column CTA cleanly inside the panel */
 .bag-hero-panel, .bag-mid-panel, .bag-cmp-panel { top: calc(var(--d) * 48px); height: calc(var(--d) * 356px); }
 .bag-cmp-panel { padding: calc(var(--d) * 16px) calc(var(--d) * 14px) calc(var(--d) * 14px); }
-.cmp-cur { margin-top: calc(var(--d) * 5px); }
-.cmp-row { padding: calc(var(--d) * 3px) 0; }
-.cmp-pw { margin-top: calc(var(--d) * 4px); padding: calc(var(--d) * 4px) calc(var(--d) * 7px); }
-.cmp-actions { padding-top: calc(var(--d) * 4px); }
+/* bagclean: "거래소 등록" CTA removed → the freed height is spread over the stat rhythm
+   so the single 장착하기/해제 CTA still lands at the panel foot with no hollow gap.
+   .cmp-note keeps a fixed 2-line box so 1-line (ko/ja/tw) and 2-line (en) notes hold the same layout. */
+.cmp-cur { margin-top: calc(var(--d) * 6px); }
+.cmp-cur-in { height: calc(var(--d) * 33px); }
+.cmp-row { padding: calc(var(--d) * 4.75px) 0; }
+.cmp-pw { margin-top: calc(var(--d) * 4px); padding: calc(var(--d) * 5px) calc(var(--d) * 7px); }
+.cmp-note { margin-top: calc(var(--d) * 6px); min-height: calc(var(--d) * 19px); display: flex; align-items: center; justify-content: center; }
+.cmp-note > span { min-width: 0; }
+.cmp-actions { padding-top: calc(var(--d) * 6px); }
 
 /* option2 bag: EN/JA/TW fit tweaks */
 .bag-mid-panel .bag-tab { overflow: hidden; text-overflow: ellipsis; }
 html[data-lang="en"] .cmp-name { font-size: calc(var(--d) * 11.5px); }
 html[data-lang="en"] .bag-mid-panel .bag-tab { font-size: calc(var(--d) * 8.8px); }
-/* bag 3-column slim left/right: EN slot labels + trade badge fit the narrower panels */
+/* bag 3-column slim left/right: EN slot labels fit the narrower panels */
 html[data-lang="en"] .eqlab { font-size: calc(var(--d) * 6.6px); letter-spacing: 0; }
-html[data-lang="en"] .bd-trade { font-size: calc(var(--d) * 5.6px); padding: calc(var(--d) * 1.5px) calc(var(--d) * 2.4px) calc(var(--d) * 1px); letter-spacing: -0.04em; }
 html[data-lang="en"] .bg-hname { letter-spacing: 0; font-size: calc(var(--d) * 12px); }
 html[data-lang="en"] .bg-pw span { letter-spacing: 0.01em; }
 html[data-lang="en"] .bg-pw { gap: calc(var(--d) * 1.5px); }

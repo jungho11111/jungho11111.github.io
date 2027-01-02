@@ -3,13 +3,21 @@
 Static HTML5 / CSS3 / Vanilla JS title screen + **Step 0.6 Winter Moonlight Shrine Lobby** + **Step 0.7 Hero Roster & Team Formation** + **Step 0.8 51-Hero Master Roster · 5-Tier Rarity (UR~N) · Full Hero Codex** + **Official 51-Hero Real Portrait Pass**, served from GitHub Pages:
 **https://jungho11111.github.io/veldrin/**
 
-## Step 0.38 — 🎒 가방 3단 개편 (6×6 그리드 · 좌우 축소) — current
+## Step 0.39 — 🧹 가방 정리 (거래 배지 · 거래소 등록 버튼 제거) — current
+- **가방 셀 `거래` 배지 전면 제거**: `lobbyextras.js` `cellHtml()`에서 `<span class="bd bd-trade">` 렌더링을 삭제(ko/en/ja/tw 공통 · CSS 숨김 아님) → 가방 그리드 안 배지 요소 0개. 장착 `E` 배지(`.bd-e`)·등급 테두리(`t-*`)·선택 골드 하이라이트(`.slot.sel`)는 그대로 유지. 사용하지 않게 된 `.bd-trade` CSS 3줄 삭제.
+- **우측 장비 정보창 `거래소 등록` 버튼 제거**: `renderCompare()`에서 `.cmp-trade`(`data-bag-action="sell"`) 버튼과 `onBagActionClick`의 `sell` 분기를 삭제 → 우측 패널 액션은 `장착하기`/`해제` 하나만. `.cmp-trade` CSS 블록 삭제.
+- **버튼 자리 정돈**: 사라진 37.6px를 스탯 리듬에 분배(`.cmp-cur-in` 30→33 · `.cmp-row` 패딩 3→4.75 · `.cmp-pw` 패딩 4→5 · `.cmp-note` margin-top 4→6 + `min-height: 19px` 2줄 고정 박스(내용은 `<span>` 랩) · `.cmp-actions` padding-top 4→6) → 섹션 간격 6/2/4/6/7.5px, CTA 하단 여백 0, 우 패널 오버플로 0 (EN 2줄 안내문도 19px 안에 수용).
+- **유지**: 상단 우측 `거래소` 버튼(`#bagMarketBtn`) → 골드 거래소 오픈 → `판매 등록` 탭에서 아이템 선택·가격 입력·`판매 등록` 버튼 활성(QA 확인). 거래소 내부 기능·`tradable` 데이터·`market.js`는 무변경.
+- **검증**: 라이브 Playwright QA — 콘솔/페이지/4xx 0 · `backdrop-filter` 0 · 가방 안 `거래` 배지 0 · `거래소 등록` 버튼 0 · 6×6 정사각(47px, 844×390 43.34px) · 3단 비율 27.53% / 50.06% / 22.41% 유지 · 패널 오버플로 0 · EN/JA/TW 한글 0. 신규 AI 이미지 0회.
+- **Cache**: `?v=20270102-bagclean1` (`css/style.css`, `index.html`, 25곳). i18n 키 추가 0(기존 키 잔존, 렌더링만 안 함).
+
+## Step 0.38 — 🎒 가방 3단 개편 (6×6 그리드 · 좌우 축소) (previous)
 - **3단 비율 재조정** (915×412 기준, CSS 실측): 좌 캐릭창 `314 → 242px` (27.53%) · 중 그리드 `350 → 440px` (50.06%) · 우 장비 정보창 `215 → 197px` (22.41%). 패널 간격 8px · 좌우 여백 10px 그대로, 세 패널 모두 `panel154` 장식 프레임(14px) 안쪽에 내용이 들어오도록 패딩 재튜닝(가운데 18/14/15 · 우 16/14/14).
 - **가운데 6×6 그리드**: `repeat(6, 47px)` 정사각 셀(간격 2.8px)로 개편 — 915×412에서 **6열×6행 = 36칸이 스크롤 없이 한 화면에** 들어오고, 기본 용량 48칸은 8행(스크롤 100px), 확장 용량 최대 148칸(25행)까지 자연스럽게 세로 스크롤(가로 오버플로 0px). 셀 `거래` 배지(6.5px·우상단)·장착 `E` 배지(13px·좌상단)·등급 테두리·선택 골드 하이라이트·빈 슬롯 다이아몬드 패턴 유지. 상단 탭 5개(10px) + `보유 N / 용량` 배지 한 줄 유지.
 - **좌 캐릭창**: 9칸 슬롯 40 → 36px(좌·우 열 x=14/192, 4행 간격 56px, 장화 하단 중앙), 라벨 8px, 전신 스탠딩 152×213 → 142×199, 발판·후광 재배치, 상단 `등급 < 이름 > 속성 · Lv · 전투력` 헤더 12.5px로 축소해 겹침·줄바꿈 0. EN 슬롯 라벨 7px(Necklace 등 수용).
 - **우 정보창**: 패딩 14px 기준 내부 169px에 맞춰 여백만 조정(tile·스탯 비교·전투력 바·`장착하기`/`거래소 등록` 버튼 그대로) — 가로 오버플로·내부 줄바꿈 0.
 - **검증**: 라이브 Playwright QA — 콘솔/페이지/4xx 0 · `backdrop-filter` 0 · 915×412·844×390·1280×720 패널 오버플로 0px · 셀 정사각(47×47, 844×390에서 43.34×43.34) · EN/JA/TW 한글 0건 · 탭 전환·셀 선택·장착/해제·거래소 등록(판매 탭 연동)·팀 `< >` 전환·48/148 스크롤 정상. 신규 AI 이미지 0회(`pack544` 그대로).
-- **Cache**: `?v=20270102-bag6x6` (`css/style.css`, `index.html`).
+- **Cache**: `?v=20270102-bag6x6` (`css/style.css`, `index.html`). — Step 0.39에서 `?v=20270102-bagclean1`로 갱신
 
 ## Step 0.37 — Shop 3: 일반 소환권 판매 전면 제거 · 올인원 꿀템 개편 (버프 물약 = 광고 보기) (previous)
 - **일반 소환권 판매 0건**: `영웅 소환권` · `장비 소환권` · `유물 소환권` 상품을 상점 전체(젬 상점 `소환권` 탭 삭제·골드 상점·초보 한정판·스페셜·마일리지)에서 전면 제거. `ticket_hero/gear/relic` 지급 상품 0개, `gacha.js`/`equip.js`의 기존 저장분 소비 로직은 그대로 유지. `SSR/UR 확정권` 판매 0건 유지, **`SR 확정권`(ticket_sr)은 초보 모험가 스타터 팩 · 유키히메 픽업 패키지 보상으로 유지**.

@@ -1,11 +1,11 @@
 /* ═══════════════════════════════════════════════════════════════
    VELDRIN KNIGHTS — STEP 0.18 LOBBY EXTRAS
    • 가방 (Bag) — ② 3단 장착 통합형 (full-screen inventory)
-       LEFT  34% : team hero (5 only, ‹ › switch) standing art + 9 equip slots
-       MID   40% : filter tabs (전체·장비·유물·재료·재화) + 보유 N / 48 +
-                   4×4 square bag grid (48 capacity, scroll, 거래/E badges)
-       RIGHT 26% : live stat comparison (현재 → 장착 후 ATK/DEF/HP · 전투력) +
-                   장착하기 / 해제 + 거래소 등록
+       LEFT  27.5% : team hero (5 only, ‹ › switch) standing art + 9 equip slots
+       MID   50.1% : filter tabs (전체·장비·유물·재료·재화) + 보유 N / 48 +
+                   6×6 square bag grid (36 shown · scroll to 148 capacity, E badge only)
+       RIGHT 22.4% : live stat comparison (현재 → 장착 후 ATK/DEF/HP · 전투력) +
+                   장착하기 / 해제 (listing lives in the market screen itself)
    • Menu (≡) sheets: 공지사항 · 쿠폰 입력 · 고객센터(UID 복사) ·
      확률 정보 · 이용약관 · 개인정보처리방침
    • Coupon VELDRIN2027 → +1,000 gems once, persisted in localStorage
@@ -197,7 +197,6 @@
     return '<button class="slot bag-cell t-' + String(it.rarity).toLowerCase() + (selectedUid === it.uid ? ' sel' : '') + '" type="button" role="listitem" data-uid="' + esc(it.uid) + '" data-rarity="' + it.rarity + '" aria-label="' + esc(nm + ' · ' + it.rarity + ' · ' + eq.partLabel(it.part)) + '" title="' + esc(nm) + '">' +
       '<img class="ico" src="' + esc(it.icon) + '" alt="" draggable="false" decoding="async">' +
       (eqd ? '<span class="bd bd-e" aria-hidden="true">E</span>' : '') +
-      '<span class="bd bd-trade">' + esc(t('equipTradeBadge')) + '</span>' +
     '</button>';
   }
   function emptyCellHtml() { return '<span class="slot empty bag-cell-empty" aria-hidden="true"><i class="dot"></i></span>'; }
@@ -284,7 +283,6 @@
       ? '<img src="' + esc(cur.icon) + '" alt="" draggable="false" decoding="async"><b>' + esc(eq.itemName(cur, lang())) + '</b><i>' + cur.rarity + '</i>'
       : '<span class="cmp-none">' + esc(t('bagCompareNone')) + '</span>';
     const actionLabel = m.action === 'equip' ? t('equipBtnEquip') : t('equipBtnUnequip');
-    const tradeDisabled = it.equippedBy ? ' disabled' : '';
     els.cmpBody.innerHTML =
       '<div class="cmp-head">' +
         '<div class="slot cmp-tile t-' + String(it.rarity).toLowerCase() + '">' +
@@ -309,10 +307,9 @@
         '<span>' + esc(t('rosterPower')) + '</span>' +
         '<div class="cmp-pw-v"><span class="was">' + fmtNum(m.before.power) + '</span><i>→</i><b>' + fmtNum(m.after.power) + '</b><em class="' + deltaCls(m.delta.power) + '">' + signed(m.delta.power) + '</em></div>' +
       '</div>' +
-      '<div class="cmp-note">' + note + '</div>' +
+      '<div class="cmp-note"><span>' + note + '</span></div>' +
       '<div class="cmp-actions">' +
         '<button class="cmp-cta cta" type="button" data-bag-action="' + m.action + '" data-uid="' + esc(it.uid) + '"><span>' + esc(actionLabel) + '</span></button>' +
-        '<button class="cmp-trade btn167" type="button" data-bag-action="sell" data-uid="' + esc(it.uid) + '"' + tradeDisabled + '><span>' + esc(t('bagListBtn')) + '</span></button>' +
       '</div>';
   }
 
@@ -419,14 +416,6 @@
       const res = eq.unequip(uid);
       if (res.ok) { sfxConfirm(); toast(t('equipUnequipDone', { name: eq.itemName(item, lang()) })); }
       paintBag();
-    } else if (action === 'sell') {
-      if (item.equippedBy) { sfxBlocked(); return; }
-      sfxClick();
-      const sellUid = uid;
-      closeModal('modalBag');
-      setTimeout(function () {
-        if (global.VeldrinMarket && typeof global.VeldrinMarket.open === 'function') global.VeldrinMarket.open('sell', sellUid);
-      }, 80);
     }
   }
 
