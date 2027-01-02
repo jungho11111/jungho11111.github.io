@@ -223,8 +223,8 @@
   </style>
 
   <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
-  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-chatright1" onload="this.onload=null;this.rel='stylesheet';">
-  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-chatright1"></noscript>
+  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-battle1" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-battle1"></noscript>
 </head>
 <body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
@@ -1337,6 +1337,89 @@
       </div>
     </section>
 
+    <!-- ══════════ STEP 0.24 · ADVENTURE STAGE 1-1 · 5-HERO REAL-TIME COMBAT ══════════ -->
+    <section class="battle-view" id="battleView" role="region" aria-labelledby="battleTitle" aria-hidden="true" inert>
+      <div class="battle-bg" aria-hidden="true"></div>
+      <div class="battle-shade" aria-hidden="true"></div>
+
+      <div class="battle-stage" id="battleStage">
+        <div class="battle-field" id="battleField">
+          <div class="battle-ground" aria-hidden="true"></div>
+          <div class="battle-side battle-allies" id="battleAllies"></div>
+          <div class="battle-side battle-enemies" id="battleEnemies"></div>
+          <div class="battle-popups" id="battlePopups" aria-hidden="true"></div>
+        </div>
+        <canvas class="battle-fx" id="battleFx" aria-hidden="true"></canvas>
+        <div class="battle-dim" id="battleDim" aria-hidden="true"></div>
+      </div>
+
+      <header class="battle-hud">
+        <button class="battle-exit" id="battleBack" type="button" aria-label="전투 나가기" data-i18n-aria="battleBackAria">
+          <img class="battle-exit-ico" src="assets/ui/pack544/ico_back.webp" alt="" width="192" height="192" draggable="false" decoding="async">
+          <span data-i18n="rosterBack">로비</span>
+        </button>
+        <div class="battle-titlewrap">
+          <h1 class="battle-title" id="battleTitle">STAGE <span id="battleStageNo">1-1</span></h1>
+          <div class="battle-wavebox">
+            <span class="battle-wave-label" id="battleWaveLabel">WAVE 1/3</span>
+            <span class="battle-wave-dots" id="battleWaveDots" aria-hidden="true"><i class="is-on"></i><i></i><i></i></span>
+          </div>
+        </div>
+        <div class="battle-bossbar" id="battleBossBar" hidden>
+          <span class="battle-boss-tag" data-i18n="battleBoss">BOSS</span>
+          <div class="battle-boss-info">
+            <span class="battle-boss-name" id="battleBossName"></span>
+            <span class="battle-boss-track"><span class="battle-boss-fill" id="battleBossFill"></span></span>
+          </div>
+        </div>
+        <div class="battle-hud-tools">
+          <button class="battle-tool" id="battleSpeed" type="button" aria-label="전투 배속 전환" data-i18n-aria="battleSpeedAria"><span id="battleSpeedText">1×</span></button>
+          <button class="battle-tool battle-tool-auto" id="battleAuto" type="button" aria-label="자동 전투 전환" data-i18n-aria="battleAutoAria" aria-pressed="false"><span id="battleAutoText" data-i18n="battleManual">수동</span></button>
+        </div>
+      </header>
+
+      <div class="battle-banner" id="battleBanner" aria-hidden="true"><span class="battle-banner-text" id="battleBannerText"></span></div>
+      <div class="battle-skillbanner" id="battleSkillBanner" aria-hidden="true">
+        <span class="bsb-kicker" id="battleSkillBannerHero"></span>
+        <span class="bsb-name" id="battleSkillBannerName"></span>
+      </div>
+
+      <footer class="battle-skillbar" id="battleSkillbar">
+        <div class="battle-roster" id="battleRoster" role="group" aria-label="영웅 선택" data-i18n-aria="battleRosterAria"></div>
+        <div class="battle-skills" id="battleSkills" role="group" aria-label="스킬" data-i18n-aria="battleSkillsAria">
+          <button class="bskill" id="battleSkill1" type="button" data-skill="1">
+            <span class="bskill-medal"><img class="bskill-ico" id="battleSkill1Ico" src="" alt="" draggable="false" decoding="async"><span class="bskill-sweep" id="battleSkill1Sweep" aria-hidden="true"></span><span class="bskill-cd" id="battleSkill1Cd" aria-hidden="true"></span></span>
+            <span class="bskill-text"><b class="bskill-tag">SKILL 1</b><span class="bskill-name" id="battleSkill1Name"></span></span>
+          </button>
+          <button class="bskill" id="battleSkill2" type="button" data-skill="2">
+            <span class="bskill-medal"><img class="bskill-ico" id="battleSkill2Ico" src="" alt="" draggable="false" decoding="async"><span class="bskill-sweep" id="battleSkill2Sweep" aria-hidden="true"></span><span class="bskill-cd" id="battleSkill2Cd" aria-hidden="true"></span></span>
+            <span class="bskill-text"><b class="bskill-tag">SKILL 2</b><span class="bskill-name" id="battleSkill2Name"></span></span>
+          </button>
+        </div>
+      </footer>
+
+      <div class="battle-result" id="battleResult" hidden>
+        <div class="battle-result-panel" role="dialog" aria-modal="true" aria-labelledby="battleResultTitle">
+          <span class="panel-crest battle-result-crest" aria-hidden="true"></span>
+          <p class="battle-result-kicker" id="battleResultKicker"></p>
+          <h2 class="battle-result-title" id="battleResultTitle"></h2>
+          <div class="battle-result-stars" id="battleResultStars" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2.4l2.9 6.2 6.8.8-5 4.6 1.3 6.8L12 17.5 6 20.8l1.3-6.8-5-4.6 6.8-.8z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 2.4l2.9 6.2 6.8.8-5 4.6 1.3 6.8L12 17.5 6 20.8l1.3-6.8-5-4.6 6.8-.8z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 2.4l2.9 6.2 6.8.8-5 4.6 1.3 6.8L12 17.5 6 20.8l1.3-6.8-5-4.6 6.8-.8z"/></svg>
+          </div>
+          <div class="battle-result-rewards" id="battleResultRewards">
+            <span class="battle-reward"><img src="assets/ui/ico_gold.webp" alt="" width="192" height="192" draggable="false" decoding="async"><b id="battleRewardGoldText">+800</b><span data-i18n="battleGold">골드</span></span>
+            <span class="battle-reward"><img src="assets/ui/ico_gem.webp" alt="" width="192" height="192" draggable="false" decoding="async"><b id="battleRewardGemText">+50</b><span data-i18n="battleGems">젬</span></span>
+          </div>
+          <div class="battle-result-actions">
+            <button class="battle-btn battle-btn-gold" id="battleToLobby" type="button"><span data-i18n="battleToLobby">로비로</span></button>
+            <button class="battle-btn battle-btn-ghost" id="battleRetry" type="button"><span id="battleRetryText" data-i18n="battleRetry">다시 하기</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ══════════ STEP 0.16 · BATTLE FORMATION (3×3 free placement + 대형 강화) ══════════ -->
     <section class="formation-view" id="formationView" role="region" aria-labelledby="formationTitle" aria-hidden="true" inert>
       <div class="formation-bg" aria-hidden="true"></div>
@@ -2304,25 +2387,26 @@
   </div>
 </div>
 
-<script src="js/splash.js?v=20270102-chatright1" defer></script>
-<script src="js/i18n.js?v=20270102-chatright1" defer></script>
-<script src="js/audio.js?v=20270102-chatright1" defer></script>
-<script src="js/fx.js?v=20270102-chatright1" defer></script>
-<script src="js/heroes_data.js?v=20270102-chatright1" defer></script>
-<script src="js/skills_data.js?v=20270102-chatright1" defer></script>
-<script src="js/heroes.js?v=20270102-chatright1" defer></script>
-<script src="js/equip.js?v=20270102-chatright1" defer></script>
-<script src="js/market.js?v=20270102-chatright1" defer></script>
-<script src="js/showcase.js?v=20270102-chatright1" defer></script>
-<script src="js/lobby-fx.js?v=20270102-chatright1" defer></script>
-<script src="js/lobby.js?v=20270102-chatright1" defer></script>
-<script src="js/roster.js?v=20270102-chatright1" defer></script>
-<script src="js/codex.js?v=20270102-chatright1" defer></script>
-<script src="js/gacha.js?v=20270102-chatright1" defer></script>
-<script src="js/fusion.js?v=20270102-chatright1" defer></script>
-<script src="js/lobbyextras.js?v=20270102-chatright1" defer></script>
-<script src="js/lobbychat.js?v=20270102-chatright1" defer></script>
-<script src="js/formation.js?v=20270102-chatright1" defer></script>
-<script src="js/app.js?v=20270102-chatright1" defer></script>
+<script src="js/splash.js?v=20270102-battle1" defer></script>
+<script src="js/i18n.js?v=20270102-battle1" defer></script>
+<script src="js/audio.js?v=20270102-battle1" defer></script>
+<script src="js/fx.js?v=20270102-battle1" defer></script>
+<script src="js/heroes_data.js?v=20270102-battle1" defer></script>
+<script src="js/skills_data.js?v=20270102-battle1" defer></script>
+<script src="js/heroes.js?v=20270102-battle1" defer></script>
+<script src="js/equip.js?v=20270102-battle1" defer></script>
+<script src="js/market.js?v=20270102-battle1" defer></script>
+<script src="js/showcase.js?v=20270102-battle1" defer></script>
+<script src="js/lobby-fx.js?v=20270102-battle1" defer></script>
+<script src="js/lobby.js?v=20270102-battle1" defer></script>
+<script src="js/roster.js?v=20270102-battle1" defer></script>
+<script src="js/codex.js?v=20270102-battle1" defer></script>
+<script src="js/gacha.js?v=20270102-battle1" defer></script>
+<script src="js/fusion.js?v=20270102-battle1" defer></script>
+<script src="js/lobbyextras.js?v=20270102-battle1" defer></script>
+<script src="js/lobbychat.js?v=20270102-battle1" defer></script>
+<script src="js/formation.js?v=20270102-battle1" defer></script>
+<script src="js/battle.js?v=20270102-battle1" defer></script>
+<script src="js/app.js?v=20270102-battle1" defer></script>
 </body>
 </html>

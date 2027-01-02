@@ -571,8 +571,12 @@
       else openNotice('chat');
     });
 
-    // adventure
-    els.btnAdventure.addEventListener('click', function () { sfxClick(); openNotice('adventure'); });
+    // adventure — Step 0.24: STAGE 1-1 real-time 5-hero combat
+    els.btnAdventure.addEventListener('click', function () {
+      sfxClick();
+      if (global.VeldrinBattle && typeof global.VeldrinBattle.open === 'function') global.VeldrinBattle.open();
+      else openNotice('adventure');
+    });
 
     // top-right
     els.lobbyBtnMail.addEventListener('click', function () { sfxClick(); openNotice('mail'); });
