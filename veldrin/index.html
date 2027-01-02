@@ -223,8 +223,8 @@
   </style>
 
   <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
-  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-battle7" onload="this.onload=null;this.rel='stylesheet';">
-  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-battle7"></noscript>
+  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-shop1" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-shop1"></noscript>
 </head>
 <body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
@@ -1888,6 +1888,43 @@
       </div>
     </div>
 
+    <!-- ══════════ STEP 0.32 · SHOP (① 정석 클래식 탭 상점 — 거래소와 통일) ══════════ -->
+    <div class="modal-layer gm-style shop-modal" id="modalShop" role="dialog" aria-modal="true" aria-labelledby="shopTitle" hidden>
+      <div class="shop-bg" data-shop-close><img src="assets/bg/lobby_winter.webp" alt="" draggable="false" decoding="async"></div>
+      <div class="shop-panel" id="shopPanel" role="document">
+        <header class="shop-top">
+          <button class="shop-back" id="shopBack" type="button" data-shop-close aria-label="로비로 돌아가기" data-i18n-aria="shopBackAria"></button>
+          <span class="shop-back-l" data-i18n="shopBack">로비</span>
+          <span class="shop-vsep" aria-hidden="true"></span>
+          <div class="shop-brand">
+            <span class="shop-kicker">VELDRIN SHOP</span>
+            <h1 class="shop-title" id="shopTitle" data-i18n="shopTitle">상점</h1>
+          </div>
+          <p class="shop-sub" data-i18n="shopSub">매일 바뀌는 특가 · 한정 패키지 · 재화</p>
+          <div class="shop-res">
+            <span class="shop-pill p-gold"><img src="assets/ui/pack544/ico_gold.webp" alt="" draggable="false" decoding="async"><em data-i18n="lobbyGold">골드</em><b id="shopGold">12,500</b></span>
+            <span class="shop-pill p-gem"><img src="assets/ui/pack544/ico_gem.webp" alt="" draggable="false" decoding="async"><em data-i18n="lobbyGems">젬</em><b id="shopGems">18,000</b></span>
+            <span class="shop-pill p-en"><img src="assets/ui/ico_energy.webp" alt="" draggable="false" decoding="async"><em data-i18n="lobbyEnergy">에너지</em><b id="shopEnergy">120/120</b></span>
+            <button class="shop-close" id="shopClose" type="button" data-shop-close aria-label="닫기" data-i18n-aria="close"></button>
+          </div>
+        </header>
+        <div class="shop-body">
+          <aside class="shop-rail">
+            <p class="shop-rail-t" data-i18n="shopCatTitle">카테고리</p>
+            <div class="shop-cats" id="shopCats" role="tablist" aria-label="카테고리" data-i18n-aria="shopCatTitle"></div>
+            <div class="shop-rail-note" id="shopRailNote">
+              <p data-i18n="shopRailNote1">매일 05:00 갱신</p>
+              <p data-i18n="shopRailNote2">골드 · 젬 전용</p>
+            </div>
+          </aside>
+          <main class="shop-main">
+            <section class="shop-banner" id="shopBanner" aria-label="특가 패키지"></section>
+            <div class="shop-grid" id="shopGrid"></div>
+          </main>
+        </div>
+      </div>
+    </div>
+
     <!-- ══════════ STEP 0.17 · MENU SHEETS (공지사항 · 쿠폰 · 고객센터 · 약관) ══════════ -->
     <div class="modal-layer gm-style" id="modalMenuSheet" role="dialog" aria-modal="true" aria-labelledby="menuSheetTitle" hidden>
       <div class="scrim-blur" data-close-scrim></div>
@@ -2445,18 +2482,19 @@
 </div>
 
 <script src="js/splash.js?v=20270102-battle5" defer></script>
-<script src="js/i18n.js?v=20270102-market-snow" defer></script>
+<script src="js/i18n.js?v=20270102-shop1" defer></script>
 <script src="js/audio.js?v=20270102-battle5" defer></script>
 <script src="js/fx.js?v=20270102-battle5" defer></script>
 <script src="js/heroes_data.js?v=20270102-battle5" defer></script>
 <script src="js/skills_data.js?v=20270102-battle7" defer></script>
-<script src="js/heroes.js?v=20270102-battle5" defer></script>
+<script src="js/heroes.js?v=20270102-shop1" defer></script>
 <script src="js/skill-enhance.js?v=20270102-battle5" defer></script>
 <script src="js/equip.js?v=20270102-battle5" defer></script>
 <script src="js/market.js?v=20270102-market-snow" defer></script>
+<script src="js/shop.js?v=20270102-shop1" defer></script>
 <script src="js/showcase.js?v=20270102-battle5" defer></script>
 <script src="js/lobby-fx.js?v=20270102-battle5" defer></script>
-<script src="js/lobby.js?v=20270102-battle5" defer></script>
+<script src="js/lobby.js?v=20270102-shop1" defer></script>
 <script src="js/roster.js?v=20270102-battle5" defer></script>
 <script src="js/codex.js?v=20270102-battle5" defer></script>
 <script src="js/gacha.js?v=20270102-battle5" defer></script>

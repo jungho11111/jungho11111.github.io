@@ -470,6 +470,21 @@
     return true;
   }
 
+  /* ── energy refill (Shop 에너지 충전 — caps at max) ──────────── */
+  function addEnergy(n) {
+    n = Math.round(Number(n) || 0);
+    tickEnergy();
+    const e = state.energy;
+    const before = e.value;
+    if (n > 0) {
+      e.value = Math.min(e.max, e.value + n);
+      e.updatedAt = Date.now();
+      save();
+      if (e.value !== before) emit('resources', { energy: e.value, delta: e.value - before });
+    }
+    return { value: e.value, max: e.max, added: e.value - before, full: e.value >= e.max };
+  }
+
   // Bring the energy value up to date with elapsed regeneration.
   function tickEnergy(now) {
     now = now || Date.now();
@@ -1354,6 +1369,7 @@
     spendGems: spendGems,
     addGold: addGold,
     spendGold: spendGold,
+    addEnergy: addEnergy,
     tickEnergy: tickEnergy,
     formatEnergyTimer: formatEnergyTimer,
     resetAll: resetAll,

@@ -540,7 +540,8 @@
     });
     els.navShop.addEventListener('click', function () {
       sfxClick();
-      if (global.VeldrinMarket && typeof global.VeldrinMarket.open === 'function') global.VeldrinMarket.open('buy');
+      if (global.VeldrinShop && typeof global.VeldrinShop.open === 'function') global.VeldrinShop.open('featured');
+      else if (global.VeldrinMarket && typeof global.VeldrinMarket.open === 'function') global.VeldrinMarket.open('buy');
       else openNotice('shop');
     });
     els.navGuild.addEventListener('click', function () { sfxClick(); openNotice('guild'); });
@@ -671,6 +672,7 @@
     if (global.VeldrinFormation && global.VeldrinFormation.isOpen && typeof global.VeldrinFormation.close === 'function') global.VeldrinFormation.close(true);
     if (global.VeldrinRoster && typeof global.VeldrinRoster.close === 'function') global.VeldrinRoster.close(true);
     if (global.VeldrinGacha && global.VeldrinGacha.isOpen && typeof global.VeldrinGacha.close === 'function') global.VeldrinGacha.close(true);
+    if (global.VeldrinShop && global.VeldrinShop.isOpen && typeof global.VeldrinShop.close === 'function') global.VeldrinShop.close(true);
     clearInterval(energyTimer);
     energyTimer = 0;
     try { if (LobbyFX) LobbyFX.stop(); } catch (e) { /* ignore */ }
