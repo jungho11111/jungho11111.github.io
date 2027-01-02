@@ -715,10 +715,10 @@
   /* ── UR / SSR dramatic reveal splash ──────────────────────────── */
   function splashArt(heroId) {
     const hero = H.getHero(heroId);
-    if (heroId === PICKUP_HERO) {
-      const st = H.standingArt ? H.standingArt(PICKUP_HERO) : null;
-      if (st) return { kind: 'standing', src: st };
-    }
+    // Every UR / SSR reveal uses the transparent full-body standing cutout
+    // (STANDING_ART / getHeroStandingArt in js/heroes.js — live for all 51/51).
+    const st = H.standingArt ? H.standingArt(heroId) : null;
+    if (st) return { kind: 'standing', src: st };
     if (hero && hero.illust) return { kind: 'illust', src: hero.illust };
     return { kind: 'card', src: (H.fullPortraitSrc && H.fullPortraitSrc(heroId)) || (hero && hero.cardArtSrc) || '' };
   }
