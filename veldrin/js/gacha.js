@@ -88,6 +88,9 @@
     } catch (e) { /* ignore */ }
   }
   function sfxClick() { try { Audio.click(); } catch (e) { /* ignore */ } buzz(16); }
+  function sfxSelect() { try { Audio.select(); } catch (e) { /* ignore */ } buzz(14); }
+  function sfxConfirm() { try { Audio.confirm(); } catch (e) { /* ignore */ } buzz(20); }
+  function sfxBack() { try { Audio.back(); } catch (e) { /* ignore */ } buzz(14); }
   function sfxChime() { try { Audio.chime(); } catch (e) { /* ignore */ } buzz(20); }
   function toast(msg) {
     try { if (global.__veldrin && typeof global.__veldrin.toast === 'function') global.__veldrin.toast(msg); } catch (e) { /* ignore */ }
@@ -1026,7 +1029,7 @@
   }
   function onConfirm() {
     if (!seq) return;
-    sfxClick();
+    sfxConfirm();
     endSequence();
     paintAll();
   }
@@ -1183,7 +1186,7 @@
   function refill() {
     H.addGems(REFILL);
     paintGems();
-    sfxChime();
+    sfxConfirm();
     toast(t('gachaRefillDone'));
   }
 
@@ -1192,19 +1195,19 @@
     if (bound) return;
     bound = true;
 
-    els.back.addEventListener('click', function () { sfxClick(); close(); });
+    els.back.addEventListener('click', function () { sfxBack(); close(); });
     els.ratesBtn.addEventListener('click', openRates);
     els.historyBtn.addEventListener('click', openHistory);
     els.refill.addEventListener('click', refill);
 
-    els.tabPickup.addEventListener('click', function () { sfxClick(); setBanner('pickup'); });
-    els.tabStandard.addEventListener('click', function () { sfxClick(); setBanner('standard'); });
-    els.tabGear.addEventListener('click', function () { sfxClick(); setBanner('relic'); });
+    els.tabPickup.addEventListener('click', function () { sfxSelect(); setBanner('pickup'); });
+    els.tabStandard.addEventListener('click', function () { sfxSelect(); setBanner('standard'); });
+    els.tabGear.addEventListener('click', function () { sfxSelect(); setBanner('relic'); });
     if (els.relicGoldAdd) els.relicGoldAdd.addEventListener('click', function () {
       sfxClick();
       if (global.VeldrinEquip && typeof global.VeldrinEquip.refillGold === 'function') global.VeldrinEquip.refillGold();
       paintGems();
-      sfxChime();
+      sfxConfirm();
       toast(t('gachaRelicRefillDone'));
     });
 
@@ -1222,7 +1225,7 @@
         const modalOpen = !!(global.__veldrin && global.__veldrin.modal);
         if (modalOpen) return; // app.js closes the modal
         e.preventDefault();
-        if (seq) onSkip(); else { sfxClick(); close(); }
+        if (seq) onSkip(); else { sfxBack(); close(); }
       } else if ((e.key === 'Enter' || e.key === ' ') && seq && document.activeElement === els.splash) {
         e.preventDefault();
         advanceSplash();

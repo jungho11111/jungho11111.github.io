@@ -22,6 +22,8 @@
   const COL_KEY = ['formationColBack', 'formationColMid', 'formationColFront'];
   // default placement for slots 0..4 (row*3 + col): back 1 (유키히메), mid 2, front 2
   const DEFAULT_POS = [3, 2, 8, 1, 7];
+  // 자동 편성 balanced 3×3 layout: Back 1 (center, leader) · Mid 2 (top/bottom) · Front 2 (top/bottom)
+  const AUTO_POS = [3, 2, 8, 1, 7];
 
   let bound = false;
   let isOpen = false;
@@ -49,7 +51,33 @@
     } catch (e) { /* ignore */ }
   }
   function sfxClick() { try { Audio.click(); } catch (e) { /* ignore */ } buzz(16); }
+  function sfxSelect() { try { Audio.select(); } catch (e) { /* ignore */ } buzz(14); }
+  function sfxConfirm() { try { Audio.confirm(); } catch (e) { /* ignore */ } buzz(20); }
+  function sfxBack() { try { Audio.back(); } catch (e) { /* ignore */ } buzz(14); }
+  function sfxUpgrade() { try { Audio.upgrade(); } catch (e) { /* ignore */ } buzz(24); }
   function sfxChime() { try { Audio.chime(); } catch (e) { /* ignore */ } buzz(20); }
+
+  /* ── 자동 편성: rewrite the 3×3 grid from the current team with a
+     balanced Back 1 · Mid 2 · Front 2 layout (team order = power order). */
+  function autoArrange() {
+    const slots = H.getTeamSlots();
+    const grid = new Array(9).fill(null);
+    const used = {};
+    for (let s = 0; s < slots.length; s++) {
+      const id = slots[s];
+      if (!id || !H.getHero(id) || used[id]) continue;
+      let target = AUTO_POS[s];
+      if (target == null || grid[target] != null) target = grid.indexOf(null);
+      if (target < 0) break;
+      grid[target] = id; used[id] = true;
+    }
+    state.grid = grid;
+    saveState();
+    selectedHero = null; selectedTile = -1;
+    if (isOpen) renderAll();
+    H.notifyFormation();
+    return grid.slice();
+  }
   function toast(msg) {
     try { if (global.__veldrin && typeof global.__veldrin.toast === 'function') global.__veldrin.toast(msg); } catch (e) { /* ignore */ }
   }
@@ -249,7 +277,7 @@
     state.grid[targetIdx] = heroId;
     saveState();
     selectedHero = null; selectedTile = -1;
-    sfxChime();
+    sfxConfirm();
     const name = heroName(heroId);
     toast(fmt(t(occupant ? 'formationSwapped' : 'formationPlaced'), { name: name, pos: tilePosText(targetIdx) }));
     renderAll();
@@ -262,7 +290,7 @@
     state.grid[b] = ha || null;
     saveState();
     selectedTile = -1;
-    sfxChime();
+    sfxConfirm();
     const moved = hb || ha;
     toast(fmt(t('formationPlaced'), { name: heroName(moved), pos: tilePosText(hb ? a : b) }));
     renderAll();
@@ -276,12 +304,12 @@
     }
     if (!state.grid[index]) { sfxClick(); return; }
     selectedTile = index;
-    sfxClick();
+    sfxSelect();
     renderAll();
   }
   function onHeroClick(id) {
     if (!H.getHero(id)) return;
-    sfxClick();
+    sfxSelect();
     selectedHero = (selectedHero === id) ? null : id;
     selectedTile = -1;
     renderAll();
@@ -301,7 +329,7 @@
     saveState();
     localBusy = false;
     H.notifyFormation();
-    sfxChime();
+    sfxUpgrade();
     toast(fmt(t('formationUpgraded'), { stat: t(TRACK_KEY[track]), lv: cur + 1, pct: cur * PER_LV }));
     renderAll();
   }
@@ -356,7 +384,7 @@
     try { if (global.__veldrin && typeof global.__veldrin.syncMotion === 'function') global.__veldrin.syncMotion(); } catch (e) { /* ignore */ }
     if (!immediate) {
       try {
-        const nav = rosterOpen ? $('rosterFormationBtn') : $('btnFormation');
+        const nav = rosterOpen ? $('rosterBattleBtn') : $('btnFormation');
         if (nav) nav.focus({ preventScroll: true });
       } catch (e) { /* ignore */ }
     }
@@ -389,7 +417,7 @@
     };
     if (!els.view) return;
 
-    if (els.back) els.back.addEventListener('click', function () { sfxClick(); close(); });
+    if (els.back) els.back.addEventListener('click', function () { sfxBack(); close(); });
     if (els.grid) els.grid.addEventListener('click', function (e) {
       const tile = e.target.closest ? e.target.closest('.form-tile') : null;
       if (!tile) return;
@@ -416,7 +444,7 @@
       if (!isOpen) return;
       if (e.key === 'Escape') {
         e.preventDefault();
-        sfxClick();
+        sfxBack();
         close();
       }
     });
@@ -463,7 +491,8 @@
     powerMultiplier: powerMultiplier,
     powerBonusPct: powerBonusPct,
     placeHero: placeHero,
-    swapTiles: swapTiles
+    swapTiles: swapTiles,
+    autoArrange: autoArrange
   };
 
   if (document.readyState === 'loading') {

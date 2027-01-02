@@ -58,6 +58,9 @@
     } catch (e) { /* ignore */ }
   }
   function sfxClick() { try { Audio.click(); } catch (e) { /* ignore */ } buzz(16); }
+  function sfxSelect() { try { Audio.select(); } catch (e) { /* ignore */ } buzz(14); }
+  function sfxConfirm() { try { Audio.confirm(); } catch (e) { /* ignore */ } buzz(20); }
+  function sfxBack() { try { Audio.back(); } catch (e) { /* ignore */ } buzz(14); }
 
   function elArt(element) { return EL_ART[element] || EL_ART.light; }
   function starsHtml(n) {
@@ -185,7 +188,7 @@
       els.modalTeamBtn.hidden = locked;
       els.modalTeamBtn.setAttribute('data-hero', id);
     }
-    sfxClick();
+    sfxSelect();
     try {
       if (global.__veldrin && typeof global.__veldrin.showModal === 'function') global.__veldrin.showModal('modalCodexHero');
     } catch (e) { /* ignore */ }
@@ -274,7 +277,7 @@
     };
     if (!els.view) return;
 
-    els.back.addEventListener('click', function () { sfxClick(); close(); });
+    els.back.addEventListener('click', function () { sfxBack(); close(); });
 
     els.tabs.addEventListener('click', function (e) {
       const btn = e.target.closest ? e.target.closest('.ctab') : null;
@@ -321,7 +324,7 @@
       els.modal.addEventListener('click', function (e) {
         const closer = e.target.closest ? e.target.closest('[data-close], [data-close-scrim]') : null;
         if (!closer) return;
-        sfxClick();
+        sfxBack();
         try { if (global.__veldrin && typeof global.__veldrin.hideModal === 'function') global.__veldrin.hideModal('modalCodexHero'); } catch (err) { /* ignore */ }
       });
     }
@@ -332,7 +335,7 @@
         const id = modalHeroId;
         const hero = H.getHero(id);
         if (!hero || !hero.owned) return;
-        sfxClick();
+        sfxConfirm();
         try { if (global.__veldrin && typeof global.__veldrin.hideModal === 'function') global.__veldrin.hideModal('modalCodexHero'); } catch (err) { /* ignore */ }
         close(true);
         if (global.VeldrinRoster && typeof global.VeldrinRoster.openWithHero === 'function') global.VeldrinRoster.openWithHero(id);
@@ -344,7 +347,7 @@
       if (!isOpen) return;
       if (e.key === 'Escape' && !(global.__veldrin && global.__veldrin.modal)) {
         e.preventDefault();
-        sfxClick();
+        sfxBack();
         close();
       }
     });

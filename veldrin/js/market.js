@@ -37,6 +37,9 @@
     } catch (e) { /* ignore */ }
   }
   function sfxClick() { try { Audio.click(); } catch (e) { /* ignore */ } bz(16); }
+  function sfxSelect() { try { Audio.select(); } catch (e) { /* ignore */ } bz(14); }
+  function sfxConfirm() { try { Audio.confirm(); } catch (e) { /* ignore */ } bz(20); }
+  function sfxBack() { try { Audio.back(); } catch (e) { /* ignore */ } bz(14); }
   function sfxChime() { try { Audio.chime(); } catch (e) { /* ignore */ } bz(20); }
   function sfxBlocked() { try { Audio.blocked(); } catch (e) { /* ignore */ } bz(24); }
   function toast(msg) {
@@ -178,7 +181,7 @@
       paintResult();
       return;
     }
-    sfxChime();
+    sfxConfirm();
     resultKey = 'marketBuyDone'; resultVars = { name: E.itemName(res.item, lang()) };
     toast(t(resultKey, resultVars));
     paintAll();
@@ -198,7 +201,7 @@
     const nm = E.itemName(res.listing.item, lang());
     pickedUid = null;
     if (els.priceInput) els.priceInput.value = '';
-    sfxChime();
+    sfxConfirm();
     resultKey = 'marketListDone'; resultVars = { name: nm, n: fmtNum(price) };
     toast(t(resultKey, resultVars));
     paintAll();
@@ -206,14 +209,14 @@
   function cancel(id) {
     const res = E.cancelListing(id);
     if (!res.ok) return;
-    sfxClick();
+    sfxBack();
     resultKey = 'marketRemoved'; resultVars = null;
     toast(t(resultKey));
     paintAll();
   }
   function refill() {
     E.refillGold();
-    sfxChime();
+    sfxConfirm();
     toast(t('gachaRelicRefillDone'));
     paintGold();
   }
@@ -250,7 +253,7 @@
     if (els.sellItems) els.sellItems.addEventListener('click', function (e) {
       const b = e.target.closest ? e.target.closest('[data-pick]') : null;
       if (!b) return;
-      sfxClick();
+      sfxSelect();
       pickedUid = b.getAttribute('data-pick');
       resultKey = ''; resultVars = null;
       paintSellPickGrid(); paintSellPicked(); paintResult();

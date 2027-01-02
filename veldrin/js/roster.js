@@ -71,6 +71,10 @@
     } catch (e) { /* ignore */ }
   }
   function sfxClick() { try { Audio.click(); } catch (e) { /* ignore */ } buzz(16); }
+  function sfxSelect() { try { Audio.select(); } catch (e) { /* ignore */ } buzz(14); }
+  function sfxConfirm() { try { Audio.confirm(); } catch (e) { /* ignore */ } buzz(20); }
+  function sfxBack() { try { Audio.back(); } catch (e) { /* ignore */ } buzz(14); }
+  function sfxUpgrade() { try { Audio.upgrade(); } catch (e) { /* ignore */ } buzz(24); }
   function sfxChime() { try { Audio.chime(); } catch (e) { /* ignore */ } buzz(20); }
   function toast(msg) {
     try { if (global.__veldrin && typeof global.__veldrin.toast === 'function') global.__veldrin.toast(msg); } catch (e) { /* ignore */ }
@@ -292,6 +296,8 @@
     paintHint();
   }
   function paintHint() {
+    // bottom-left hint sentence was retired in the clean dock pass
+    if (!els.dockHint) return;
     let key = 'rosterSelectHint';
     if (selectedHero) key = 'rosterAssignHint';
     else if (armedSlot >= 0) key = 'rosterPickHint';
@@ -354,7 +360,7 @@
     fitSkillText(els.detailSkills);
     closeEquipPick();
     renderDetailEquip(heroId);
-    sfxClick();
+    sfxSelect();
     try {
       if (global.__veldrin && typeof global.__veldrin.showModal === 'function') global.__veldrin.showModal('modalHeroDetail');
     } catch (e) { /* ignore */ }
@@ -445,7 +451,7 @@
     }
     els.equipPickList.innerHTML = html;
     els.equipPick.hidden = false;
-    sfxClick();
+    sfxSelect();
   }
   function onEquipPickClick(e) {
     const E = global.VeldrinEquip;
@@ -456,7 +462,7 @@
       const item = E.getItem(uid);
       const res = E.unequip(uid);
       closeEquipPick();
-      if (res.ok && item) { sfxClick(); toast(fmt(t('equipUnequipDone'), { name: E.itemName(item, lang()) })); }
+      if (res.ok && item) { sfxConfirm(); toast(fmt(t('equipUnequipDone'), { name: E.itemName(item, lang()) })); }
       return;
     }
     const eqb = e.target.closest ? e.target.closest('[data-eq-equip]') : null;
@@ -464,7 +470,7 @@
       const uid = eqb.getAttribute('data-eq-equip');
       const item = E.getItem(uid);
       const res = E.equip(uid, detailHeroId, pickSlot);
-      if (res.ok && item) { closeEquipPick(); sfxClick(); toast(fmt(t('equipEquipDone'), { name: E.itemName(item, lang()) })); }
+      if (res.ok && item) { closeEquipPick(); sfxConfirm(); toast(fmt(t('equipEquipDone'), { name: E.itemName(item, lang()) })); }
     }
   }
   function updateI18nFields() {
@@ -490,7 +496,7 @@
       return;
     }
     const name = H.shortName(heroId, lang());
-    sfxChime();
+    sfxConfirm();
     toast(fmt(t(slotIndex === 0 ? 'rosterLeaderPlaced' : 'rosterPlaced'), { name: name, slot: SLOT_LABEL[slotIndex] }));
     selectedHero = null; armedSlot = -1;
     renderAll();
@@ -498,16 +504,46 @@
   function onHeroPick(id) {
     if (!H.getHero(id)) return;
     if (armedSlot >= 0) { assign(id, armedSlot); return; }
-    sfxClick();
+    sfxSelect();
     selectedHero = (selectedHero === id) ? null : id;
     renderGrid(); renderDock();
   }
   function onSlotClick(index) {
     if (index < 0 || index >= H.TEAM_SIZE) return;
     if (selectedHero) { assign(selectedHero, index); return; }
-    sfxClick();
+    sfxSelect();
     armedSlot = (armedSlot === index) ? -1 : index;
     renderGrid(); renderDock();
+  }
+
+  /* ── 자동 편성: top 5 highest-power heroes (live equip bonus included) →
+     balanced Back 1 · Mid 2 · Front 2 formation, Lobby slot 1 + Roster +
+     Formation + Combat Power updated live. */
+  function autoFormation() {
+    const ids = H.getOwnedIds();
+    if (!ids.length) return;
+    const order = {};
+    ids.forEach(function (id, i) { order[id] = i; });
+    const ranked = ids.slice().sort(function (a, b) {
+      const pa = H.getHeroPower(a), pb = H.getHeroPower(b);
+      if (pb !== pa) return pb - pa;
+      const ha = H.getHero(a), hb = H.getHero(b);
+      const rd = H.rarityRank(hb.rarity) - H.rarityRank(ha.rarity);
+      if (rd !== 0) return rd;
+      return order[a] - order[b];
+    });
+    const top = ranked.slice(0, H.TEAM_SIZE);
+    localChange = true;
+    try {
+      for (let i = 0; i < top.length; i++) H.setSlot(i, top[i]);
+    } finally { localChange = false; }
+    if (global.VeldrinFormation && typeof global.VeldrinFormation.autoArrange === 'function') {
+      try { global.VeldrinFormation.autoArrange(); } catch (e) { /* ignore */ }
+    }
+    selectedHero = null; armedSlot = -1; teamMode = false;
+    renderAll();
+    sfxConfirm();
+    toast(t('rosterAutoFormationDone'));
   }
   function toggleFav(btn) {
     const id = btn.getAttribute('data-fav');
@@ -631,8 +667,8 @@
       dockSlots: $('dockSlots'),
       dockPower: $('dockPower'),
       dockHint: $('dockHint'),
-      teamBtn: $('rosterTeamBtn'),
-      formationBtn: $('rosterFormationBtn'),
+      battleBtn: $('rosterBattleBtn'),
+      autoBtn: $('rosterAutoBtn'),
       detailBtn: $('rosterDetailBtn'),
       detailModal: $('modalHeroDetail'),
       detailPanel: $('heroDetailPanel'),
@@ -660,7 +696,7 @@
 
     updateI18nFields();
 
-    els.back.addEventListener('click', function () { sfxClick(); close(); });
+    els.back.addEventListener('click', function () { sfxBack(); close(); });
 
     // Hero screen tabs — 보유 목록 | 합성 (Hero Fusion panel)
     if (els.tabList) els.tabList.addEventListener('click', function () { if (activeTab === 'list') { sfxClick(); return; } sfxClick(); setTab('list'); });
@@ -748,22 +784,16 @@
       onSlotClick(parseInt(slot.getAttribute('data-slot'), 10));
     });
 
-    // dock 팀 편성 CTA → toggles team edit mode (highlights the assignment flow)
-    if (els.teamBtn) {
-      els.teamBtn.addEventListener('click', function () {
-        sfxClick();
-        teamMode = !teamMode;
-        paintTeamMode();
-        paintHint();
-        toast(t(teamMode ? 'rosterTeamModeOn' : 'rosterTeamModeOff'));
-      });
-    }
-
-    // top-bar 대형 button → Step 0.16 battle formation overlay (keeps roster underneath)
-    if (els.formationBtn) {
-      els.formationBtn.addEventListener('click', function () {
+    // dock split pair (left 전투 대형 · right 자동 편성)
+    if (els.battleBtn) {
+      els.battleBtn.addEventListener('click', function () {
         sfxClick();
         if (global.VeldrinFormation && typeof global.VeldrinFormation.open === 'function') global.VeldrinFormation.open();
+      });
+    }
+    if (els.autoBtn) {
+      els.autoBtn.addEventListener('click', function () {
+        autoFormation();
       });
     }
 
@@ -780,7 +810,7 @@
       els.detailModal.addEventListener('click', function (e) {
         const closer = e.target.closest ? e.target.closest('[data-close], [data-close-scrim]') : null;
         if (!closer) return;
-        sfxClick();
+        sfxBack();
         try { if (global.__veldrin && typeof global.__veldrin.hideModal === 'function') global.__veldrin.hideModal('modalHeroDetail'); } catch (err) { /* ignore */ }
       });
     }
@@ -792,13 +822,13 @@
       });
     }
     if (els.equipPickList) els.equipPickList.addEventListener('click', onEquipPickClick);
-    if (els.equipPickClose) els.equipPickClose.addEventListener('click', function () { sfxClick(); closeEquipPick(); });
+    if (els.equipPickClose) els.equipPickClose.addEventListener('click', function () { sfxBack(); closeEquipPick(); });
     // 팀 편성 CTA inside the detail modal → close modal, select hero, enter team edit mode
     if (els.detailTeamBtn) {
       els.detailTeamBtn.addEventListener('click', function () {
         if (!detailHeroId) return;
         const id = detailHeroId;
-        sfxClick();
+        sfxConfirm();
         try { if (global.__veldrin && typeof global.__veldrin.hideModal === 'function') global.__veldrin.hideModal('modalHeroDetail'); } catch (err) { /* ignore */ }
         selectedHero = id;
         armedSlot = -1;
@@ -813,7 +843,7 @@
       if (!isOpen) return;
       if (e.key === 'Escape' && !(global.__veldrin && global.__veldrin.modal)) {
         e.preventDefault();
-        sfxClick();
+        sfxBack();
         close();
       }
     });

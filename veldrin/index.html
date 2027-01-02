@@ -223,8 +223,8 @@
   </style>
 
   <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
-  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-global9" onload="this.onload=null;this.rel='stylesheet';">
-  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-global9"></noscript>
+  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-sfxclean1" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-sfxclean1"></noscript>
 </head>
 <body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
@@ -785,11 +785,6 @@
             <button class="roster-tab" id="rosterTabFusion" type="button" role="tab" aria-selected="false" data-rtab="fusion"><span data-i18n="rosterTabFusion">합성</span></button>
           </nav>
 
-          <button class="roster-form-btn" id="rosterFormationBtn" type="button" aria-label="전투 대형 열기" data-i18n-aria="formationOpenAria" title="전투 대형" data-i18n-title="formationTitle">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.4" y="3.8" width="4.8" height="4.2" rx="1.1"/><rect x="9.6" y="3.8" width="4.8" height="4.2" rx="1.1"/><rect x="15.8" y="3.8" width="4.8" height="4.2" rx="1.1"/><rect x="3.4" y="9.9" width="4.8" height="4.2" rx="1.1"/><rect x="9.6" y="9.9" width="4.8" height="4.2" rx="1.1"/><rect x="15.8" y="9.9" width="4.8" height="4.2" rx="1.1"/><rect x="3.4" y="16" width="4.8" height="4.2" rx="1.1"/><rect x="9.6" y="16" width="4.8" height="4.2" rx="1.1"/><rect x="15.8" y="16" width="4.8" height="4.2" rx="1.1"/></svg>
-            <span data-i18n="formationBtn">대형</span>
-          </button>
-
           <div class="roster-tools">
             <label class="roster-search" for="rosterSearch">
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.6" cy="10.6" r="6.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15.4 15.4 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -809,8 +804,6 @@
               <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="dir-up" d="M10 3.6 15 8.8H5z"/><path class="dir-down" d="M10 16.4 5 11.2h10z"/></svg>
             </button>
           </div>
-
-          <span class="roster-count-pill" id="rosterCount" aria-live="polite">51 / 51</span>
 
           <div class="roster-res" aria-hidden="true">
             <span class="roster-pill"><img src="assets/ui/pack544/ico_gold.webp" alt="" width="32" height="32" draggable="false"><b id="rosterGold">12,500</b></span>
@@ -928,13 +921,20 @@
               <span data-i18n="rosterPower">전투력</span>
               <b id="dockPower">8,400</b>
             </div>
-            <div class="dock-hint" id="dockHint" aria-live="polite" data-i18n="rosterSelectHint">영웅을 선택한 뒤 슬롯 1~5를 누르면 배치됩니다</div>
           </div>
           <div class="dock-slots" id="dockSlots" role="group" aria-label="현재 팀"></div>
           <div class="dock-actions">
-            <button class="dock-cta" id="rosterTeamBtn" type="button" aria-pressed="false">
-              <span class="dock-cta-label" data-i18n="rosterTeamEdit">팀 편성</span>
-            </button>
+            <div class="dock-split" role="group">
+              <button class="dock-split-btn dock-split-form" id="rosterBattleBtn" type="button" aria-label="전투 대형 열기" data-i18n-aria="formationOpenAria" title="전투 대형" data-i18n-title="formationBtn">
+                <svg class="dsb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.4" y="3.8" width="4.8" height="4.2" rx="1.1"/><rect x="9.6" y="3.8" width="4.8" height="4.2" rx="1.1"/><rect x="15.8" y="3.8" width="4.8" height="4.2" rx="1.1"/><rect x="3.4" y="9.9" width="4.8" height="4.2" rx="1.1"/><rect x="9.6" y="9.9" width="4.8" height="4.2" rx="1.1"/><rect x="15.8" y="9.9" width="4.8" height="4.2" rx="1.1"/><rect x="3.4" y="16" width="4.8" height="4.2" rx="1.1"/><rect x="9.6" y="16" width="4.8" height="4.2" rx="1.1"/><rect x="15.8" y="16" width="4.8" height="4.2" rx="1.1"/></svg>
+                <span class="dock-split-label" data-i18n="formationBtn">전투 대형</span>
+              </button>
+              <span class="dock-split-sep" aria-hidden="true"></span>
+              <button class="dock-split-btn dock-split-auto" id="rosterAutoBtn" type="button" aria-label="최강 5명 자동 편성" data-i18n-aria="rosterAutoFormationAria" title="자동 편성" data-i18n-title="rosterAutoFormation">
+                <svg class="dsb-ico dsb-ico-spark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.4 2.6 12.3 8.1l5.5 1.9-5.5 1.9-1.9 5.5-1.9-5.5L3 10l5.5-1.9z"/><path d="M18.6 13.9l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z"/></svg>
+                <span class="dock-split-label" data-i18n="rosterAutoFormation">자동 편성</span>
+              </button>
+            </div>
             <button class="dock-detail" id="rosterDetailBtn" type="button" aria-haspopup="dialog" aria-controls="modalHeroDetail">
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="18.4" cy="17" r="1.5" fill="currentColor"/></svg>
               <span data-i18n="rosterDetail">상세 정보</span>
@@ -2254,24 +2254,24 @@
   </div>
 </div>
 
-<script src="js/splash.js?v=20270102-global9" defer></script>
-<script src="js/i18n.js?v=20270102-global9" defer></script>
-<script src="js/audio.js?v=20270102-global9" defer></script>
-<script src="js/fx.js?v=20270102-global9" defer></script>
-<script src="js/heroes_data.js?v=20270102-global9" defer></script>
-<script src="js/skills_data.js?v=20270102-global9" defer></script>
-<script src="js/heroes.js?v=20270102-global9" defer></script>
-<script src="js/equip.js?v=20270102-global9" defer></script>
-<script src="js/market.js?v=20270102-global9" defer></script>
-<script src="js/showcase.js?v=20270102-global9" defer></script>
-<script src="js/lobby-fx.js?v=20270102-global9" defer></script>
-<script src="js/lobby.js?v=20270102-global9" defer></script>
-<script src="js/roster.js?v=20270102-global9" defer></script>
-<script src="js/codex.js?v=20270102-global9" defer></script>
-<script src="js/gacha.js?v=20270102-global9" defer></script>
-<script src="js/fusion.js?v=20270102-global9" defer></script>
-<script src="js/lobbyextras.js?v=20270102-global9" defer></script>
-<script src="js/formation.js?v=20270102-global9" defer></script>
-<script src="js/app.js?v=20270102-global9" defer></script>
+<script src="js/splash.js?v=20270102-sfxclean1" defer></script>
+<script src="js/i18n.js?v=20270102-sfxclean1" defer></script>
+<script src="js/audio.js?v=20270102-sfxclean1" defer></script>
+<script src="js/fx.js?v=20270102-sfxclean1" defer></script>
+<script src="js/heroes_data.js?v=20270102-sfxclean1" defer></script>
+<script src="js/skills_data.js?v=20270102-sfxclean1" defer></script>
+<script src="js/heroes.js?v=20270102-sfxclean1" defer></script>
+<script src="js/equip.js?v=20270102-sfxclean1" defer></script>
+<script src="js/market.js?v=20270102-sfxclean1" defer></script>
+<script src="js/showcase.js?v=20270102-sfxclean1" defer></script>
+<script src="js/lobby-fx.js?v=20270102-sfxclean1" defer></script>
+<script src="js/lobby.js?v=20270102-sfxclean1" defer></script>
+<script src="js/roster.js?v=20270102-sfxclean1" defer></script>
+<script src="js/codex.js?v=20270102-sfxclean1" defer></script>
+<script src="js/gacha.js?v=20270102-sfxclean1" defer></script>
+<script src="js/fusion.js?v=20270102-sfxclean1" defer></script>
+<script src="js/lobbyextras.js?v=20270102-sfxclean1" defer></script>
+<script src="js/formation.js?v=20270102-sfxclean1" defer></script>
+<script src="js/app.js?v=20270102-sfxclean1" defer></script>
 </body>
 </html>

@@ -67,6 +67,9 @@
     } catch (e) { /* ignore */ }
   }
   function sfxClick() { try { Audio.click(); } catch (e) { /* ignore */ } buzz(16); }
+  function sfxSelect() { try { Audio.select(); } catch (e) { /* ignore */ } buzz(14); }
+  function sfxConfirm() { try { Audio.confirm(); } catch (e) { /* ignore */ } buzz(20); }
+  function sfxBack() { try { Audio.back(); } catch (e) { /* ignore */ } buzz(14); }
   function sfxChime() { try { Audio.chime(); } catch (e) { /* ignore */ } buzz(20); }
   function sfxBlocked() { try { Audio.blocked(); } catch (e) { /* ignore */ } buzz(24); }
   function toast(msg) {
@@ -359,14 +362,14 @@
     let i = team.indexOf(cur);
     i = (i + (dir > 0 ? 1 : -1) + team.length) % team.length;
     bagHeroId = team[i];
-    sfxClick();
+    sfxSelect();
     paintBag();
   }
 
   function onBagGridClick(e) {
     const cell = e.target.closest ? e.target.closest('.bag-cell[data-uid]') : null;
     if (!cell) return;
-    sfxClick();
+    sfxSelect();
     selectedUid = cell.getAttribute('data-uid');
     paintBag();
   }
@@ -379,7 +382,7 @@
     const slot = b.getAttribute('data-bag-slot');
     const it = eq.getSlotItem(ensureHero(), slot);
     if (!it) { sfxBlocked(); return; }
-    sfxClick();
+    sfxSelect();
     selectedUid = it.uid;
     if (bagTab === 'relic' && it.type !== 'relic') bagTab = 'all';
     if (bagTab === 'gear' && it.type !== 'gear') bagTab = 'all';
@@ -402,13 +405,13 @@
       if (!slot) { sfxBlocked(); return; }
       const res = eq.equip(uid, heroId, slot);
       if (res.ok) {
-        sfxChime();
+        sfxConfirm();
         toast(t('equipEquipDone', { name: eq.itemName(item, lang()) + ' → ' + H.shortName(heroId, lang()) }));
       } else sfxBlocked();
       paintBag();
     } else if (action === 'unequip') {
       const res = eq.unequip(uid);
-      if (res.ok) { sfxChime(); toast(t('equipUnequipDone', { name: eq.itemName(item, lang()) })); }
+      if (res.ok) { sfxConfirm(); toast(t('equipUnequipDone', { name: eq.itemName(item, lang()) })); }
       paintBag();
     } else if (action === 'sell') {
       if (item.equippedBy) { sfxBlocked(); return; }
@@ -503,7 +506,7 @@
       els.couponResult.classList.toggle('is-ok', !!ok);
       els.couponResult.classList.toggle('is-err', !ok);
     }
-    if (ok) { sfxChime(); toast(msg); }
+    if (ok) { sfxConfirm(); toast(msg); }
     else { try { Audio.blocked(); } catch (e) { /* ignore */ } buzz(24); }
   }
 
@@ -535,7 +538,7 @@
   function copyUid() {
     const id = uid();
     copyText(id).then(function (ok) {
-      if (ok) { sfxChime(); toast(t('supportCopied')); }
+      if (ok) { sfxConfirm(); toast(t('supportCopied')); }
       else { try { Audio.blocked(); } catch (e) { /* ignore */ } toast(t('supportCopyFail')); }
     });
   }

@@ -123,6 +123,9 @@
       rosterTeamModeOn: '팀 편성 모드 · 영웅을 고른 뒤 슬롯 1~5를 누르세요',
       rosterTeamModeOff: '팀 편성 모드를 종료했습니다',
       rosterTeamModeHint: '팀 편성 모드 · 영웅을 선택하세요',
+      rosterAutoFormation: '자동 편성',
+      rosterAutoFormationAria: '최강 5명 자동 편성',
+      rosterAutoFormationDone: '최강 5명 자동 편성 완료!',
 
       /* Step 0.8 — 51-Hero Codex (영웅 도감) */
       codexTitle: '영웅 도감',
@@ -304,9 +307,9 @@
       gachaHistBanner: '배너',
       gachaHistTime: '시간',
       /* Step 0.16 — Battle Formation & Formation Upgrade */
-      lobbyFormation: '대형',
+      lobbyFormation: '전투 대형',
       lobbyFormationAria: '전투 대형 열기',
-      formationBtn: '대형',
+      formationBtn: '전투 대형',
       formationBackRoster: '영웅',
       formationDockTitle: '현재 팀',
       formationOpenAria: '전투 대형 열기',
@@ -624,6 +627,9 @@
       rosterTeamModeOn: 'Team edit mode · pick a hero, then tap slot 1–5',
       rosterTeamModeOff: 'Team edit mode closed',
       rosterTeamModeHint: 'Team edit mode · select a hero',
+      rosterAutoFormation: 'Auto Team',
+      rosterAutoFormationAria: 'Auto-form the strongest 5 heroes',
+      rosterAutoFormationDone: 'Top 5 auto-team complete!',
 
       /* Step 0.8 — 51-Hero Codex */
       codexTitle: 'Hero Codex',
@@ -1125,6 +1131,9 @@
       rosterTeamModeOn: 'チーム編成モード · 英雄を選んでスロット 1〜5 をタップ',
       rosterTeamModeOff: 'チーム編成モードを終了しました',
       rosterTeamModeHint: 'チーム編成モード · 英雄を選択',
+      rosterAutoFormation: '自動編成',
+      rosterAutoFormationAria: '最強5人を自動編成',
+      rosterAutoFormationDone: '最強5人の自動編成完了！',
 
       /* Step 0.8 — 51-Hero Codex */
       codexTitle: '英雄図鑑',
@@ -1306,9 +1315,9 @@
       gachaHistBanner: 'バナー',
       gachaHistTime: '日時',
       /* Step 0.16 — Battle Formation & Formation Upgrade */
-      lobbyFormation: '陣形',
+      lobbyFormation: '戦闘陣形',
       lobbyFormationAria: '戦闘配置を開く',
-      formationBtn: '陣形',
+      formationBtn: '戦闘陣形',
       formationBackRoster: '英雄',
       formationDockTitle: '現在チーム',
       formationOpenAria: '戦闘配置を開く',
@@ -1626,6 +1635,9 @@
       rosterTeamModeOn: '隊伍編成模式 · 選擇英雄後點擊欄位 1~5',
       rosterTeamModeOff: '已結束隊伍編成模式',
       rosterTeamModeHint: '隊伍編成模式 · 請選擇英雄',
+      rosterAutoFormation: '自動編成',
+      rosterAutoFormationAria: '自動編成最強5人',
+      rosterAutoFormationDone: '最強5人自動編成完成！',
 
       /* Step 0.8 — 51-Hero Codex */
       codexTitle: '英雄圖鑑',
@@ -1807,9 +1819,9 @@
       gachaHistBanner: '卡池',
       gachaHistTime: '時間',
       /* Step 0.16 — Battle Formation & Formation Upgrade */
-      lobbyFormation: '陣形',
+      lobbyFormation: '戰鬥陣形',
       lobbyFormationAria: '開啟戰鬥陣形',
-      formationBtn: '陣形',
+      formationBtn: '戰鬥陣形',
       formationBackRoster: '英雄',
       formationDockTitle: '目前隊伍',
       formationOpenAria: '開啟戰鬥陣形',

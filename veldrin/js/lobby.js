@@ -33,6 +33,9 @@
     } catch (e) { /* ignore */ }
   }
   function sfxClick() { try { Audio.click(); } catch (e) { /* ignore */ } buzz(16); }
+  function sfxSelect() { try { Audio.select(); } catch (e) { /* ignore */ } buzz(14); }
+  function sfxConfirm() { try { Audio.confirm(); } catch (e) { /* ignore */ } buzz(20); }
+  function sfxBack() { try { Audio.back(); } catch (e) { /* ignore */ } buzz(14); }
   function sfxChime() { try { Audio.chime(); } catch (e) { /* ignore */ } buzz(20); }
   function toast(msg) {
     try { if (global.__veldrin && typeof global.__veldrin.toast === 'function') global.__veldrin.toast(msg); } catch (e) { /* ignore */ }
@@ -234,7 +237,7 @@
     const lines = H.bubbleLines(hero.id, lang());
     retrigger(els.heroStage, 'is-bounce');
     showBubble(bubbleIdx + 1, true);
-    sfxChime();
+    sfxSelect();
     try {
       if (LobbyFX && els.heroStage) {
         const r = els.heroStage.getBoundingClientRect();
@@ -304,7 +307,7 @@
     }
     const changed = H.setRepresentativeHero(id);
     if (changed) {
-      sfxChime();
+      sfxConfirm();
       toast(t('lobbyHeroPlaced'));
     }
   }
@@ -388,7 +391,7 @@
       startRename();
     });
     els.btnNickSave.addEventListener('click', commitRename);
-    els.btnNickCancel.addEventListener('click', function () { sfxClick(); endRename(); });
+    els.btnNickCancel.addEventListener('click', function () { sfxBack(); endRename(); });
     els.nickInput.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); commitRename(); }
       else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endRename(); }

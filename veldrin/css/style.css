@@ -6765,3 +6765,59 @@ body.modal-open #lobbyLayer #modalFusionResult.is-open * { animation-play-state:
 .bag-mid-panel .bag-tab { overflow: hidden; text-overflow: ellipsis; }
 html[data-lang="en"] .cmp-name { font-size: calc(var(--d) * 11.5px); }
 html[data-lang="en"] .bag-mid-panel .bag-tab { font-size: calc(var(--d) * 8.2px); }
+
+/* ═══════════════════════════════════════════════════════════════
+   STEP 0.19 · ROSTER CLEAN DOCK — ui_152 2-split (전투 대형 | 자동 편성)
+   Same outer footprint as the retired 팀 편성 CTA, so the 5 ring
+   columns below keep their exact equal grid geometry.
+   ═══════════════════════════════════════════════════════════════ */
+.dock-split {
+  position: relative; flex: none; display: flex; align-items: stretch;
+  height: calc(var(--hu) * 76px); aspect-ratio: 1100 / 254;
+  background-color: transparent;
+  background-image:
+    url(../assets/ui/pack544/frames/pill152_c.webp),
+    url(../assets/ui/pack544/frames/pill152_l.webp),
+    url(../assets/ui/pack544/frames/pill152_r.webp),
+    url(../assets/ui/pack544/frames/pill152_m.webp);
+  background-position: center top, left center, right center, center;
+  background-size: auto 26%, auto 100%, auto 100%, 100% 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 calc(var(--hu) * 4px) calc(var(--hu) * 8px) rgba(0, 0, 0, 0.55));
+}
+.dock-split-btn {
+  flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center;
+  gap: calc(var(--hu) * 5px); margin: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: transparent; color: #ffe9b8; white-space: nowrap;
+  font-family: var(--font-rpg); font-weight: 900; font-size: calc(var(--hu) * 16.5px);
+  letter-spacing: 0.035em; line-height: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 calc(var(--hu) * 5px) rgba(255, 204, 110, 0.28);
+  transition: filter 0.16s ease, transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.dock-split-form { padding: 0 calc(var(--hu) * 8px) 0 calc(var(--hu) * 22px); }
+.dock-split-auto { padding: 0 calc(var(--hu) * 22px) 0 calc(var(--hu) * 8px); color: #fff2cb; }
+.dock-split-btn:hover { filter: brightness(1.16) drop-shadow(0 0 calc(var(--hu) * 4px) rgba(255, 210, 120, 0.5)); }
+.dock-split-btn:active { transform: scale(0.96); }
+.dock-split-btn:focus-visible { outline: none; filter: brightness(1.18) drop-shadow(0 0 calc(var(--hu) * 5px) #ffe9a8); }
+.dock-split-sep {
+  flex: none; width: 1px; align-self: stretch; margin: 21% 0;
+  background: linear-gradient(180deg, rgba(255, 226, 160, 0), rgba(255, 226, 160, 0.8) 24%, rgba(255, 226, 160, 0.8) 76%, rgba(255, 226, 160, 0));
+  box-shadow: 0 0 calc(var(--hu) * 3px) rgba(255, 214, 120, 0.4);
+}
+.dsb-ico {
+  width: calc(var(--hu) * 16px); height: calc(var(--hu) * 16px); flex: none;
+  fill: #ffd98a; color: #ffd98a; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+}
+.dock-split-auto .dsb-ico { fill: #ffe08a; }
+.dock-split-label { display: block; }
+
+@media (max-height: 600px) and (orientation: landscape) {
+  .dock-split { height: calc(var(--hu) * 78px); }
+  .dock-split-btn { font-size: calc(var(--hu) * 16.5px); gap: calc(var(--hu) * 5px); }
+  .dsb-ico { width: calc(var(--hu) * 17px); height: calc(var(--hu) * 17px); }
+  .dock-split-form { padding: 0 calc(var(--hu) * 8px) 0 calc(var(--hu) * 22px); }
+  .dock-split-auto { padding: 0 calc(var(--hu) * 22px) 0 calc(var(--hu) * 8px); }
+  html[data-lang="en"] .dock-split-btn { font-size: calc(var(--hu) * 15px); letter-spacing: 0.01em; }
+  html[data-lang="en"] #btnFormation .round-label { font-size: calc(var(--hu) * 9.6px); }
+}

@@ -90,6 +90,7 @@
     try { if (typeof navigator.vibrate === 'function') navigator.vibrate(ms || 18); } catch (e) { /* ignore */ }
   }
   function sfxClick() { try { Audio.click(); } catch (e) { /* ignore */ } buzz(18); }
+  function sfxBack() { try { Audio.back(); } catch (e) { /* ignore */ } buzz(14); }
   function sfxToggle(on) { try { Audio.toggle(on); } catch (e) { /* ignore */ } buzz(14); }
 
   /* ── toast ────────────────────────────────────────────────── */
@@ -454,7 +455,7 @@
       btn.addEventListener('click', function () {
         const layer = btn.closest('.modal-layer');
         if (!layer) return;
-        sfxClick();
+        sfxBack();
         closeModal(layer.id);
       });
     });

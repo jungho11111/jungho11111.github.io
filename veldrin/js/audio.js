@@ -1,8 +1,13 @@
 /* ═══════════════════════════════════════════════════════════════
    VELDRIN KNIGHTS — WebAudio engine
    • BGM : soft pentatonic breeze + koto-like plucked chimes (fully synthesized)
-   • SFX : crisp UI click / bell chime / toggle / slider test
-   Nothing external is loaded; audio unlocks on the first user gesture.
+   • SFX : approved D-major fantasy 5-pack (assets/audio/*.mp3)
+           click · select · confirm · back · upgrade
+           Preloaded & decoded into AudioBuffers on the first unlock();
+           every call gracefully falls back to the synth voice if a
+           buffer is not ready yet (or fetch/decode is unavailable).
+   All SFX route through sfxBus, so the existing volume/mute sliders stay synced.
+   Audio unlocks on the first user gesture.
    ═══════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
@@ -24,6 +29,15 @@
   ];
   const BASS = { 0: 'D3', 8: 'A3', 16: 'D3', 24: 'G4' };
 
+  // Approved D-major fantasy UI SFX 5-pack (44.1 kHz stereo MP3, −14 LUFS)
+  const SFX_FILES = {
+    click:   'assets/audio/button_click.mp3',
+    select:  'assets/audio/portrait_select.mp3',
+    confirm: 'assets/audio/confirm_place.mp3',
+    back:    'assets/audio/back_close.mp3',
+    upgrade: 'assets/audio/upgrade_chime.mp3'
+  };
+
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 
   class VeldrinAudio {
@@ -37,6 +51,10 @@
       this._nextTime = 0;
       this._step = 0;
       this._noiseBuf = null;
+      this._sfxBuf = {};        // decoded AudioBuffers by name
+      this._sfxFailed = {};     // name → reason (synth fallback stays available)
+      this._sfxStarted = false; // preload runs once on first unlock()
+      this._sfxLoadPromise = null;
       this._onVis = this._onVisibility.bind(this);
     }
 
@@ -141,7 +159,72 @@
         this.ctx.resume().catch(function () {});
       }
       this.unlocked = true;
+      this._preloadSfx();
       if (!this.started) this._startAmbience();
+    }
+
+    /* ── SFX preload: fetch + decode all 5 MP3s lazily on first unlock ── */
+    _preloadSfx() {
+      if (this._sfxStarted || !this.ctx) return;
+      this._sfxStarted = true;
+      const ctx = this.ctx;
+      const self = this;
+      const names = Object.keys(SFX_FILES);
+      const jobs = names.map(function (name) {
+        const url = SFX_FILES[name];
+        return fetch(url, { cache: 'force-cache' })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.arrayBuffer();
+          })
+          .then(function (ab) {
+            return new Promise(function (resolve, reject) {
+              let p;
+              try {
+                p = ctx.decodeAudioData(ab, resolve, function (err) { reject(err || new Error('decode failed')); });
+              } catch (e) { reject(e); return; }
+              if (p && typeof p.then === 'function') p.then(resolve, reject);
+            });
+          })
+          .then(function (buf) {
+            self._sfxBuf[name] = buf;
+            delete self._sfxFailed[name];
+          })
+          .catch(function (err) {
+            self._sfxFailed[name] = String((err && err.message) || err || 'load failed');
+          });
+      });
+      this._sfxLoadPromise = Promise.all(jobs).then(function () { return self.sfxState(); });
+    }
+
+    /* Play a decoded MP3 through sfxBus (respects mute / volume / limiter). */
+    _playSfx(name) {
+      if (!this._ready()) return false;
+      const buf = this._sfxBuf[name];
+      if (!buf) return false;
+      try {
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(this.sfxBus);
+        src.start(0);
+        return true;
+      } catch (e) { return false; }
+    }
+
+    sfxState() {
+      const names = Object.keys(SFX_FILES);
+      const loaded = names.filter(function (n) { return !!this._sfxBuf[n]; }, this);
+      const failed = names.filter(function (n) { return !!this._sfxFailed[n]; }, this);
+      const pending = names.filter(function (n) { return !this._sfxBuf[n] && !this._sfxFailed[n]; }, this);
+      return {
+        total: names.length,
+        loaded: loaded,
+        failed: failed,
+        failedReasons: Object.assign({}, this._sfxFailed),
+        pending: pending,
+        decoded: loaded.length === names.length,
+        started: this._sfxStarted
+      };
     }
 
     _onVisibility() {
@@ -338,12 +421,20 @@
       src.stop(t + dur + 0.03);
     }
 
-    /* ── SFX ───────────────────────────────────────────────── */
+    /* ── SFX (D-major fantasy 5-pack · synth fallback) ──────── */
     _ready() {
       return !!(this.ctx && this.sfxBus && this.ctx.state === 'running' && !this.mute.sfx && this.vol.sfx > 0);
     }
 
-    click() {
+    click() { if (!this._ready()) return; if (!this._playSfx('click')) this._synthClick(); }
+    select() { if (!this._ready()) return; if (!this._playSfx('select')) this._synthSelect(); }
+    confirm() { if (!this._ready()) return; if (!this._playSfx('confirm')) this._synthChime(); }
+    back() { if (!this._ready()) return; if (!this._playSfx('back')) this._synthClick(); }
+    upgrade() { if (!this._ready()) return; if (!this._playSfx('upgrade')) this._synthChime(); }
+    chime() { this.confirm(); }
+
+    /* ── synth fallbacks (used only until the MP3 buffers are decoded) ── */
+    _synthClick() {
       if (!this._ready()) return;
       const ctx = this.ctx, t = ctx.currentTime + 0.005;
       const o = ctx.createOscillator();
@@ -361,7 +452,14 @@
       this._noiseBurst(t, 0.1, 0.035, 'highpass', 2600);
     }
 
-    chime() {
+    _synthSelect() {
+      if (!this._ready()) return;
+      const t = this.ctx.currentTime + 0.008;
+      this._pluck(NOTE.D5, t, 0.26, this.sfxBus, 0.6);
+      this._pluck(NOTE.A5, t + 0.07, 0.17, this.sfxBus, 0.75);
+    }
+
+    _synthChime() {
       if (!this._ready()) return;
       const ctx = this.ctx, t = ctx.currentTime + 0.01;
       const seq = [NOTE.D5, NOTE.A5, NOTE.D6, NOTE.E5 * 2];
@@ -458,7 +556,8 @@
         unlocked: this.unlocked,
         started: this.started,
         bgmGain: this.ctx ? Number(this.bgmBus.gain.value.toFixed(4)) : 0,
-        sfxGain: this.ctx ? Number(this.sfxBus.gain.value.toFixed(4)) : 0
+        sfxGain: this.ctx ? Number(this.sfxBus.gain.value.toFixed(4)) : 0,
+        sfx: this.sfxState()
       };
     }
   }

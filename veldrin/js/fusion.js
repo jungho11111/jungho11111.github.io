@@ -85,6 +85,10 @@
     } catch (e) { /* ignore */ }
   }
   function sfxClick() { try { Audio.click(); } catch (e) { /* ignore */ } buzz(16); }
+  function sfxSelect() { try { Audio.select(); } catch (e) { /* ignore */ } buzz(14); }
+  function sfxConfirm() { try { Audio.confirm(); } catch (e) { /* ignore */ } buzz(20); }
+  function sfxBack() { try { Audio.back(); } catch (e) { /* ignore */ } buzz(14); }
+  function sfxUpgrade() { try { Audio.upgrade(); } catch (e) { /* ignore */ } buzz(24); }
   function sfxChime() { try { Audio.chime(); } catch (e) { /* ignore */ } buzz(20); }
   function sfxBlocked() { try { Audio.blocked(); } catch (e) { /* ignore */ } buzz(26); }
   function toast(msg) {
@@ -232,7 +236,7 @@
       return false;
     }
     selected.push(id);
-    sfxClick();
+    sfxSelect();
     repaint();
     return true;
   }
@@ -240,7 +244,7 @@
   function removeSlot(idx) {
     if (idx < 0 || idx >= selected.length) return;
     selected.splice(idx, 1);
-    sfxClick();
+    sfxBack();
     repaint();
   }
 
@@ -251,7 +255,7 @@
     if (!g || typeof g.addCopies !== 'function') return;
     const ids = poolOf(rarity);
     ids.forEach(function (id) { g.addCopies(id, 4); });
-    sfxChime();
+    sfxConfirm();
     toast(t('fusionTestDupeDone'));
     repaint();
   }
@@ -312,7 +316,7 @@
     };
     selected = [];
     repaint();
-    if (success) sfxChime(); else sfxBlocked();
+    if (success) sfxUpgrade(); else sfxBlocked();
     paintResult(lastResult);
     openModal('modalFusionResult');
     return lastResult;
