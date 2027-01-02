@@ -223,8 +223,8 @@
   </style>
 
   <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
-  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-battle5" onload="this.onload=null;this.rel='stylesheet';">
-  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-battle5"></noscript>
+  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-market-snow" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-market-snow"></noscript>
 </head>
 <body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
@@ -1788,7 +1788,7 @@
       </div>
     </div>
 
-    <!-- ══════════ STEP 0.18 · GOLD MARKET (골드 거래소 · 자유 가격 · 골드 전용) ══════════ -->
+    <!-- ══════════ STEP 0.29 · GOLD MARKET (정석 리스트형 — 좌 분류 레일 · 상단 검색/정렬 바 · 가로 리스트 행) ══════════ -->
     <div class="modal-layer gm-style" id="modalMarket" role="dialog" aria-modal="true" aria-labelledby="marketTitle" hidden>
       <div class="scrim-blur" data-close-scrim></div>
       <div class="gmodal-panel market-panel" role="document">
@@ -1808,13 +1808,54 @@
         </header>
         <div class="market-tabs" id="marketTabs" role="tablist">
           <button class="market-tab is-active" type="button" role="tab" data-mtab="buy" aria-selected="true"><span data-i18n="marketTabBuy">구매</span><i class="market-tab-badge" id="marketBuyCount">0</i></button>
-          <button class="market-tab" type="button" role="tab" data-mtab="sell" aria-selected="false"><span data-i18n="marketTabSell">판매 · 내 등록</span><i class="market-tab-badge" id="marketSellCount">0</i></button>
+          <button class="market-tab" type="button" role="tab" data-mtab="sell" aria-selected="false"><span data-i18n="marketTabSell">판매 등록</span></button>
+          <button class="market-tab" type="button" role="tab" data-mtab="mine" aria-selected="false"><span data-i18n="marketTabMine">내 거래</span><i class="market-tab-badge" id="marketSellCount">0</i></button>
           <span class="market-free-pill"><span data-i18n="marketGoldOnly">골드 전용 · 젬 거래 불가</span><i>·</i><span data-i18n="marketFreeBadge">시세 상·하한 없음</span></span>
         </div>
+        <p class="market-result" id="marketResult" aria-live="polite"></p>
         <div class="market-body">
           <section class="market-pane is-active" data-mpane="buy">
-            <div class="market-grid" id="marketBuyGrid"></div>
-            <p class="market-empty" id="marketBuyEmpty" hidden data-i18n="marketEmpty">구매 가능한 상품이 없습니다</p>
+            <div class="mkt-layout">
+              <aside class="mkt-rail">
+                <p class="mkt-rail-title" data-i18n="marketCatTitle">분류</p>
+                <div class="mkt-cats" id="marketCats" role="group" aria-label="분류" data-i18n-aria="marketCatAria"></div>
+                <div class="mkt-rail-note">
+                  <p id="marketTradeNote"></p>
+                  <p data-i18n="marketGoldOnlyShort">골드 전용</p>
+                </div>
+              </aside>
+              <div class="mkt-main">
+                <div class="mkt-toolbar">
+                  <label class="mkt-search" for="marketSearchInput">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.6" cy="10.6" r="6.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15.4 15.4 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <input id="marketSearchInput" type="search" autocomplete="off" spellcheck="false" placeholder="아이템 · 등급 · 부위 검색" data-i18n-placeholder="marketSearchPlaceholder" aria-label="아이템 검색" data-i18n-aria="marketSearchAria">
+                  </label>
+                  <div class="mkt-sorts" id="marketSorts" role="group" aria-label="정렬" data-i18n-aria="marketSortAria">
+                    <button class="mkt-sort is-active" type="button" data-sort="price" data-i18n="marketSortPrice">최저가순</button>
+                    <button class="mkt-sort" type="button" data-sort="new" data-i18n="marketSortNew">최신순</button>
+                    <button class="mkt-sort" type="button" data-sort="rarity" data-i18n="marketSortRarity">등급순</button>
+                  </div>
+                  <span class="mkt-raritybox">
+                    <select id="marketRaritySel" aria-label="등급 필터" data-i18n-aria="marketGradeAria">
+                      <option value="all" data-i18n="marketGradeAll">전체 등급</option>
+                      <option value="UR">UR</option>
+                      <option value="SSR">SSR</option>
+                      <option value="SR">SR</option>
+                      <option value="R">R</option>
+                      <option value="N">N</option>
+                    </select>
+                    <svg class="mkt-chev" viewBox="0 0 12 8" aria-hidden="true" focusable="false"><path d="M1.5 1.5 6 6.5l4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </div>
+                <div class="mkt-listhead" aria-hidden="true">
+                  <span class="mkt-h-item" data-i18n="marketColItem">아이템 · 등급</span>
+                  <span class="mkt-h-opt" data-i18n="marketColOption">옵션</span>
+                  <span class="mkt-h-price" data-i18n="marketColPrice">가격</span>
+                </div>
+                <div class="mkt-list" id="marketBuyList"></div>
+                <p class="market-empty" id="marketBuyEmpty" hidden data-i18n="marketEmpty">구매 가능한 상품이 없습니다</p>
+              </div>
+            </div>
           </section>
           <section class="market-pane" data-mpane="sell" hidden>
             <div class="market-sell-cols">
@@ -1829,10 +1870,18 @@
                   <button class="market-list-btn" id="marketListBtn" type="button" disabled><span data-i18n="marketListBtn">판매 등록</span></button>
                 </div>
                 <p class="market-escrow" data-i18n="marketEscrowNote">등록한 아이템은 취소할 때까지 보관됩니다</p>
-                <p class="market-result" id="marketResult" aria-live="polite"></p>
-                <p class="market-cap market-cap-my" data-i18n="marketMyListings">내 등록 아이템</p>
-                <div class="market-my" id="marketMyList"></div>
               </aside>
+            </div>
+          </section>
+          <section class="market-pane" data-mpane="mine" hidden>
+            <div class="mkt-main mkt-main-mine">
+              <div class="mkt-listhead" aria-hidden="true">
+                <span class="mkt-h-item" data-i18n="marketColItem">아이템 · 등급</span>
+                <span class="mkt-h-opt" data-i18n="marketColOption">옵션</span>
+                <span class="mkt-h-price" data-i18n="marketColPrice">가격</span>
+              </div>
+              <div class="mkt-list" id="marketMyList"></div>
+              <p class="market-empty" id="marketMineEmpty" hidden data-i18n="marketMyEmpty">등록 중인 아이템이 없습니다</p>
             </div>
           </section>
         </div>
@@ -2396,7 +2445,7 @@
 </div>
 
 <script src="js/splash.js?v=20270102-battle5" defer></script>
-<script src="js/i18n.js?v=20270102-battle5" defer></script>
+<script src="js/i18n.js?v=20270102-market-snow" defer></script>
 <script src="js/audio.js?v=20270102-battle5" defer></script>
 <script src="js/fx.js?v=20270102-battle5" defer></script>
 <script src="js/heroes_data.js?v=20270102-battle5" defer></script>
@@ -2404,7 +2453,7 @@
 <script src="js/heroes.js?v=20270102-battle5" defer></script>
 <script src="js/skill-enhance.js?v=20270102-battle5" defer></script>
 <script src="js/equip.js?v=20270102-battle5" defer></script>
-<script src="js/market.js?v=20270102-battle5" defer></script>
+<script src="js/market.js?v=20270102-market-snow" defer></script>
 <script src="js/showcase.js?v=20270102-battle5" defer></script>
 <script src="js/lobby-fx.js?v=20270102-battle5" defer></script>
 <script src="js/lobby.js?v=20270102-battle5" defer></script>
@@ -2415,7 +2464,7 @@
 <script src="js/lobbyextras.js?v=20270102-battle5" defer></script>
 <script src="js/lobbychat.js?v=20270102-battle5" defer></script>
 <script src="js/formation.js?v=20270102-battle5" defer></script>
-<script src="js/battle.js?v=20270102-battle5" defer></script>
+<script src="js/battle.js?v=20270102-market-snow" defer></script>
 <script src="js/app.js?v=20270102-battle5" defer></script>
 </body>
 </html>

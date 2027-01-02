@@ -40,6 +40,36 @@
   const REWARD = { gold: 800, gems: 50 };
   const MAX_WAVES = 3;
 
+  /* ── Stage backdrop map ────────────────────────────────────────
+     Chapter 1 (1-1 ~ 1-12) → wide snowy shrine plaza
+     (assets/bg/battle_ch1_snow.webp, composed for the 915×412 arena:
+      plaza floor spans the whole 3-row feet band, zero floating).
+     Any other stage falls back to the CSS default lobby_winter. */
+  const CHAPTER_BACKDROPS = [
+    { chapter: 1, from: 1, to: 12, cls: 'is-ch1-snow', key: 'ch1-snow' }
+  ];
+  function backdropFor(stage) {
+    const m = /^(\d+)-(\d+)$/.exec(String(stage || ''));
+    if (!m) return null;
+    const ch = parseInt(m[1], 10), no = parseInt(m[2], 10);
+    for (let i = 0; i < CHAPTER_BACKDROPS.length; i++) {
+      const b = CHAPTER_BACKDROPS[i];
+      if (b.chapter === ch && no >= b.from && no <= b.to) return b;
+    }
+    return null;
+  }
+  function applyBackdrop(stage) {
+    if (!els.bgPan) return;
+    const b = backdropFor(stage);
+    els.bgPan.classList.toggle('is-ch1-snow', !!b);
+    els.bgPan.setAttribute('data-backdrop', b ? b.key : 'default');
+    if (els.view) els.view.classList.toggle('is-ch1', !!b);
+  }
+  function normalizeStage(stage) {
+    const s = String(stage || '');
+    return /^\d+-\d+$/.test(s) ? s : STAGE_NO;
+  }
+
   /* 4×4 16-cut WebP sprite strips (1024×1024 · 256px cells · y=496 baseline) */
   const SHEET_IDS = { yukihime: 1, char_01: 1, char_03: 1, char_27: 1, char_09: 1 };
   function sheetUrl(id) { return 'assets/battle/sheet_' + id + '.webp'; }
@@ -138,6 +168,7 @@
 
   let phase = 'idle';           // idle | intro | combat | transition | result
   let waveIndex = 0;
+  let stageNo = STAGE_NO;       // active stage id (Chapter 1: 1-1 ~ 1-12)
   let speed = 1;
   let auto = false;
   let allies = [];
@@ -421,7 +452,7 @@
     if (els.speed) els.speed.classList.toggle('is-on', speed === 2);
     if (els.autoText) els.autoText.textContent = t('battleAutoSkill');
     if (els.auto) { els.auto.classList.toggle('is-on', auto); els.auto.setAttribute('aria-pressed', auto ? 'true' : 'false'); }
-    if (els.stageNo) els.stageNo.textContent = STAGE_NO;
+    if (els.stageNo) els.stageNo.textContent = stageNo;
     if (els.waveLabel) els.waveLabel.textContent = fmt(t('battleWave'), { n: waveIndex + 1, max: MAX_WAVES });
     if (bossUnit && els.bossName) els.bossName.textContent = heroName(bossUnit.heroId);
   }
@@ -2288,12 +2319,14 @@
   }
 
   /* ── open / close ───────────────────────────────────────────── */
-  function open() {
+  function open(stage) {
     if (isOpen) return;
     if (!bound) init();
     isOpen = true;
     token++;
     T = 0;
+    stageNo = normalizeStage(stage);
+    applyBackdrop(stageNo);
     updateBu();
     resizeCanvas();
     phase = 'idle';
@@ -2426,6 +2459,8 @@
     open: open,
     close: close,
     restart: function () { if (isOpen) restart(); },
+    backdropFor: backdropFor,
+    get stage() { return stageNo; },
     get isOpen() { return isOpen; },
     getState: function () {
       function snap(u) {
@@ -2452,6 +2487,7 @@
       for (let i = 0; i < allUnits.length; i++) { if (allUnits[i].act && (allUnits[i].act.type === 'atk' || allUnits[i].act.type === 'skill1' || allUnits[i].act.type === 'skill2')) activeActors.push(allUnits[i].side + ':' + allUnits[i].heroId + ':' + allUnits[i].act.type); }
       return {
         open: isOpen, phase: phase, wave: waveIndex + 1, maxWave: MAX_WAVES,
+        stage: stageNo, backdrop: backdropFor(stageNo) ? backdropFor(stageNo).key : 'default',
         speed: speed, auto: auto,
         turnActor: turnActor ? { side: turnActor.side, id: turnActor.heroId, type: turnActor.act ? turnActor.act.type : null } : null,
         activeActorsCount: activeActors.length,
