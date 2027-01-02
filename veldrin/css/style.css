@@ -7181,7 +7181,7 @@ body.battle-open #lobbyFxCanvas { animation-play-state: paused !important; }
    stone plaza owning the whole 31%–78% feet band, so bottom-anchored
    cover keeps every hero's feet on the pavement on phone + desktop. */
 .battle-bg-pan.is-ch1-snow {
-  background-image: url(../assets/bg/battle_ch1_snow.webp);
+  background-image: url(../assets/bg/battle_ch1_snow.webp?v=20270102-battle6);
   background-position: center bottom;
   background-size: cover;
 }
@@ -8648,3 +8648,231 @@ html[data-lang="en"] .detail-panel .skill-desc { font-size: calc(var(--d) * 8.4p
 .dp-cap-enh { margin-top: calc(var(--d) * 2px); }
 .detail-panel .dp-team, .detail-panel .dp-close2 { height: calc(var(--d) * 30px); }
 html[data-lang="en"] .detail-panel .skill-desc { font-size: calc(var(--d) * 8.2px); line-height: 1.2; }
+
+/* ═══════════════════════════════════════════════════════════════
+   STEP 0.30 · BATTLE PEDESTAL TIERS — N / R / SR / SSR / UR
+   Five unmistakably different foot discs (silhouette · thickness ·
+   colour · animation) readable within 0.1s of battle start:
+     N   thin matte silver-stone ring, no animation
+     R   sky-teal single ring + soft glow, gentle breath
+     SR  vivid violet ring + rotating inner magic circle
+     SSR amber double ring + slowly turning corner marks + warm aura
+     UR  gold + prism rainbow counter-rotating rune discs, corner
+         nodes, rising sparkles and a broad floor bloom (largest)
+   Scoped to .unit-pedestal (battlefield); lobby .hero-pedestal untouched.
+   ═══════════════════════════════════════════════════════════════ */
+.unit-pedestal {
+  --pedflat: 0.278;
+  position: absolute; left: 50%; bottom: calc(var(--bu) * -3px);
+  width: 86%; aspect-ratio: 3.6 / 1;
+  transform: translateX(-50%);
+  border: 0; border-radius: 50%;
+  background: none; box-shadow: none;
+  opacity: 0.86;
+  animation: none;
+  z-index: 0; pointer-events: none;
+  will-change: transform, opacity;
+}
+.unit-pedestal::before, .unit-pedestal::after { content: none !important; display: none !important; }
+.unit-pedestal > i, .unit-pedestal > .ped-sparks { position: absolute; display: block; pointer-events: none; }
+.unit-pedestal .ped-glow { left: -20%; right: -20%; top: -42%; bottom: -24%; border-radius: 50%; z-index: 0; opacity: 0; }
+.unit-pedestal .ped-ring { border-radius: 50%; z-index: 2; }
+.unit-pedestal .ped-ring-1 { left: 0; top: 0; right: 0; bottom: 0; }
+.unit-pedestal .ped-ring-2 { left: 16%; top: 20%; right: 16%; bottom: 20%; opacity: 0; }
+.unit-pedestal .ped-sigil {
+  left: 50%; top: 50%; width: 62%; aspect-ratio: 1 / 1; z-index: 1; opacity: 0;
+  transform: translate(-50%, -50%) scaleY(var(--pedflat)) rotate(0deg);
+  transform-origin: 50% 50%;
+}
+.unit-pedestal .ped-marks {
+  left: 50%; top: 50%; width: 100%; aspect-ratio: 1 / 1; z-index: 2; opacity: 0;
+  transform: translate(-50%, -50%) scaleY(var(--pedflat)) rotate(0deg);
+  transform-origin: 50% 50%;
+}
+.unit-pedestal .ped-sparks { left: 0; right: 0; top: -88%; bottom: 0; z-index: 3; opacity: 0; }
+.unit-pedestal .ped-sparks b {
+  position: absolute; bottom: 2%; width: calc(var(--bu) * 3.2px); height: calc(var(--bu) * 3.2px);
+  border-radius: 50%; opacity: 0;
+}
+
+/* ── N · thin matte silver-stone ring (subtle, static) ─────────── */
+.unit-pedestal { --pedflat: 0.278; opacity: 0.84; }
+.unit-pedestal .ped-ring-1 {
+  border: calc(var(--bu) * 1.05px) solid rgba(190, 200, 216, 0.80);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(170, 180, 198, 0.13) 0%, rgba(170, 180, 198, 0.05) 58%, rgba(170, 180, 198, 0) 76%);
+  box-shadow: inset 0 0 calc(var(--bu) * 2px) rgba(212, 222, 238, 0.20);
+}
+
+/* ── R · clear sky/teal single ring + weak glow ────────────────── */
+.unit-pedestal[data-rarity="R"] {
+  --pedflat: 0.294; width: 94%; aspect-ratio: 3.4 / 1;
+  animation: pedTierBreath 3.0s ease-in-out infinite alternate;
+}
+.unit-pedestal[data-rarity="R"] .ped-ring-1 {
+  border: calc(var(--bu) * 1.8px) solid #7fe6ff;
+  background: radial-gradient(52% 52% at 50% 50%, rgba(86, 214, 255, 0.26) 0%, rgba(70, 190, 255, 0.10) 56%, rgba(70, 190, 255, 0) 78%);
+  box-shadow: 0 0 calc(var(--bu) * 7px) rgba(70, 206, 255, 0.55), inset 0 0 calc(var(--bu) * 5px) rgba(110, 225, 255, 0.38);
+}
+.unit-pedestal[data-rarity="R"] .ped-glow {
+  opacity: 0.75;
+  background: radial-gradient(50% 50% at 50% 52%, rgba(64, 205, 255, 0.26) 0%, rgba(64, 205, 255, 0.08) 48%, rgba(64, 205, 255, 0) 72%);
+}
+
+/* ── SR · vivid violet ring + fine inner magic circle ───────────── */
+.unit-pedestal[data-rarity="SR"] {
+  --pedflat: 0.3125; width: 101%; aspect-ratio: 3.2 / 1;
+  animation: pedTierBreath 3.4s ease-in-out infinite alternate;
+}
+.unit-pedestal[data-rarity="SR"] .ped-ring-1 {
+  border: calc(var(--bu) * 2.1px) solid #b07dff;
+  background: radial-gradient(54% 54% at 50% 50%, rgba(160, 100, 255, 0.30) 0%, rgba(140, 80, 240, 0.11) 56%, rgba(140, 80, 240, 0) 78%);
+  box-shadow: 0 0 calc(var(--bu) * 9px) rgba(158, 98, 255, 0.70), inset 0 0 calc(var(--bu) * 6px) rgba(178, 128, 255, 0.48);
+}
+.unit-pedestal[data-rarity="SR"] .ped-glow {
+  opacity: 0.85;
+  background: radial-gradient(50% 50% at 50% 52%, rgba(156, 98, 255, 0.30) 0%, rgba(140, 80, 240, 0.10) 50%, rgba(140, 80, 240, 0) 72%);
+}
+.unit-pedestal[data-rarity="SR"] .ped-sigil {
+  opacity: 0.95;
+  border: calc(var(--bu) * 1.15px) dashed rgba(216, 190, 255, 0.9);
+  box-shadow: 0 0 calc(var(--bu) * 4px) rgba(160, 100, 255, 0.38);
+  animation: pedSpinCW 16s linear infinite;
+}
+
+/* ── SSR · intense amber double ring + turning corner marks + aura ─ */
+.unit-pedestal[data-rarity="SSR"] {
+  --pedflat: 0.328; width: 107%; aspect-ratio: 3.05 / 1;
+  animation: pedTierBreath 3.2s ease-in-out infinite alternate;
+}
+.unit-pedestal[data-rarity="SSR"] .ped-ring-1 {
+  border: calc(var(--bu) * 2.1px) solid #ffd66b;
+  background: radial-gradient(56% 56% at 50% 50%, rgba(255, 196, 84, 0.30) 0%, rgba(255, 170, 60, 0.11) 56%, rgba(255, 170, 60, 0) 78%);
+  box-shadow: 0 0 calc(var(--bu) * 11px) rgba(255, 190, 78, 0.76), inset 0 0 calc(var(--bu) * 7px) rgba(255, 206, 108, 0.50);
+}
+.unit-pedestal[data-rarity="SSR"] .ped-ring-2 {
+  opacity: 0.95;
+  border: calc(var(--bu) * 1.5px) solid rgba(255, 240, 186, 0.95);
+  box-shadow: 0 0 calc(var(--bu) * 5px) rgba(255, 196, 84, 0.5);
+}
+.unit-pedestal[data-rarity="SSR"] .ped-glow {
+  opacity: 0.95;
+  background: radial-gradient(50% 50% at 50% 52%, rgba(255, 200, 96, 0.38) 0%, rgba(255, 168, 60, 0.13) 52%, rgba(255, 168, 60, 0) 74%);
+}
+.unit-pedestal[data-rarity="SSR"] .ped-marks {
+  opacity: 1;
+  background: conic-gradient(from 0deg at 50% 50%,
+    #fff6d2 0deg 5deg, rgba(255, 214, 110, 0) 5.6deg 85deg,
+    #fff6d2 85deg 95deg, rgba(255, 214, 110, 0) 95.6deg 175deg,
+    #fff6d2 175deg 185deg, rgba(255, 214, 110, 0) 185.6deg 265deg,
+    #fff6d2 265deg 275deg, rgba(255, 214, 110, 0) 275.6deg 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 76%, #000 80%, #000 95%, transparent 99%);
+  mask: radial-gradient(closest-side, transparent 76%, #000 80%, #000 95%, transparent 99%);
+  filter: drop-shadow(0 0 calc(var(--bu) * 4px) rgba(255, 206, 110, 0.95));
+  animation: pedSpinCW 13s linear infinite;
+}
+
+/* ── UR · gold + prism double counter-rotating rune disc + sparkles ─ */
+.unit-pedestal[data-rarity="UR"] {
+  --pedflat: 0.351; width: 112%; aspect-ratio: 2.85 / 1;
+  animation: pedTierBreath 2.8s ease-in-out infinite alternate;
+}
+.unit-pedestal[data-rarity="UR"] .ped-ring-1 {
+  left: 50%; top: 50%; right: auto; bottom: auto;
+  width: 100%; aspect-ratio: 1 / 1; border: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, #ffe38f 0deg, #ff9ad5 55deg, #8be9ff 120deg, #c3a4ff 190deg, #ffe9a8 260deg, #ffb0e0 320deg, #ffe38f 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 78%, #000 82%, #000 95%, transparent 99%);
+  mask: radial-gradient(closest-side, transparent 78%, #000 82%, #000 95%, transparent 99%);
+  box-shadow: none;
+  transform: translate(-50%, -50%) scaleY(var(--pedflat)) rotate(0deg);
+  animation: pedSpinCW 8s linear infinite;
+  filter: drop-shadow(0 0 calc(var(--bu) * 7px) rgba(255, 214, 128, 0.9)) saturate(1.2) brightness(1.08);
+}
+.unit-pedestal[data-rarity="UR"] .ped-ring-2 {
+  opacity: 1;
+  left: 50%; top: 50%; right: auto; bottom: auto;
+  width: 78%; aspect-ratio: 1 / 1; border: 0; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, #fff7dc 0deg 14deg, #d79a2c 14deg 28deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 56%, #000 62%, #000 82%, transparent 88%);
+  mask: radial-gradient(closest-side, transparent 56%, #000 62%, #000 82%, transparent 88%);
+  box-shadow: none;
+  transform: translate(-50%, -50%) scaleY(var(--pedflat)) rotate(0deg);
+  animation: pedSpinCCW 11s linear infinite;
+  filter: drop-shadow(0 0 calc(var(--bu) * 4px) rgba(255, 226, 140, 0.95));
+}
+.unit-pedestal[data-rarity="UR"] .ped-glow {
+  opacity: 1;
+  left: -26%; right: -26%; top: -55%; bottom: -28%;
+  background:
+    radial-gradient(44% 46% at 50% 52%,
+      rgba(255, 238, 176, 0.60) 0%, rgba(255, 184, 236, 0.30) 36%,
+      rgba(136, 220, 255, 0.20) 58%, rgba(150, 120, 255, 0.10) 72%, rgba(0, 0, 0, 0) 84%);
+  filter: blur(calc(var(--bu) * 1.2px));
+  animation: pedGlowPulse 2.2s ease-in-out infinite alternate;
+}
+.unit-pedestal[data-rarity="UR"] .ped-sigil {
+  opacity: 1; width: 88%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 250, 228, 0.95) 0deg 3.2deg, rgba(255, 240, 190, 0) 3.6deg 15deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 60%, #000 65%, #000 79%, transparent 84%);
+  mask: radial-gradient(closest-side, transparent 60%, #000 65%, #000 79%, transparent 84%);
+  filter: drop-shadow(0 0 calc(var(--bu) * 3px) rgba(255, 224, 150, 0.9));
+  animation: pedSpinCCW 17s linear infinite;
+}
+.unit-pedestal[data-rarity="UR"] .ped-marks {
+  opacity: 1; width: 104%;
+  background:
+    radial-gradient(circle at 50% 2.2%, #fffdf2 0 1.6%, rgba(255, 220, 140, 0) 2.2%),
+    radial-gradient(circle at 97.8% 50%, #ffe9b0 0 1.4%, rgba(255, 220, 140, 0) 2%),
+    radial-gradient(circle at 50% 97.8%, #fffdf2 0 1.6%, rgba(255, 220, 140, 0) 2.2%),
+    radial-gradient(circle at 2.2% 50%, #ffe9b0 0 1.4%, rgba(255, 220, 140, 0) 2%);
+  filter: drop-shadow(0 0 calc(var(--bu) * 4px) rgba(255, 232, 160, 1));
+  animation: pedSpinCW 9s linear infinite;
+}
+.unit-pedestal[data-rarity="UR"] .ped-sparks { opacity: 1; }
+.unit-pedestal[data-rarity="UR"] .ped-sparks b {
+  background: radial-gradient(circle, #fffdf4 0 28%, #ffe37e 58%, rgba(255, 170, 235, 0) 100%);
+  box-shadow: 0 0 calc(var(--bu) * 5px) rgba(255, 236, 170, 0.95);
+  animation: pedSparkRise 1.9s ease-out infinite;
+}
+.unit-pedestal[data-rarity="UR"] .ped-sparks b:nth-child(1) { left: 12%; animation-delay: 0s; }
+.unit-pedestal[data-rarity="UR"] .ped-sparks b:nth-child(2) { left: 31%; animation-delay: 0.38s; }
+.unit-pedestal[data-rarity="UR"] .ped-sparks b:nth-child(3) { left: 50%; animation-delay: 0.16s; }
+.unit-pedestal[data-rarity="UR"] .ped-sparks b:nth-child(4) { left: 69%; animation-delay: 0.62s; }
+.unit-pedestal[data-rarity="UR"] .ped-sparks b:nth-child(5) { left: 87%; animation-delay: 0.86s; }
+
+@keyframes pedTierBreath {
+  from { transform: translateX(-50%) scale(0.972); opacity: 0.86; }
+  to   { transform: translateX(-50%) scale(1.022); opacity: 1; }
+}
+@keyframes pedGlowPulse {
+  from { opacity: 0.78; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1.05); }
+}
+@keyframes pedSpinCW {
+  from { transform: translate(-50%, -50%) scaleY(var(--pedflat)) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) scaleY(var(--pedflat)) rotate(360deg); }
+}
+@keyframes pedSpinCCW {
+  from { transform: translate(-50%, -50%) scaleY(var(--pedflat)) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) scaleY(var(--pedflat)) rotate(-360deg); }
+}
+@keyframes pedSparkRise {
+  0%   { opacity: 0; transform: translateY(0) scale(0.4); }
+  16%  { opacity: 1; transform: translateY(calc(var(--bu) * -6px)) scale(1.05); }
+  60%  { opacity: 0.75; }
+  100% { opacity: 0; transform: translateY(calc(var(--bu) * -32px)) scale(0.35); }
+}
+.unit.is-dead .unit-pedestal { animation: none !important; opacity: 0; transition: opacity 0.4s ease; }
+
+/* ── melee afterimage trail — quiet companion behind the real body ── */
+.unit-ghost { opacity: 0.32; animation: unitGhostFade 0.26s ease-out forwards; }
+.unit-ghost.ally .unit-sprite { filter: brightness(1.12) saturate(1.05) drop-shadow(0 0 calc(var(--bu) * 3px) rgba(130, 195, 255, 0.6)); }
+.unit-ghost.enemy .unit-sprite { filter: brightness(0.9) saturate(0.95) sepia(0.18) hue-rotate(-24deg); }
+@keyframes unitGhostFade {
+  0%   { opacity: 0.32; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unit-pedestal, .unit-pedestal *, .unit-pedestal::before, .unit-pedestal::after { animation: none !important; }
+}
+html[data-quality="low"] .unit-pedestal, html[data-quality="low"] .unit-pedestal * { animation: none !important; }

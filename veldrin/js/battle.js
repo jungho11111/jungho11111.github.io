@@ -119,19 +119,21 @@
   };
   const ROLE_INTERVAL = { attacker: 1.05, assassin: 0.95, archer: 1.1, mage: 1.2, tank: 1.25, healer: 1.3, support: 1.3 };
 
-  /* Layout in % of the battlefield (feet anchor) — STEP 0.28 isometric 3-row spread.
-     The row perspective scale lives on the unit itself (--usc) so each name/HP
-     bar hugs its own hero's head, and the rows are separated far enough that
-     every ally's info bar clears the row above (QA maxInfoOverlap === 0).
+  /* Layout in % of the battlefield (feet anchor) — STEP 0.30 compact 3-row spread.
+     The 3 rows are pulled toward the centre of the stone plaza (top row was
+     parked far back by the fence) and the perspective scale difference is
+     softened (0.68 / 0.77 / 0.86 vs the old 0.54 / 0.66 / 0.80) so every row
+     reads large and close while all feet still stand on the paving
+     (feetAbovePlaza === 0, QA maxInfoOverlap === 0).
      ROW_DX slants each row slightly (back row left → front row right). */
   const ALLY_X = [12.4, 25.2, 38.0];
   const ENEMY_X = [87.6, 74.8, 62.0];
-  const ROW_Y  = [25.6, 57.6, 96.4];
-  const ROW_SC = [0.54, 0.66, 0.80];
+  const ROW_Y  = [37.0, 63.5, 91.5];
+  const ROW_SC = [0.68, 0.77, 0.86];
   const ROW_DX = [-1.5, 0, 1.5];
   const DEFAULT_GRID_POS = [3, 2, 8, 1, 7];
-  const DASH_GAP = 11;          // % in front of target where melee stops
-  const GHOST_T = [0.16, 0.38, 0.60, 0.82];
+  const DASH_CONTACT = 0.9;    // how close to target centre the dasher stops (× half-width sum)
+  const GHOST_T = [0.30, 0.58, 0.84];
 
   /* Action timing (seconds at 1×) */
   const FRAME_ATK    = [2, 3, 4];
@@ -248,7 +250,7 @@
   function skillCds(id) {
     const rec = SD && SD.names && SD.names[id];
     if (rec && rec.cd && rec.cd.length >= 2) return [rec.cd[0], rec.cd[1]];
-    return [4, 7];
+    return [16, 28];
   }
   function skillIcon(id, slot) {
     const h = H.getHero(id);
@@ -536,7 +538,7 @@
       isBoss: !!o.boss, useSheet: useSheet, artSrc: artSrc, rarity: rarity, usc: usc,
       maxHp: o.maxHp, hp: o.maxHp, atk: o.atk, def: o.def,
       interval: o.interval || 1.2, atkTimer: o.atkTimer != null ? o.atkTimer : 1.0,
-      cd: [0, 0], cdMax: o.cdMax || [4, 7],
+      cd: [0, 0], cdMax: o.cdMax || [16, 28],
       slot: o.slot, row: pos.row, col: pos.col,
       x: pos.x, y: pos.y, homeX: pos.x, homeY: pos.y, curX: pos.x, curY: pos.y, scale: scale,
       dead: false, act: null, state: 'idle', frame: -1,
@@ -544,14 +546,23 @@
       spawn: o.side === 'enemy' ? -(o.spawnDelay || 0) : 1,
       hurtT: 0, recoilT: 0, recoilDur: 0.22, recoilDir: 0, _zi: -1, _selState: null, _deadState: null, _lastHpPct: -1,
       atb: 0, atbShown: -1, falling: false, fallT: 0, specialIn: o.boss ? 2 : 0, skBonus: [0, 0],
-      el: null, bodyEl: null, spriteEl: null, hpFillEl: null, nameEl: null, atbFillEl: null, ringEl: null, pedEl: null
+      el: null, bodyEl: null, spriteEl: null, hpFillEl: null, nameEl: null, atbFillEl: null, ringEl: null, pedEl: null, shadowEl: null
     };
     const wrap = document.createElement('div');
     wrap.innerHTML =
       '<div class="unit ' + (u.side === 'enemy' ? 'enemy' : 'ally') + (u.isBoss ? ' boss' : '') + '">' +
         '<span class="unit-aura" aria-hidden="true"></span>' +
         '<span class="unit-shadow" aria-hidden="true"></span>' +
-        (u.side === 'ally' ? '<span class="unit-pedestal" data-rarity="' + esc(rarity) + '" aria-hidden="true"></span>' : '') +
+        (u.side === 'ally'
+          ? '<span class="unit-pedestal" data-rarity="' + esc(rarity) + '" aria-hidden="true">' +
+              '<i class="ped-glow"></i>' +
+              '<i class="ped-ring ped-ring-1"></i>' +
+              '<i class="ped-ring ped-ring-2"></i>' +
+              '<i class="ped-sigil"></i>' +
+              '<i class="ped-marks"></i>' +
+              '<span class="ped-sparks"><b></b><b></b><b></b><b></b><b></b></span>' +
+            '</span>'
+          : '') +
         '<span class="unit-turn-ring" aria-hidden="true"></span>' +
         '<div class="unit-body">' +
           '<div class="unit-sprite ' + (useSheet ? 'is-sheet' : 'is-standing') + '">' +
@@ -572,6 +583,7 @@
     u.atbFillEl = u.el.querySelector('.unit-atb-fill');
     u.ringEl = u.el.querySelector('.unit-turn-ring');
     u.pedEl = u.el.querySelector('.unit-pedestal');
+    u.shadowEl = u.el.querySelector('.unit-shadow');
     u.el.style.setProperty('--usc', usc.toFixed(3));
     u.el.style.left = u.x + '%';
     u.el.style.top = u.y + '%';
@@ -725,14 +737,15 @@
     const es = u.side === 'enemy' ? 1.05 : 1;
     if (type === 'atk') {
       if (ranged) return { dur: 0.66 * es, hitAt: 0.16 * es, outAt: 0, backAt: 0.40 * es };
-      return { dur: 0.74 * es, hitAt: 0.28 * es, outAt: 0.24 * es, backAt: 0.46 * es };
+      /* melee: fast ease-out dash → strike hold (hitAt) → ease-in-out return */
+      return { dur: 0.80 * es, hitAt: 0.33 * es, outAt: 0.30 * es, backAt: 0.52 * es };
     }
     if (type === 'skill1') {
       if (ranged) return { dur: 0.96, hitAt: 0.32, outAt: 0, backAt: 0.60 };
-      return { dur: 0.98, hitAt: 0.36, outAt: 0.30, backAt: 0.64 };
+      return { dur: 1.00, hitAt: 0.37, outAt: 0.32, backAt: 0.66 };
     }
     if (ranged) return { dur: 1.26, hitAt: 0.40, outAt: 0, backAt: 0.88 };
-    return { dur: 1.28, hitAt: 0.42, outAt: 0.34, backAt: 0.86 };
+    return { dur: 1.30, hitAt: 0.43, outAt: 0.36, backAt: 0.88 };
   }
 
   function beginAct(u, type, opts) {
@@ -767,23 +780,32 @@
     markTurn(u, d);
   }
 
+  /* on-screen px that puts the dasher's body right in front of the target
+     (both unit boxes are 116px × --bu × usc wide → stop at DASH_CONTACT of
+     the combined half-widths, converted back to field %). */
+  function dashGapPct(uscA, uscB) {
+    const halfSum = 58 * buVal * ((uscA || 1) + (uscB || 1));
+    return clamp((halfSum * DASH_CONTACT) / Math.max(1, fieldBox.width) * 100, 5.2, 12.5);
+  }
+
   function computeDashDest(u, d, type) {
     if (type === 'skill2') {
       const list = aliveEnemies();
       if (list.length > 1) {
-        let sx = 0, sy = 0;
-        list.forEach(function (e) { sx += e.x; sy += e.y; });
+        let sx = 0, sy = 0, su = 0;
+        list.forEach(function (e) { sx += e.x; sy += e.y; su += (e.usc || 1); });
         const cx = sx / list.length, cy = sy / list.length;
-        d.destX = clamp(cx - d.dir * 15, 4, 96);
-        d.destY = clamp(cy, 22, 90);
+        const avgU = su / list.length;
+        d.destX = clamp(cx - d.dir * (dashGapPct(u.usc, avgU) + 4), 4, 96);
+        d.destY = clamp(cy, ROW_Y[0] - 4, ROW_Y[2] + 3);
         return;
       }
     }
     let tgt = d.target && !d.target.dead ? d.target : pickTarget(u);
     if (!tgt) { d.dash = false; return; }
     d.target = tgt;
-    d.destX = clamp(tgt.x - d.dir * DASH_GAP, 4, 96);
-    d.destY = clamp(tgt.y, 22, 90);
+    d.destX = clamp(tgt.x - d.dir * dashGapPct(u.usc, tgt.usc), 4, 96);
+    d.destY = clamp(tgt.y, ROW_Y[0] - 4, ROW_Y[2] + 3);
   }
 
   function buildMeleeHits(u, d, type) {
@@ -974,22 +996,33 @@
     }
   }
 
-  /* fire the first queued manual skill as the very next action */
+  /* fire a RESERVED manual skill as the next action — ONLY when its own delay
+     gauge (ATB) is already 100% (u.atb >= 1.0), its cooldown is finished and
+     nobody is acting right now. Entries whose gauge is still below 100% stay
+     queued and wait for their gauge to fill. */
+  function readyQueuedIndex() {
+    for (let i = 0; i < queue.length; i++) {
+      const q = queue[i];
+      const u = q.unit, slot = q.slot;
+      if (!u || u.dead || u.cd[slot - 1] > 0.05) { queue.splice(i, 1); i--; continue; }
+      if (u.act) continue;
+      if (u.atb < 1 - 1e-6) continue;
+      return i;
+    }
+    return -1;
+  }
   function tryStartQueued() {
     if (phase !== 'combat' || turnActor) return false;
-    while (queue.length) {
-      const q = queue[0];
-      const u = q.unit, slot = q.slot;
-      if (!u || u.dead || u.cd[slot - 1] > 0.05 || !aliveEnemies().length) { queue.shift(); continue; }
-      queue.shift();
-      clearPopups();
-      turnActor = u; u.atb = 0; turnGap = 0;
-      if (!castSkillNow(u, slot)) { turnActor = null; turnGap = TURN_GAP; continue; }
-      paintSkillMatrix(true);
-      return true;
-    }
+    if (!aliveEnemies().length) return false;
+    const qi = readyQueuedIndex();
+    if (qi < 0) { paintSkillMatrix(true); return false; }
+    const q = queue.splice(qi, 1)[0];
+    const u = q.unit, slot = q.slot;
+    clearPopups();
+    turnActor = u; u.atb = 0; turnGap = 0;
+    if (!castSkillNow(u, slot)) { turnActor = null; turnGap = TURN_GAP; paintSkillMatrix(true); return false; }
     paintSkillMatrix(true);
-    return false;
+    return true;
   }
 
   /* projectile style derived from element + role */
@@ -1512,7 +1545,8 @@
       if (pc) { onWaveCleared(); return; }
     }
 
-    // 1) manual skill queue always fires as the very next action (immediately when idle)
+    // 1) a reserved skill whose unit is ALREADY at 100% delay fires first
+    //    (never before 100% — that check lives inside tryStartQueued)
     if (!turnActor && queue.length) {
       if (tryStartQueued()) return;
     }
@@ -1533,7 +1567,11 @@
       u.atb += sdt / Math.max(0.2, u.interval);
     }
 
-    // 4) the moment a gauge hits 100% → that ONE unit acts
+    // 4) a unit that has just reached 100% and holds a reservation uses it now
+    if (queue.length) {
+      if (tryStartQueued()) return;
+    }
+    // 5) the moment a gauge hits 100% → that ONE unit acts
     const next = pickAtbActor();
     if (next) startTurn(next);
   }
@@ -1603,7 +1641,7 @@
     wrap.appendChild(sp);
     ghost.appendChild(wrap);
     u.el.parentNode.appendChild(ghost);
-    setTimeout(function () { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 420);
+    setTimeout(function () { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 300);
   }
 
   function paintUnit(u, dt) {
@@ -1676,9 +1714,14 @@
         else k = 1 - easeInOut(clamp((d.t - backAt) / Math.max(0.05, d.dur - backAt), 0, 1));
         curX = u.homeX + (d.destX - u.homeX) * k;
         curY = u.homeY + (d.destY - u.homeY) * k;
-        x += (curX - u.homeX) / 100 * fieldBox.width;
-        y += (curY - u.homeY) / 100 * fieldBox.height;
-        // afterimage trail on the way out
+        // `.unit-body` lives INSIDE the --usc-scaled unit box, so the field-%
+        // offset must be converted to screen px and then divided by --usc —
+        // otherwise the dash is shortened by usc (0.54–0.86) and the real body
+        // stops far short of the target while only the ghosts reach it.
+        const uscDash = u.usc || 1;
+        x += (((curX - u.homeX) / 100) * fieldBox.width) / uscDash;
+        y += (((curY - u.homeY) / 100) * fieldBox.height) / uscDash;
+        // subtle afterimage trail hugging the path behind the real body
         if (d.t < outAt) {
           const frac = d.t / outAt;
           while (d.ghost < GHOST_T.length && frac >= GHOST_T[d.ghost]) {
@@ -1747,6 +1790,10 @@
     // dynamic z-order synced to live Y (attacking dasher +4 so it never clips under target)
     const zi = Math.round(curY * 10) + ((d && d.dash) ? 4 : 0);
     if (u._zi !== zi) { u._zi = zi; u.el.style.zIndex = String(zi); }
+    // ground shadow travels with the body (so a dashing hero stays grounded)
+    if (u.shadowEl) {
+      u.shadowEl.style.transform = 'translate(calc(-50% + ' + x.toFixed(2) + 'px), ' + y.toFixed(2) + 'px)';
+    }
     u.bodyEl.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ',' + sy.toFixed(3) + ')';
 
     // sprite frame
@@ -2148,7 +2195,14 @@
     const fr = els.field.getBoundingClientRect();
     const r = u.bodyEl.getBoundingClientRect();
     const x = r.left + r.width / 2 - fr.left;
-    const y = r.top + r.height * 0.24 - fr.top;
+    let y = r.top + r.height * 0.24 - fr.top;
+    // start clearly ABOVE the name + HP bar (unit-info sits on top of the unit box)
+    // so a damage number never overlaps the target's HP bar.
+    const infoEl = u.el ? u.el.querySelector('.unit-info') : null;
+    if (infoEl) {
+      const ir = infoEl.getBoundingClientRect();
+      if (ir.height > 0) y = (ir.top - fr.top) - 11 * buVal;
+    }
     const el = document.createElement('span');
     el.className = 'dmg-pop' + (kind === 'crit' ? ' is-crit' : kind === 'heal' ? ' is-heal' : kind === 'hurt' ? ' is-hurt' : '');
     el.textContent = text;
@@ -2302,7 +2356,13 @@
     queue.push({ unit: u, slot: slot });
     sfxSelect();
     paintSkillMatrix(true);
-    if (!turnActor) tryStartQueued();   // idle between turns → fire immediately
+    // Immediate cast ONLY when this unit's delay gauge is already 100% (>= 1.0),
+    // cooldown is done and it is not attacking/casting right now. Below 100% it
+    // stays as a reservation (예약 · NEXT badge) until the gauge fills up.
+    if (!turnActor && !u.act && u.atb >= 1 - 1e-6 && u.cd[slot - 1] <= 0.05) {
+      tryStartQueued();
+    }
+    return;
   }
 
   /* ── language refresh ───────────────────────────────────────── */
@@ -2494,7 +2554,7 @@
         activeActors: activeActors,
         turnGap: Number(turnGap.toFixed(3)),
         actionCount: actionCount,
-        queued: queue.map(function (q) { return { id: q.unit.heroId, slot: q.slot }; }),
+        queued: queue.map(function (q) { return { id: q.unit.heroId, idx: allies.indexOf(q.unit), slot: q.slot, atb: Number(clamp(q.unit.atb, 0, 2).toFixed(3)) }; }),
         spotlight: els.view ? (els.view.classList.contains('is-spot-strong') ? 'strong' : (els.view.classList.contains('is-spot-mild') ? 'mild' : 'none')) : 'none',
         result: result ? { victory: result.victory } : null,
         rewardsGiven: rewardsGiven,
