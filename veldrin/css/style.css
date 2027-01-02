@@ -9145,3 +9145,84 @@ html[data-quality="low"] .unit-pedestal, html[data-quality="low"] .unit-pedestal
 .shop-top { min-width: 0; }
 .shop-sub { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .shop-brand { flex: none; }
+
+/* ══════════════════════════════════════════════════════════════
+   STEP 0.36 · SHOP2 — 💎 젬 상점(구매 무제한) vs 🪙 골드 상점(일일·주간 한정 + 광고 3회)
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── left rail: grouped categories (젬 상점 / 골드 상점 / 한정·특가) ── */
+.shop-rail { width: calc(var(--d) * 128px); }
+.shop-rail-t { margin-bottom: calc(var(--d) * 3px); }
+.shop-cats { gap: calc(var(--d) * 1px); }
+.shop-grp { margin: calc(var(--d) * 2px) 0 calc(var(--d) * 1px); padding: calc(var(--d) * 1.5px) calc(var(--d) * 4px) calc(var(--d) * 2px); border-radius: calc(var(--d) * 5px); }
+.shop-grp:first-child { margin-top: 0; }
+.shop-grp .grp-t { display: flex; align-items: center; gap: calc(var(--d) * 3px); margin: 0; font-family: var(--font-rpg); font-size: calc(var(--d) * 9px); font-weight: 900; letter-spacing: .01em; line-height: 1.05; white-space: nowrap; }
+.shop-grp .grp-t img { width: calc(var(--d) * 12px); height: calc(var(--d) * 12px); object-fit: contain; flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.shop-grp .grp-b { margin: calc(var(--d) * 0.5px) 0 0; font-family: var(--font-ui); font-size: calc(var(--d) * 6.4px); font-weight: 800; line-height: 1.08; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shop-grp.is-gem { background: linear-gradient(180deg, rgba(122, 42, 110, .55), rgba(42, 16, 62, .5)); border: 1px solid rgba(255, 150, 230, .42); }
+.shop-grp.is-gem .grp-t { color: #ffdcf5; }
+.shop-grp.is-gem .grp-b { color: #ffb4ea; }
+.shop-grp.is-gold { background: linear-gradient(180deg, rgba(124, 86, 24, .58), rgba(54, 32, 8, .52)); border: 1px solid rgba(255, 208, 110, .5); }
+.shop-grp.is-gold .grp-t { color: #ffe8b0; }
+.shop-grp.is-gold .grp-b { color: #ffcf78; }
+.shop-grp.is-limited { padding-top: calc(var(--d) * 1.2px); padding-bottom: calc(var(--d) * 1.2px); background: rgba(10, 16, 38, .4); border: 1px solid rgba(232, 200, 119, .18); }
+.shop-grp.is-limited .grp-t { font-size: calc(var(--d) * 8.2px); line-height: 1; color: #cfc4ab; }
+.shop-grp.is-limited .grp-b { display: none; }
+
+/* tabs: tighter + group accent */
+.shop-cat { height: calc(var(--d) * 22px); font-size: calc(var(--d) * 8.8px); gap: calc(var(--d) * 3.5px); padding: 0 calc(var(--d) * 5px); }
+.shop-cat img { width: calc(var(--d) * 13px); height: calc(var(--d) * 13px); }
+.shop-cat.is-gem { border-color: rgba(255, 150, 230, .24); }
+.shop-cat.is-gold { border-color: rgba(255, 208, 110, .28); }
+.shop-cat.is-gem.is-active { background: linear-gradient(180deg, #ffe2f6, #d987c2 48%, #9c4b86); border-color: rgba(255, 226, 246, .9); color: #2c0a22; }
+.shop-cat.is-gold.is-active { background: linear-gradient(180deg, #f9e9b7, #d0a04a); border-color: rgba(255, 246, 214, .85); color: #231706; }
+
+/* ── main group band (젬 상점 무제한 / 한정·특가) ── */
+.shop-band { flex: none; display: flex; align-items: center; gap: calc(var(--d) * 6px); height: calc(var(--d) * 30px); padding: 0 calc(var(--d) * 10px); border-radius: calc(var(--d) * 7px); overflow: hidden; }
+.shop-band[hidden] { display: none; }
+.shop-band.is-gem { background: linear-gradient(90deg, rgba(108, 34, 102, .92), rgba(34, 18, 60, .9)); border: 1px solid rgba(255, 150, 230, .45); box-shadow: inset 0 1px 0 rgba(255, 220, 246, .14); }
+.shop-band.is-limited { background: linear-gradient(90deg, rgba(66, 54, 34, .92), rgba(24, 22, 20, .9)); border: 1px solid rgba(232, 200, 119, .34); }
+.shop-band .sb-ic { width: calc(var(--d) * 17px); height: calc(var(--d) * 17px); object-fit: contain; flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.shop-band .sb-title { font-family: var(--font-rpg); font-size: calc(var(--d) * 13px); font-weight: 900; color: #fff6e4; letter-spacing: .02em; white-space: nowrap; }
+.shop-band .sb-badge { flex: none; display: inline-grid; place-items: center; height: calc(var(--d) * 17px); padding: 0 calc(var(--d) * 8px); border-radius: 999px; font-size: calc(var(--d) * 8px); font-weight: 900; white-space: nowrap; }
+.shop-band.is-gem .sb-badge { background: rgba(255, 150, 230, .22); border: 1px solid rgba(255, 170, 235, .65); color: #ffd9f4; }
+.shop-band.is-limited .sb-badge { background: rgba(232, 200, 119, .18); border: 1px solid rgba(232, 200, 119, .55); color: #ffe8b8; }
+.shop-band .sb-note { margin-left: auto; font-size: calc(var(--d) * 8px); font-weight: 700; color: rgba(236, 228, 208, .82); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── cards: unlimited (gem) vs limited (gold) ── */
+.shop-card.is-unlim { border-color: rgba(255, 150, 230, .34); }
+.shop-card.is-unlim::before { background: linear-gradient(180deg, transparent, rgba(255, 150, 230, .7), transparent); }
+.shop-card.is-unlim .c-lim, .shop-card .c-unlim { color: #ffb4ea; }
+.shop-card.is-lim::before { background: linear-gradient(180deg, transparent, rgba(232, 200, 119, .72), transparent); }
+
+/* ── product grid becomes scrollable when a tab has more than 2 rows (gold shop) ── */
+.shop-grid { overflow-y: auto; overscroll-behavior: contain; padding-right: calc(var(--d) * 2px); scrollbar-width: thin; scrollbar-color: rgba(232, 200, 119, .55) transparent; }
+.shop-grid::-webkit-scrollbar { width: calc(var(--d) * 4px); }
+.shop-grid::-webkit-scrollbar-thumb { background: rgba(232, 200, 119, .5); border-radius: 99px; }
+.shop-grid::-webkit-scrollbar-track { background: transparent; }
+
+/* ── gold shop: 골드 → 젬 환전 banner (젬 주머니 ×100 · 기본 2회 + 광고 3회) ── */
+.shop-banner.is-exchange { background: linear-gradient(100deg, #2a1630 0%, #3a1c46 32%, #2b2050 62%, #12264e 100%); }
+.shop-banner.is-exchange::before { background: radial-gradient(70% 120% at 88% 50%, rgba(255, 120, 230, .34), transparent 62%), radial-gradient(55% 110% at 12% 50%, rgba(255, 196, 90, .22), transparent 70%); }
+.shop-banner.is-exchange .b-art { width: calc(var(--d) * 118px); display: grid; place-items: center; -webkit-mask-image: none; mask-image: none; }
+.shop-banner.is-exchange .b-art img { width: calc(var(--d) * 84px); height: calc(var(--d) * 84px); object-fit: contain; filter: drop-shadow(0 0 calc(var(--d) * 10px) rgba(255, 130, 230, .7)); }
+.shop-banner.is-exchange .b-buy { width: calc(var(--d) * 216px); margin-right: calc(var(--d) * 112px); gap: calc(var(--d) * 2px); }
+.shop-banner.is-exchange .b-lim { display: flex; align-items: center; gap: calc(var(--d) * 3px); font-size: calc(var(--d) * 8.2px); font-weight: 800; color: #ffe2ac; white-space: nowrap; text-shadow: 0 1px 2px #000; }
+.shop-banner.is-exchange .b-lim i { font-style: normal; color: rgba(255, 226, 172, .55); }
+.shop-banner.is-exchange .ribbon { font-size: calc(var(--d) * 7px); letter-spacing: 0; white-space: nowrap; }
+.shop-banner.is-exchange .shop-cta { min-width: calc(var(--d) * 196px); padding: 0 calc(var(--d) * 12px); }
+.shop-cta.is-ad, .shop-price-btn.is-ad { background-image: none; background: linear-gradient(180deg, #d9ffe9, #59c58c 44%, #1f7a52); border: 1px solid rgba(190, 255, 214, .88); border-radius: calc(var(--d) * 6px); color: #062a1b; text-shadow: 0 1px 1px rgba(255, 255, 255, .35); letter-spacing: 0; }
+.shop-cta.is-ad { min-width: calc(var(--d) * 196px); padding: 0 calc(var(--d) * 8px); font-size: calc(var(--d) * 8px); }
+.shop-price-btn.is-ad { font-size: calc(var(--d) * 7.6px); }
+
+/* ── ad simulation overlay (웹 체험: 2초 재생 후 +1회 오픈) ── */
+.shop-ad { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(4, 7, 18, .86); border-radius: calc(var(--d) * 6px); }
+.shop-ad[hidden] { display: none; }
+.shop-ad-box { width: calc(var(--d) * 300px); padding: calc(var(--d) * 16px) calc(var(--d) * 20px) calc(var(--d) * 15px); border-radius: calc(var(--d) * 10px); border: 1px solid rgba(255, 214, 140, .55); background: linear-gradient(180deg, #1c2856, #0a1026); box-shadow: 0 calc(var(--d) * 10px) calc(var(--d) * 30px) rgba(0, 0, 0, .6); text-align: center; }
+.shop-ad-box .ad-kicker { display: block; font-family: var(--font-rpg); font-size: calc(var(--d) * 8px); font-weight: 900; letter-spacing: .24em; color: #d9bd85; }
+.shop-ad-box .ad-play { display: grid; place-items: center; width: calc(var(--d) * 38px); height: calc(var(--d) * 38px); margin: calc(var(--d) * 8px) auto calc(var(--d) * 6px); border-radius: 50%; border: 2px solid rgba(255, 214, 140, .8); }
+.shop-ad-box .ad-play::before { content: ""; width: 0; height: 0; margin-left: calc(var(--d) * 3px); border-left: calc(var(--d) * 12px) solid #ffe3a8; border-top: calc(var(--d) * 7px) solid transparent; border-bottom: calc(var(--d) * 7px) solid transparent; }
+.shop-ad-box .ad-title { margin: calc(var(--d) * 4px) 0 0; font-family: var(--font-rpg); font-size: calc(var(--d) * 15px); font-weight: 900; color: #fff3d3; }
+.shop-ad-box .ad-sub { margin: calc(var(--d) * 3px) 0 0; font-size: calc(var(--d) * 9px); font-weight: 700; color: #cfd8f0; }
+.shop-ad-box .ad-bar { height: calc(var(--d) * 6px); margin-top: calc(var(--d) * 10px); border-radius: 99px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.shop-ad-box .ad-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #ffd98a, #ff9ee0); }

@@ -223,8 +223,8 @@
   </style>
 
   <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
-  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-rates1" onload="this.onload=null;this.rel='stylesheet';">
-  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-rates1"></noscript>
+  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-shop2" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-shop2"></noscript>
 </head>
 <body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
@@ -1939,7 +1939,7 @@
             <span class="shop-kicker">VELDRIN SHOP</span>
             <h1 class="shop-title" id="shopTitle" data-i18n="shopTitle">상점</h1>
           </div>
-          <p class="shop-sub" data-i18n="shopSub">매일 바뀌는 특가 · 한정 패키지 · 재화</p>
+          <p class="shop-sub" id="shopSub">젬 상점 · 구매 제한 없음 (무제한)</p>
           <div class="shop-res">
             <span class="shop-pill p-gold"><img src="assets/ui/pack544/ico_gold.webp" alt="" draggable="false" decoding="async"><em data-i18n="lobbyGold">골드</em><b id="shopGold">12,500</b></span>
             <span class="shop-pill p-gem"><img src="assets/ui/pack544/ico_gem.webp" alt="" draggable="false" decoding="async"><em data-i18n="lobbyGems">젬</em><b id="shopGems">18,000</b></span>
@@ -1957,9 +1957,19 @@
             </div>
           </aside>
           <main class="shop-main">
-            <section class="shop-banner" id="shopBanner" aria-label="특가 패키지"></section>
+            <section class="shop-band" id="shopBand" hidden></section>
+            <section class="shop-banner" id="shopBanner" aria-label="특가 패키지" hidden></section>
             <div class="shop-grid" id="shopGrid"></div>
           </main>
+        </div>
+        <div class="shop-ad" id="shopAd" hidden>
+          <div class="shop-ad-box" role="status" aria-live="polite">
+            <span class="ad-kicker">VELDRIN AD</span>
+            <span class="ad-play" aria-hidden="true"></span>
+            <p class="ad-title" id="shopAdTitle">광고 시청 중...</p>
+            <p class="ad-sub" id="shopAdSub">잠시만 기다려 주세요 (2)</p>
+            <div class="ad-bar"><i id="shopAdBar"></i></div>
+          </div>
         </div>
       </div>
     </div>
@@ -2520,28 +2530,28 @@
   </div>
 </div>
 
-<script src="js/splash.js?v=20270102-rates1" defer></script>
-<script src="js/i18n.js?v=20270102-rates1" defer></script>
-<script src="js/audio.js?v=20270102-rates1" defer></script>
-<script src="js/fx.js?v=20270102-rates1" defer></script>
-<script src="js/heroes_data.js?v=20270102-rates1" defer></script>
-<script src="js/skills_data.js?v=20270102-rates1" defer></script>
-<script src="js/heroes.js?v=20270102-rates1" defer></script>
-<script src="js/skill-enhance.js?v=20270102-rates1" defer></script>
-<script src="js/equip.js?v=20270102-rates1" defer></script>
-<script src="js/market.js?v=20270102-rates1" defer></script>
-<script src="js/shop.js?v=20270102-rates1" defer></script>
-<script src="js/showcase.js?v=20270102-rates1" defer></script>
-<script src="js/lobby-fx.js?v=20270102-rates1" defer></script>
-<script src="js/lobby.js?v=20270102-rates1" defer></script>
-<script src="js/roster.js?v=20270102-rates1" defer></script>
-<script src="js/codex.js?v=20270102-rates1" defer></script>
-<script src="js/gacha.js?v=20270102-rates1" defer></script>
-<script src="js/fusion.js?v=20270102-rates1" defer></script>
-<script src="js/lobbyextras.js?v=20270102-rates1" defer></script>
-<script src="js/lobbychat.js?v=20270102-rates1" defer></script>
-<script src="js/formation.js?v=20270102-rates1" defer></script>
-<script src="js/battle.js?v=20270102-rates1" defer></script>
-<script src="js/app.js?v=20270102-rates1" defer></script>
+<script src="js/splash.js?v=20270102-shop2" defer></script>
+<script src="js/i18n.js?v=20270102-shop2" defer></script>
+<script src="js/audio.js?v=20270102-shop2" defer></script>
+<script src="js/fx.js?v=20270102-shop2" defer></script>
+<script src="js/heroes_data.js?v=20270102-shop2" defer></script>
+<script src="js/skills_data.js?v=20270102-shop2" defer></script>
+<script src="js/heroes.js?v=20270102-shop2" defer></script>
+<script src="js/skill-enhance.js?v=20270102-shop2" defer></script>
+<script src="js/equip.js?v=20270102-shop2" defer></script>
+<script src="js/market.js?v=20270102-shop2" defer></script>
+<script src="js/shop.js?v=20270102-shop2" defer></script>
+<script src="js/showcase.js?v=20270102-shop2" defer></script>
+<script src="js/lobby-fx.js?v=20270102-shop2" defer></script>
+<script src="js/lobby.js?v=20270102-shop2" defer></script>
+<script src="js/roster.js?v=20270102-shop2" defer></script>
+<script src="js/codex.js?v=20270102-shop2" defer></script>
+<script src="js/gacha.js?v=20270102-shop2" defer></script>
+<script src="js/fusion.js?v=20270102-shop2" defer></script>
+<script src="js/lobbyextras.js?v=20270102-shop2" defer></script>
+<script src="js/lobbychat.js?v=20270102-shop2" defer></script>
+<script src="js/formation.js?v=20270102-shop2" defer></script>
+<script src="js/battle.js?v=20270102-shop2" defer></script>
+<script src="js/app.js?v=20270102-shop2" defer></script>
 </body>
 </html>

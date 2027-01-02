@@ -1,15 +1,22 @@
 /* ═══════════════════════════════════════════════════════════════
-   VELDRIN KNIGHTS — STEP 0.34 SHOP (초보 한정판 · 초반 필수템 중심)
-   • 확정 시안 downloads/veldrin_shop_opt1_classic.png (915×412) 그대로
-       헤더: ← 로비 · VELDRIN SHOP / 상점 · 골드/젬/에너지 pill · X
-       좌측 카테고리 레일 6탭
-         초보 한정판 · 소환권 · 장비·강화 · 골드·에너지 · 스페셜 · 마일리지
-       우측 3열 카드 그리드 · 상단 배너(초보 모험가 스타터 팩)
+   VELDRIN KNIGHTS — STEP 0.36 SHOP2
+   💎 젬 상점 (구매 제한 없음 · 무제한)  vs  🪙 골드 상점 (일일·주간 구매 한정)
+   • 헤더: ← 로비 · VELDRIN SHOP / 상점 · 골드/젬/에너지 pill · X
+   • 좌측 카테고리 레일 — 2개 그룹(+한정·특가)으로 명확히 분리
+       [젬 상점 · 무제한]
+         소환권 (젬)            영웅 ×1/×10 · 장비 ×1/×10 · 장비 5매
+         골드·강화·에너지 (젬)   골드 주머니 小/中/大 · 강화석 ×30/×100 · 에너지 포션 +80
+       [골드 상점 · 일일·주간 한정]
+         골드 상품              젬 주머니 ×100 (100,000 골드 → 100 젬)
+                                기본 일일 2회 + 광고 보기 3회 = 하루 최대 5회 (500,000 골드 → 500 젬)
+                                에너지 +40 / +60 · 스킬 강화석 ×15 / ×30
+                                유물 소환권 ×5 / ×10 · 각성 재료(불꽃 정령의 정수)
+       [한정·특가]
+         초보 한정판 · 스페셜 · 마일리지
    • CURRENCY: 무료 + 보상형 광고 기반 — 현금 결제(₩/$) 없음.
-       가격은 젬 / 골드 / 무료(0) / 마일리지만 사용.
    • REAL purchase logic
        gold  → VeldrinHeroes.addGold/spendGold (로비·가챠·거래소와 같은 지갑)
-       gem   → VeldrinHeroes.addGems/spendGems  (한국어 명칭 젬 — i18n 기준)
+       gem   → VeldrinHeroes.addGems/spendGems  (한국어 명칭 젬)
        energy→ VeldrinHeroes.addEnergy (에너지 충전)
        skillstones → VeldrinSkillEnhance.addStones (스킬 강화 재료)
        ticket_hero · ticket_gear · ticket_relic · ticket_sr →
@@ -17,8 +24,9 @@
        (SSR/UR 확정권 상품은 판매하지 않는다 — 기존 저장분은 gacha.js에서만 소비)
        cosmetic_* · essence_fire → veldrin.shop.v1 영속 인벤토리
        mileage → 젬 결제액의 10% 적립, 마일리지 탭에서 사용
-     한도(1회 한정 · 일일 05:00 · 주간 월요일 05:00 · 한정 기간)는 실제 시각으로
-     계산·리셋되고, 한도 도달 시 「구매 완료」 비활성, 재화 부족 시 차단+토스트.
+     한도: 젬 상점 = 무제한(limit null) · 골드 상점 = 일일 05:00 / 주간 월요일 05:00 리셋
+           + 젬 주머니 ×100 = 기본 일일 2회 + 광고 시청 3회 추가 오픈(하루 최대 5회)
+     veldrin.shop.v1: counts · inv · mileage · ends · adKey · adExtraUsed
    • localStorage veldrin.shop.v1 · ko/en/ja/tw 4개 국어
    ═══════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -32,6 +40,7 @@
   const STORE_KEY = 'veldrin.shop.v1';
   const RESET_HOUR = 5;                    // daily reset 05:00 local (매일 05:00 갱신)
   const MILEAGE_RATE = 0.10;               // 젬 결제 10% 마일리지 적립
+  const AD_SECONDS = 2;                    // 광고 시뮬레이션 길이 (웹 체험 · SDK 미연결)
 
   /* ── asset paths (pack544 + live UI) ─────────────────────────── */
   const A = 'assets/ui/pack544/';
@@ -54,28 +63,166 @@
     heroYukihime: 'assets/heroes/yukihime.webp'
   };
 
-  /* ── category rail (6 tabs · early-game focused) ─────────────── */
-  const TABS = [
-    { id: 'starter', icon: ICON.bag,        label: 'shopTabStarter' },
-    { id: 'ticket',  icon: ICON.quest,      label: 'shopTabTicket' },
-    { id: 'gear',    icon: ICON.skillstone, label: 'shopTabGear' },
-    { id: 'gold',    icon: ICON.gold,       label: 'shopTabGold' },
-    { id: 'special', icon: ICON.friend,     label: 'shopTabSpecial' },
-    { id: 'mileage', icon: ICON.ranking,    label: 'shopTabMileage' }
+  /* ── left rail — grouped: 젬 상점(무제한) / 골드 상점(한정) / 한정·특가 ── */
+  const GROUPS = [
+    { id: 'gem',     icon: ICON.gem,  titleKey: 'shopGroupGem',     noteKey: 'shopGroupGemNote' },
+    { id: 'gold',    icon: ICON.gold, titleKey: 'shopGroupGold',    noteKey: 'shopGroupGoldNote' },
+    { id: 'limited', icon: ICON.bag,  titleKey: 'shopGroupLimited', noteKey: 'shopGroupLimitedNote' }
   ];
+
+  const TABS = [
+    { id: 'gem_summon', group: 'gem',     icon: ICON.quest,     label: 'shopTabGemSummon' },
+    { id: 'gem_goods',  group: 'gem',     icon: ICON.gem,       label: 'shopTabGemGoods' },
+    { id: 'gold',       group: 'gold',    icon: ICON.gold,      label: 'shopTabGoldGoods' },
+    { id: 'starter',    group: 'limited', icon: ICON.bag,       label: 'shopTabStarter' },
+    { id: 'special',    group: 'limited', icon: ICON.friend,    label: 'shopTabSpecial' },
+    { id: 'mileage',    group: 'limited', icon: ICON.ranking,   label: 'shopTabMileage' }
+  ];
+
+  const SUBS = {
+    gem_summon: 'shopSubGem',
+    gem_goods:  'shopSubGem',
+    gold:       'shopSubGold',
+    starter:    'shopSubStarter',
+    special:    'shopSubSpecial',
+    mileage:    'shopSubMileage'
+  };
 
   const LIM_DAY = ((2 * 24 + 14) * 3600 + 32 * 60) * 1000;        // 2일 14:32:00
 
-  /* ── product catalogue (초보 한정판 · 초반 필수템) ────────────────
+  /* ── product catalogue ───────────────────────────────────────────
      price.cur : gold | gem | mile | free
+     limit     : null → 구매 제한 없음(무제한, 젬 상점) | number → 구매 한도
      period    : daily(05:00) | weekly(월 05:00) | limited(ends[id]) | none
+     adExtra   : 광고 시청으로 추가 오픈되는 구매 횟수 (일일, 05:00 리셋)
      once      : true → 1회 한정 (period none)
      grant     : gold · gems · energy · skillstones · ticket_hero ·
                  ticket_gear · ticket_relic · ticket_sr ·
                  essence_fire · cosmetic_*
      ─────────────────────────────────────────────────────────────── */
   const PRODUCTS = [
-    /* ══ 초보 한정판 (starter) — 배너 + 6장 ══ */
+    /* ══ 💎 젬 상점 · 소환권 (gem · 무제한) ══ */
+    {
+      id: 'ticket_hero_1', tab: 'gem_summon', qty: '×1',
+      nameKey: 'shopP_ticket_hero_1_n', descKey: 'shopP_ticket_hero_1_d',
+      icon: ICON.quest, price: { cur: 'gem', n: 200 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { ticket_hero: 1 }
+    },
+    {
+      id: 'ticket_hero_10', tab: 'gem_summon', qty: '×10',
+      nameKey: 'shopP_ticket_hero_10_n', descKey: 'shopP_ticket_hero_10_d',
+      icon: ICON.quest, badge: 'best', price: { cur: 'gem', n: 1800 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { ticket_hero: 10 }
+    },
+    {
+      id: 'ticket_gear_1', tab: 'gem_summon', qty: '×1',
+      nameKey: 'shopP_ticket_gear_1_n', descKey: 'shopP_ticket_gear_1_d',
+      icon: ICON.eq193, price: { cur: 'gem', n: 200 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { ticket_gear: 1 }
+    },
+    {
+      id: 'ticket_gear_10', tab: 'gem_summon', qty: '×10',
+      nameKey: 'shopP_ticket_gear_10_n', descKey: 'shopP_ticket_gear_10_d',
+      icon: ICON.eq193, badge: 'best', price: { cur: 'gem', n: 1800 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { ticket_gear: 10 }
+    },
+    {
+      id: 'gear_ticket_5', tab: 'gem_summon', qty: '×5',
+      nameKey: 'shopP_gear_ticket_5_n', descKey: 'shopP_gear_ticket_5_d',
+      icon: ICON.eq193, badge: 'new', price: { cur: 'gem', n: 950 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { ticket_gear: 5 }
+    },
+
+    /* ══ 💎 젬 상점 · 골드·강화·에너지 (gem · 무제한) ══ */
+    {
+      id: 'gold_pouch_s', tab: 'gem_goods', qty: '×20K',
+      nameKey: 'shopP_gold_pouch_s_n', descKey: 'shopP_gold_pouch_s_d',
+      icon: ICON.gold, price: { cur: 'gem', n: 150 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { gold: 20000 }
+    },
+    {
+      id: 'gold_pouch_m', tab: 'gem_goods', qty: '×60K',
+      nameKey: 'shopP_gold_pouch_m_n', descKey: 'shopP_gold_pouch_m_d',
+      icon: ICON.gold, badge: 'best', price: { cur: 'gem', n: 400 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { gold: 60000 }
+    },
+    {
+      id: 'gold_pouch_l', tab: 'gem_goods', qty: '×200K',
+      nameKey: 'shopP_gold_pouch_l_n', descKey: 'shopP_gold_pouch_l_d',
+      icon: ICON.gold, badge: 'hot', price: { cur: 'gem', n: 1100 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { gold: 200000 }
+    },
+    {
+      id: 'skillstone_30', tab: 'gem_goods', qty: '×30',
+      nameKey: 'shopP_skillstone_30_n', descKey: 'shopP_skillstone_30_d',
+      icon: ICON.skillstone, badge: 'hot', price: { cur: 'gem', n: 300 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { skillstones: 30 }
+    },
+    {
+      id: 'skillstone_100', tab: 'gem_goods', qty: '×100',
+      nameKey: 'shopP_skillstone_100_n', descKey: 'shopP_skillstone_100_d',
+      icon: ICON.skillstone, badge: 'best', price: { cur: 'gem', n: 900 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { skillstones: 100 }
+    },
+    {
+      id: 'energy_refill_80', tab: 'gem_goods', qty: '+80',
+      nameKey: 'shopP_energy_refill_80_n', descKey: 'shopP_energy_refill_80_d',
+      icon: ICON.energy, price: { cur: 'gem', n: 120 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { energy: 80 }
+    },
+
+    /* ══ 🪙 골드 상점 (gold · 전 품목 일일/주간 구매 제한) ══ */
+    /* 핵심 — 골드 → 젬 환전: 기본 일일 2회 + 광고 보기 3회 (하루 최대 5회 = 500,000 골드 → 500 젬) */
+    {
+      id: 'gem_pouch_100', tab: 'gold', featured: true, exchange: true, qty: '×100',
+      nameKey: 'shopP_gem_pouch_100_n', descKey: 'shopP_gem_pouch_100_d',
+      icon: ICON.gem, badge: 'best', price: { cur: 'gold', n: 100000 },
+      limit: 2, period: 'daily', timeFmt: 'hms', adExtra: 3, grant: { gems: 100 }
+    },
+    {
+      id: 'energy_potion_40', tab: 'gold', qty: '+40',
+      nameKey: 'shopP_energy_potion_40_n', descKey: 'shopP_energy_potion_40_d',
+      icon: ICON.energy, price: { cur: 'gold', n: 3000 },
+      limit: 3, period: 'daily', timeFmt: 'hms', grant: { energy: 40 }
+    },
+    {
+      id: 'daily_energy_pack', tab: 'gold', qty: '+60',
+      nameKey: 'shopP_daily_energy_pack_n', descKey: 'shopP_daily_energy_pack_d',
+      icon: ICON.energy, badge: 'hot', price: { cur: 'gold', n: 4000 },
+      limit: 2, period: 'daily', timeFmt: 'hms', grant: { energy: 60 }
+    },
+    {
+      id: 'stone_gold_15', tab: 'gold', qty: '×15',
+      nameKey: 'shopP_stone_gold_15_n', descKey: 'shopP_stone_gold_15_d',
+      icon: ICON.skillstone, price: { cur: 'gold', n: 6000 },
+      limit: 2, period: 'daily', timeFmt: 'hms', grant: { skillstones: 15 }
+    },
+    {
+      id: 'stone_gold_30', tab: 'gold', qty: '×30',
+      nameKey: 'shopP_stone_gold_30_n', descKey: 'shopP_stone_gold_30_d',
+      icon: ICON.skillstone, badge: 'best', price: { cur: 'gold', n: 11000 },
+      limit: 2, period: 'weekly', timeFmt: 'weekly', grant: { skillstones: 30 }
+    },
+    {
+      id: 'ticket_relic_5', tab: 'gold', qty: '×5',
+      nameKey: 'shopP_ticket_relic_5_n', descKey: 'shopP_ticket_relic_5_d',
+      icon: ICON.eq485, price: { cur: 'gold', n: 4500 },
+      limit: 3, period: 'weekly', timeFmt: 'weekly', grant: { ticket_relic: 5 }
+    },
+    {
+      id: 'ticket_relic_10', tab: 'gold', qty: '×10',
+      nameKey: 'shopP_ticket_relic_10_n', descKey: 'shopP_ticket_relic_10_d',
+      icon: ICON.eq485, badge: 'best', price: { cur: 'gold', n: 9000 },
+      limit: 2, period: 'weekly', timeFmt: 'weekly', grant: { ticket_relic: 10 }
+    },
+    {
+      id: 'essence_fire_10', tab: 'gold', qty: '×10',
+      nameKey: 'shopP_essence_fire_10_n', descKey: 'shopP_essence_fire_10_d',
+      icon: ICON.elFire, price: { cur: 'gold', n: 12000 },
+      limit: 2, period: 'daily', timeFmt: 'hms', grant: { essence_fire: 10 }
+    },
+
+    /* ══ 🎁 한정·특가 · 초보 한정판 (starter) — 배너 + 5장 ══ */
     {
       id: 'starter_adventurer', tab: 'starter', featured: true,
       nameKey: 'shopP_starter_adventurer_n', descKey: 'shopP_starter_adventurer_d',
@@ -113,135 +260,13 @@
       grant: { ticket_relic: 10 }
     },
     {
-      id: 'daily_energy_pack', tab: 'starter',
-      nameKey: 'shopP_daily_energy_pack_n', descKey: 'shopP_daily_energy_pack_d',
-      icon: ICON.energy, badge: 'hot', price: { cur: 'gold', n: 4000 },
-      limit: 2, period: 'daily', timeFmt: 'hms',
-      grant: { energy: 60 }
-    },
-    {
-      id: 'beginner_stone_pack', tab: 'starter',
-      nameKey: 'shopP_beginner_stone_pack_n', descKey: 'shopP_beginner_stone_pack_d',
-      icon: ICON.skillstone, price: { cur: 'gold', n: 6000 },
-      limit: 1, period: 'daily', timeFmt: 'hms',
-      grant: { skillstones: 15 }
-    },
-
-    /* ══ 소환권 (ticket) ══ */
-    {
-      id: 'ticket_hero_1', tab: 'ticket', qty: '×1',
-      nameKey: 'shopP_ticket_hero_1_n', descKey: 'shopP_ticket_hero_1_d',
-      icon: ICON.quest, price: { cur: 'gem', n: 200 },
-      limit: 5, period: 'daily', timeFmt: 'hms', grant: { ticket_hero: 1 }
-    },
-    {
-      id: 'ticket_hero_10', tab: 'ticket', qty: '×10',
-      nameKey: 'shopP_ticket_hero_10_n', descKey: 'shopP_ticket_hero_10_d',
-      icon: ICON.quest, badge: 'best', price: { cur: 'gem', n: 1800 },
-      limit: 2, period: 'daily', timeFmt: 'hms', grant: { ticket_hero: 10 }
-    },
-    {
-      id: 'ticket_gear_1', tab: 'ticket', qty: '×1',
-      nameKey: 'shopP_ticket_gear_1_n', descKey: 'shopP_ticket_gear_1_d',
-      icon: ICON.eq193, price: { cur: 'gem', n: 200 },
-      limit: 5, period: 'daily', timeFmt: 'hms', grant: { ticket_gear: 1 }
-    },
-    {
-      id: 'ticket_gear_10', tab: 'ticket', qty: '×10',
-      nameKey: 'shopP_ticket_gear_10_n', descKey: 'shopP_ticket_gear_10_d',
-      icon: ICON.eq193, badge: 'best', price: { cur: 'gem', n: 1800 },
-      limit: 2, period: 'daily', timeFmt: 'hms', grant: { ticket_gear: 10 }
-    },
-    {
-      id: 'ticket_relic_5', tab: 'ticket', qty: '×5',
-      nameKey: 'shopP_ticket_relic_5_n', descKey: 'shopP_ticket_relic_5_d',
-      icon: ICON.eq485, price: { cur: 'gold', n: 4500 },
-      limit: 3, period: 'weekly', timeFmt: 'weekly', grant: { ticket_relic: 5 }
-    },
-    {
-      id: 'ticket_relic_10', tab: 'ticket', qty: '×10',
-      nameKey: 'shopP_ticket_relic_10_n', descKey: 'shopP_ticket_relic_10_d',
-      icon: ICON.eq485, badge: 'best', price: { cur: 'gold', n: 9000 },
-      limit: 2, period: 'weekly', timeFmt: 'weekly', grant: { ticket_relic: 10 }
-    },
-
-    /* ══ 장비·강화 (gear) ══ */
-    {
-      id: 'skillstone_30', tab: 'gear', qty: '×30',
-      nameKey: 'shopP_skillstone_30_n', descKey: 'shopP_skillstone_30_d',
-      icon: ICON.skillstone, badge: 'hot', price: { cur: 'gem', n: 300 },
-      limit: 2, period: 'daily', timeFmt: 'hms', grant: { skillstones: 30 }
-    },
-    {
-      id: 'skillstone_100', tab: 'gear', qty: '×100',
-      nameKey: 'shopP_skillstone_100_n', descKey: 'shopP_skillstone_100_d',
-      icon: ICON.skillstone, badge: 'best', price: { cur: 'gem', n: 900 },
-      limit: 1, period: 'weekly', timeFmt: 'weekly', grant: { skillstones: 100 }
-    },
-    {
-      id: 'gear_ticket_5', tab: 'gear', qty: '×5',
-      nameKey: 'shopP_gear_ticket_5_n', descKey: 'shopP_gear_ticket_5_d',
-      icon: ICON.eq193, badge: 'new', price: { cur: 'gem', n: 950 },
-      limit: 1, period: 'daily', timeFmt: 'hms', grant: { ticket_gear: 5 }
-    },
-    {
-      id: 'stone_gold_10', tab: 'gear', qty: '×10',
-      nameKey: 'shopP_stone_gold_10_n', descKey: 'shopP_stone_gold_10_d',
-      icon: ICON.skillstone, price: { cur: 'gold', n: 5500 },
-      limit: 3, period: 'daily', timeFmt: 'hms', grant: { skillstones: 10 }
-    },
-    {
-      id: 'essence_fire_10', tab: 'gear', qty: '×10',
-      nameKey: 'shopP_essence_fire_10_n', descKey: 'shopP_essence_fire_10_d',
-      icon: ICON.elFire, price: { cur: 'gold', n: 12000 },
-      limit: 2, period: 'daily', timeFmt: 'hms', grant: { essence_fire: 10 }
-    },
-    {
-      id: 'starter_gear_box', tab: 'gear',
+      id: 'starter_gear_box', tab: 'starter',
       nameKey: 'shopP_starter_gear_box_n', descKey: 'shopP_starter_gear_box_d',
       icon: ICON.bag, badge: 'best', price: { cur: 'gold', n: 7000 },
       limit: 1, period: 'daily', timeFmt: 'hms', grant: { ticket_gear: 5, skillstones: 15 }
     },
 
-    /* ══ 골드·에너지 (gold) ══ */
-    {
-      id: 'gold_pouch_s', tab: 'gold', qty: '×20K',
-      nameKey: 'shopP_gold_pouch_s_n', descKey: 'shopP_gold_pouch_s_d',
-      icon: ICON.gold, price: { cur: 'gem', n: 150 },
-      limit: 3, period: 'daily', timeFmt: 'hms', grant: { gold: 20000 }
-    },
-    {
-      id: 'gold_pouch_m', tab: 'gold', qty: '×60K',
-      nameKey: 'shopP_gold_pouch_m_n', descKey: 'shopP_gold_pouch_m_d',
-      icon: ICON.gold, badge: 'best', price: { cur: 'gem', n: 400 },
-      limit: 2, period: 'daily', timeFmt: 'hms', grant: { gold: 60000 }
-    },
-    {
-      id: 'gold_pouch_l', tab: 'gold', qty: '×200K',
-      nameKey: 'shopP_gold_pouch_l_n', descKey: 'shopP_gold_pouch_l_d',
-      icon: ICON.gold, badge: 'hot', price: { cur: 'gem', n: 1100 },
-      limit: 1, period: 'daily', timeFmt: 'hms', grant: { gold: 200000 }
-    },
-    {
-      id: 'energy_potion_40', tab: 'gold', qty: '+40',
-      nameKey: 'shopP_energy_potion_40_n', descKey: 'shopP_energy_potion_40_d',
-      icon: ICON.energy, price: { cur: 'gold', n: 8000 },
-      limit: 2, period: 'daily', timeFmt: 'hms', grant: { energy: 40 }
-    },
-    {
-      id: 'energy_refill_80', tab: 'gold', qty: '+80',
-      nameKey: 'shopP_energy_refill_80_n', descKey: 'shopP_energy_refill_80_d',
-      icon: ICON.energy, badge: 'hot', price: { cur: 'gem', n: 120 },
-      limit: 2, period: 'daily', timeFmt: 'hms', grant: { energy: 80 }
-    },
-    {
-      id: 'gem_pouch_300', tab: 'gold', qty: '×300',
-      nameKey: 'shopP_gem_pouch_300_n', descKey: 'shopP_gem_pouch_300_d',
-      icon: ICON.gem, price: { cur: 'gold', n: 60000 },
-      limit: 2, period: 'daily', timeFmt: 'hms', grant: { gems: 300 }
-    },
-
-    /* ══ 스페셜 (special) ══ */
+    /* ══ 🎁 한정·특가 · 스페셜 (special) ══ */
     {
       id: 'special_pickup_pack', tab: 'special',
       nameKey: 'shopP_special_pickup_pack_n', descKey: 'shopP_special_pickup_pack_d',
@@ -268,7 +293,7 @@
       limit: 1, period: 'none', once: true, timeFmt: 'none', grant: { cosmetic_blade: 1 }
     },
 
-    /* ══ 마일리지 (mileage) — 젬 결제 10% 적립 ══ */
+    /* ══ 🎁 한정·특가 · 마일리지 (mileage) — 젬 결제 10% 적립 ══ */
     {
       id: 'mile_skillstone', tab: 'mileage', qty: '×20',
       nameKey: 'shopP_mile_skillstone_n', descKey: 'shopP_mile_skillstone_d',
@@ -295,9 +320,12 @@
   let st = null;                 // veldrin.shop.v1 state
   let bound = false;
   let isOpen = false;
-  let tab = 'starter';
+  let tab = 'gem_summon';
   let tickTimer = 0;
   let els = {};
+  let adTimer = 0;
+  let adTick = 0;
+  let adProduct = null;
 
   /* ── helpers ──────────────────────────────────────────────────── */
   function $(id) { return document.getElementById(id); }
@@ -333,7 +361,8 @@
   function hideModal(id) { if (global.__veldrin && global.__veldrin.hideModal) global.__veldrin.hideModal(id); }
 
   /* ── persistence (veldrin.shop.v1) ────────────────────────────── */
-  function defaultState() { return { v: 1, counts: {}, inv: {}, mileage: 0, ends: {} }; }
+  /* adKey : 오늘의 일일 키('dYYYY-MM-DD', 05:00 리셋) · adExtraUsed : 오늘 광고로 추가 오픈한 횟수 (0~3) */
+  function defaultState() { return { v: 1, counts: {}, inv: {}, mileage: 0, ends: {}, adKey: '', adExtraUsed: 0 }; }
 
   function sanitize(raw) {
     const d = defaultState();
@@ -359,12 +388,16 @@
         if (isFinite(n) && n > 0) d.ends[k] = Math.floor(n);
       });
     }
+    if (typeof raw.adKey === 'string') d.adKey = raw.adKey;
+    if (typeof raw.adExtraUsed === 'number' && isFinite(raw.adExtraUsed)) d.adExtraUsed = Math.max(0, Math.floor(raw.adExtraUsed));
     return d;
   }
 
   function save() {
     try { global.localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (e) { /* private mode */ }
   }
+
+  function dayKey(now) { return 'd' + localYmd(now - RESET_HOUR * 3600000); }
 
   function ensureEnds(now) {
     let dirty = false;
@@ -374,6 +407,9 @@
         dirty = true;
       }
     });
+    /* 광고 추가 오픈(adExtraUsed)은 일일 05:00 리셋 — 날짜 키가 바뀌면 0으로 */
+    const dk = dayKey(now);
+    if (st.adKey !== dk) { st.adKey = dk; st.adExtraUsed = 0; dirty = true; }
     if (dirty) save();
   }
 
@@ -431,7 +467,7 @@
     return r.getTime();
   }
   function periodKey(p, now) {
-    if (p.period === 'daily') return 'd' + localYmd(now - RESET_HOUR * 3600000);
+    if (p.period === 'daily') return dayKey(now);
     if (p.period === 'weekly') {
       const sh = new Date(now - RESET_HOUR * 3600000);
       const diff = (sh.getDay() + 6) % 7;          // Monday = 0
@@ -468,6 +504,30 @@
   }
   function inv(k) { return st.inv[k] || 0; }
 
+  /* ── limits · 광고 추가 오픈 ──────────────────────────────────── */
+  function isUnlimited(p) { return p.limit == null; }
+  function adUsed(now) {
+    ensureState();
+    if (st.adKey !== dayKey(now)) return 0;
+    return Math.max(0, Math.floor(st.adExtraUsed || 0));
+  }
+  /* 오늘 허용된 총 구매 횟수 = 기본 한도 + 광고로 오픈한 횟수 (최대 기본 + adExtra) */
+  function allowedCount(p, now) {
+    if (isUnlimited(p)) return null;
+    let lim = p.limit;
+    if (p.adExtra) lim += Math.min(p.adExtra, adUsed(now));
+    return lim;
+  }
+  function isDone(p, now) {
+    if (isUnlimited(p)) return false;
+    return ownedCount(p, now) >= allowedCount(p, now);
+  }
+  /* 광고 버튼 노출 조건: 기본+오픈 한도를 다 채웠고, 아직 광고 3회를 다 안 봤을 때 */
+  function canWatchAd(p, now) {
+    if (!p.adExtra || isUnlimited(p)) return false;
+    return isDone(p, now) && adUsed(now) < p.adExtra;
+  }
+
   /* ── purchase ─────────────────────────────────────────────────── */
   function applyGrant(g) {
     if (!g) return;
@@ -484,10 +544,15 @@
   function buy(id) {
     const p = BY_ID[id];
     if (!p) return { ok: false, reason: 'missing' };
+    if (adTimer) return { ok: false, reason: 'ad' };
     const now = Date.now();
     ensureEnds(now);
     if (isSoldOut(p, now)) { sfxBlocked(); toast(t('shopSoldOut')); return { ok: false, reason: 'ended' }; }
-    if (ownedCount(p, now) >= p.limit) { sfxBlocked(); return { ok: false, reason: 'limit' }; }
+    if (!isUnlimited(p) && ownedCount(p, now) >= allowedCount(p, now)) {
+      sfxBlocked();
+      if (canWatchAd(p, now)) return { ok: false, reason: 'needAd' };
+      return { ok: false, reason: 'limit' };
+    }
     /* pure-energy refills are blocked when energy is already full; a pack
        that bundles other rewards still completes (energy is capped) */
     if (p.grant && p.grant.energy && Object.keys(p.grant).every(function (k) { return k === 'energy'; })) {
@@ -526,6 +591,55 @@
     return { ok: true, id: id, count: before + 1, earned: earned };
   }
 
+  /* ── 광고 시뮬레이션 (웹 라이브는 광고 SDK 미연결 → 2초 체험 후 +1회 오픈) ── */
+  function startAd(id) {
+    const p = BY_ID[id];
+    if (!p || !p.adExtra || adTimer) return { ok: false, reason: 'ad' };
+    const now = Date.now();
+    ensureEnds(now);
+    if (!canWatchAd(p, now)) { sfxBlocked(); return { ok: false, reason: 'limit' }; }
+    if (!els.ad) return { ok: false, reason: 'dom' };
+    adProduct = id;
+    els.adTitle.textContent = t('shopAdWatching');
+    els.adSub.textContent = t('shopAdWait', { n: AD_SECONDS });
+    els.adBar.style.transition = 'none';
+    els.adBar.style.width = '0%';
+    void els.adBar.offsetWidth;
+    els.adBar.style.transition = 'width ' + AD_SECONDS + 's linear';
+    els.adBar.style.width = '100%';
+    els.ad.hidden = false;
+    sfxClick();
+    let left = AD_SECONDS;
+    adTick = setInterval(function () {
+      left -= 1;
+      if (left > 0 && els.adSub) els.adSub.textContent = t('shopAdWait', { n: left });
+    }, 1000);
+    adTimer = setTimeout(finishAd, AD_SECONDS * 1000);
+    return { ok: true, id: id };
+  }
+  function finishAd() {
+    clearTimeout(adTimer); clearInterval(adTick); adTimer = 0; adTick = 0;
+    const id = adProduct; adProduct = null;
+    if (els.ad) els.ad.hidden = true;
+    if (!id) return;
+    const p = BY_ID[id];
+    const now = Date.now();
+    ensureEnds(now);
+    const cap = p && p.adExtra ? p.adExtra : 0;
+    if (st.adExtraUsed < cap) st.adExtraUsed += 1;
+    save();
+    sfxUpgrade();
+    toast(t('shopAdToast'));
+    paintAll();
+    try {
+      document.dispatchEvent(new CustomEvent('veldrin:shop', { detail: { ad: id, adExtraUsed: st.adExtraUsed } }));
+    } catch (e) { /* ignore */ }
+  }
+  function cancelAd() {
+    clearTimeout(adTimer); clearInterval(adTick); adTimer = 0; adTick = 0; adProduct = null;
+    if (els.ad) els.ad.hidden = true;
+  }
+
   /* ── rendering ────────────────────────────────────────────────── */
   function tabCount(id) {
     let n = 0;
@@ -540,16 +654,29 @@
     els.gold.textContent = fmtNum(r.gold);
     els.gems.textContent = fmtNum(r.gems);
     els.energy.textContent = e.value + '/' + e.max;
+    if (els.sub) {
+      const key = SUBS[tab] || 'shopSub';
+      els.sub.textContent = t(key);
+    }
   }
 
   function paintCats() {
     if (!els.cats) return;
-    els.cats.innerHTML = TABS.map(function (tb) {
-      const on = tb.id === tab;
-      return '<button class="shop-cat' + (on ? ' is-active' : '') + '" type="button" role="tab" data-shop-tab="' + tb.id + '" aria-selected="' + (on ? 'true' : 'false') + '">' +
-        '<img src="' + tb.icon + '" alt="" draggable="false" decoding="async">' +
-        '<span>' + esc(t(tb.label)) + '</span><i>' + tabCount(tb.id) + '</i></button>';
-    }).join('');
+    let html = '';
+    GROUPS.forEach(function (g) {
+      const tabs = TABS.filter(function (tb) { return tb.group === g.id; });
+      html += '<div class="shop-grp is-' + g.id + '">' +
+        '<p class="grp-t"><img src="' + g.icon + '" alt="" draggable="false" decoding="async">' + esc(t(g.titleKey)) + '</p>' +
+        '<p class="grp-b">' + esc(t(g.noteKey)) + '</p>' +
+      '</div>';
+      html += tabs.map(function (tb) {
+        const on = tb.id === tab;
+        return '<button class="shop-cat is-' + g.id + (on ? ' is-active' : '') + '" type="button" role="tab" data-shop-tab="' + tb.id + '" aria-selected="' + (on ? 'true' : 'false') + '">' +
+          '<img src="' + tb.icon + '" alt="" draggable="false" decoding="async">' +
+          '<span>' + esc(t(tb.label)) + '</span><i>' + tabCount(tb.id) + '</i></button>';
+      }).join('');
+    });
+    els.cats.innerHTML = html;
   }
 
   function paintRailNote() {
@@ -557,13 +684,19 @@
     let lines;
     if (tab === 'mileage') {
       lines = [t('shopMileageHeld', { n: fmtNum(st.mileage) }), t('shopMileageRate')];
-    } else if (tab === 'ticket') {
+    } else if (tab === 'gem_summon') {
       lines = [
         t('shopInvHero', { n: fmtNum(inv('ticket_hero')) }),
         t('shopInvGear', { n: fmtNum(inv('ticket_gear')) }),
         t('shopInvRelic', { n: fmtNum(inv('ticket_relic')) }),
         t('shopInvSr', { n: fmtNum(inv('ticket_sr')) })
       ];
+    } else if (tab === 'gem_goods') {
+      lines = [t('shopUnlimited'), t('shopMileageRate')];
+    } else if (tab === 'gold') {
+      lines = [t('shopRailGold1'), t('shopRailGold2')];
+    } else if (tab === 'starter') {
+      lines = [t('shopOnceOnly'), t('shopRailNote1')];
     } else {
       lines = [t('shopRailNote1'), t('shopRailNote2')];
     }
@@ -584,34 +717,44 @@
   }
 
   function limHtml(p, owned, now) {
+    if (isUnlimited(p)) return '<span class="c-unlim">' + esc(t('shopUnlimited')) + '</span>';
     let tail;
     if (p.period === 'none') tail = esc(t(p.once ? 'shopOnceOnly' : 'shopAlways'));
     else if (p.timeFmt === 'today') tail = esc(t('shopTodayOnly'));
     else if (p.timeFmt === 'weekly') tail = esc(t('shopWeeklyOnly'));
     else tail = esc(t('shopTimeLeft')) + ' ' + countdownHtml(p, now);
-    return esc(t('shopBought')) + ' <span>' + owned + '/' + p.limit + '</span><i>·</i>' + tail;
+    return esc(t('shopBought')) + ' <span>' + owned + '/' + allowedCount(p, now) + '</span><i>·</i>' + tail;
+  }
+
+  function buyButtonHtml(p, now) {
+    const owned = ownedCount(p, now);
+    const sold = isSoldOut(p, now);
+    const done = isDone(p, now);
+    const cur = p.price.cur;
+    const curLabel = cur === 'gold' ? t('lobbyGold') : (cur === 'gem' ? t('lobbyGems') : (cur === 'mile' ? t('shopMileageLabel') : t('shopFree')));
+    const curIco = cur === 'gold' ? ICON.gold : (cur === 'gem' ? ICON.gem : (cur === 'mile' ? ICON.ranking : ICON.attend));
+    const curCls = cur === 'gem' ? ' ruby' : (cur === 'mile' ? ' mile' : (cur === 'free' ? ' free' : ''));
+    if (sold) return '<button class="shop-price-btn is-done" type="button" disabled>' + esc(t('shopEnded')) + '</button>';
+    if (done) {
+      if (canWatchAd(p, now)) {
+        const left = p.adExtra - adUsed(now);
+        return '<button class="shop-price-btn is-ad" type="button" data-shop-ad="' + p.id + '" aria-label="' + esc(t('shopAdAria')) + '">' + esc(t('shopAdBtn', { n: left, max: p.adExtra })) + '</button>';
+      }
+      return '<button class="shop-price-btn is-done" type="button" disabled>' + esc(t(p.adExtra ? 'shopDailyDone' : 'shopDone')) + '</button>';
+    }
+    if (cur === 'free') {
+      return '<button class="shop-price-btn free" type="button" data-shop-buy="' + p.id + '" aria-label="' + esc(t(p.nameKey) + ' ' + t('shopFree')) + '">' +
+        '<img src="' + curIco + '" alt="" draggable="false" decoding="async"><span>' + esc(curLabel) + '</span></button>';
+    }
+    return '<button class="shop-price-btn' + curCls + '" type="button" data-shop-buy="' + p.id + '" aria-label="' + esc(t(p.nameKey) + ' ' + fmtNum(p.price.n) + ' ' + curLabel) + '">' +
+      '<img src="' + curIco + '" alt="" draggable="false" decoding="async"><span>' + esc(curLabel) + '</span>' + fmtNum(p.price.n) + '</button>';
   }
 
   function cardHtml(p) {
     const now = Date.now();
     const owned = ownedCount(p, now);
-    const sold = isSoldOut(p, now);
-    const done = owned >= p.limit;
-    const cur = p.price.cur;
-    const curLabel = cur === 'gold' ? t('lobbyGold') : (cur === 'gem' ? t('lobbyGems') : (cur === 'mile' ? t('shopMileageLabel') : t('shopFree')));
-    const curIco = cur === 'gold' ? ICON.gold : (cur === 'gem' ? ICON.gem : (cur === 'mile' ? ICON.ranking : ICON.attend));
-    const curCls = cur === 'gem' ? ' ruby' : (cur === 'mile' ? ' mile' : (cur === 'free' ? ' free' : ''));
-    let btn;
-    if (done || sold) {
-      btn = '<button class="shop-price-btn is-done" type="button" disabled>' + esc(t(done ? 'shopDone' : 'shopEnded')) + '</button>';
-    } else if (cur === 'free') {
-      btn = '<button class="shop-price-btn free" type="button" data-shop-buy="' + p.id + '" aria-label="' + esc(t(p.nameKey) + ' ' + t('shopFree')) + '">' +
-        '<img src="' + curIco + '" alt="" draggable="false" decoding="async"><span>' + esc(curLabel) + '</span></button>';
-    } else {
-      btn = '<button class="shop-price-btn' + curCls + '" type="button" data-shop-buy="' + p.id + '" aria-label="' + esc(t(p.nameKey) + ' ' + fmtNum(p.price.n) + ' ' + curLabel) + '">' +
-        '<img src="' + curIco + '" alt="" draggable="false" decoding="async"><span>' + esc(curLabel) + '</span>' + fmtNum(p.price.n) + '</button>';
-    }
-    return '<article class="shop-card" data-product="' + p.id + '">' +
+    const cls = 'shop-card' + (isUnlimited(p) ? ' is-unlim' : ' is-lim');
+    return '<article class="' + cls + '" data-product="' + p.id + '">' +
       '<div class="c-top">' +
         '<div class="slot"><img class="fr" src="' + ICON.frame + '" alt="" draggable="false" decoding="async"><img class="ic" src="' + esc(p.icon) + '" alt="" draggable="false" decoding="async">' + (p.qty ? '<span class="qty">' + esc(p.qty) + '</span>' : '') + '</div>' +
         '<div class="c-mid">' +
@@ -619,17 +762,17 @@
           '<p class="c-sub">' + esc(t(p.descKey)) + '</p>' +
           '<p class="c-lim">' + limHtml(p, owned, now) + '</p>' +
         '</div>' +
-      '</div>' + btn +
+      '</div>' + buyButtonHtml(p, now) +
     '</article>';
   }
 
-  function paintBanner() {
-    const p = BY_ID.starter_adventurer;
-    if (!p || !els.banner) return;
+  /* 초보 한정판 배너 (기존) */
+  function paintStarterBanner(p) {
+    if (!els.banner) return;
     const now = Date.now();
     const owned = ownedCount(p, now);
     const sold = isSoldOut(p, now);
-    const done = owned >= p.limit;
+    const done = isDone(p, now);
     const off = Math.round((1 - p.price.n / p.oldPrice) * 100);
     const cta = (done || sold)
       ? '<button class="shop-cta is-done" type="button" disabled>' + esc(t(done ? 'shopDone' : 'shopEnded')) + '</button>'
@@ -656,14 +799,89 @@
       '</div>';
   }
 
+  /* 🪙 골드 상점 — 골드 → 젬 환전 배너: 기본 일일 2회 + 광고 보기 3회 (하루 최대 5회) */
+  function paintExchangeBanner(p) {
+    if (!els.banner) return;
+    const now = Date.now();
+    const owned = ownedCount(p, now);
+    const allow = allowedCount(p, now);
+    const ad = adUsed(now);
+    const done = isDone(p, now);
+    const baseShown = Math.min(owned, p.limit);
+    let cta;
+    if (!done) {
+      cta = '<button class="shop-cta" type="button" data-shop-buy="' + p.id + '">' + esc(t('shopBuyBtn')) + '</button>';
+    } else if (canWatchAd(p, now)) {
+      const left = p.adExtra - ad;
+      cta = '<button class="shop-cta is-ad" type="button" data-shop-ad="' + p.id + '" aria-label="' + esc(t('shopAdAria')) + '">' + esc(t('shopAdBtn', { n: left, max: p.adExtra })) + '</button>';
+    } else {
+      cta = '<button class="shop-cta is-done" type="button" disabled>' + esc(t('shopDailyDone')) + '</button>';
+    }
+    const counts = esc(t('shopBaseLine', { a: baseShown, b: p.limit })) + ' <i>·</i> ' + esc(t('shopAdLine', { n: ad, max: p.adExtra }));
+    els.banner.innerHTML =
+      '<div class="b-art"><img src="' + ICON.gem + '" alt="" draggable="false" decoding="async"></div>' +
+      '<div class="b-info">' +
+        '<div class="b-badges">' +
+          '<span class="ribbon">' + esc(t('shopGroupGold')) + '</span>' +
+          '<span class="plaque">' + esc(t('shopBadgeExchange')) + '</span>' +
+          '<span class="timer"><img src="' + ICON.attend + '" alt="" draggable="false" decoding="async">' + esc(t('shopTimeLeft')) + ' ' + countdownHtml(p, now) + '</span>' +
+        '</div>' +
+        '<h2 class="b-title shop-gold-txt">' + esc(t(p.nameKey)) + '</h2>' +
+        '<p class="b-desc">' + esc(t('shopExchangeDesc')) + '</p>' +
+      '</div>' +
+      '<div class="b-buy">' +
+        '<div class="b-lim">' + counts + '</div>' +
+        '<div class="b-price"><img src="' + ICON.gold + '" alt="" draggable="false" decoding="async">' + fmtNum(p.price.n) + '</div>' +
+        cta +
+      '</div>';
+    els.banner.setAttribute('data-owned', String(owned));
+    els.banner.setAttribute('data-allow', String(allow));
+  }
+
+  function bannerFor() {
+    if (tab === 'starter') return BY_ID.starter_adventurer;
+    if (tab === 'gold') return BY_ID.gem_pouch_100;
+    return null;
+  }
+
+  function paintBand() {
+    if (!els.band) return;
+    const tb = TABS.filter(function (x) { return x.id === tab; })[0];
+    let cls = '', titleKey = '', badgeKey = '', noteKey = '';
+    if (tb && tb.group === 'gem') {
+      cls = 'is-gem'; titleKey = 'shopGroupGem'; badgeKey = 'shopGroupGemBadge'; noteKey = 'shopBandGemNote';
+    } else if (tab === 'special' || tab === 'mileage') {
+      cls = 'is-limited'; titleKey = 'shopGroupLimited'; badgeKey = 'shopBandLimitedBadge'; noteKey = 'shopBandLimitedNote';
+    }
+    if (!cls) { els.band.hidden = true; els.band.innerHTML = ''; return; }
+    els.band.hidden = false;
+    els.band.className = 'shop-band ' + cls;
+    const ico = cls === 'is-gem' ? ICON.gem : ICON.bag;
+    els.band.innerHTML = '<img class="sb-ic" src="' + ico + '" alt="" draggable="false" decoding="async">' +
+      '<b class="sb-title">' + esc(t(titleKey)) + '</b>' +
+      '<span class="sb-badge">' + esc(t(badgeKey)) + '</span>' +
+      '<span class="sb-note">' + esc(t(noteKey)) + '</span>';
+  }
+
   function paintMain() {
-    const showBanner = tab === 'starter';
-    if (els.banner) els.banner.hidden = !showBanner;
-    if (showBanner) paintBanner();
+    const bp = bannerFor();
+    if (els.banner) {
+      els.banner.hidden = !bp;
+      els.banner.classList.toggle('is-exchange', !!(bp && bp.exchange));
+      if (bp) paintBanner(bp);
+    }
+    paintBand();
     if (!els.grid) return;
     const list = PRODUCTS.filter(function (p) { return p.tab === tab && !p.featured; });
     els.grid.innerHTML = list.map(cardHtml).join('');
     els.grid.classList.toggle('is-rows-3', list.length > 6);
+    els.grid.classList.toggle('is-gold', tab === 'gold');
+    els.grid.scrollTop = 0;
+  }
+
+  function paintBanner(p) {
+    if (!p) return;
+    if (p.exchange) paintExchangeBanner(p); else paintStarterBanner(p);
   }
 
   function paintAll() {
@@ -683,6 +901,7 @@
     if (!isOpen || !els.modal) { stopTick(); return; }
     if (els.modal.hidden || !els.modal.classList.contains('is-open')) {
       /* closed from outside (e.g. ESC handled elsewhere) */
+      cancelAd();
       isOpen = false; stopTick(); return;
     }
     paintHeader();
@@ -702,7 +921,7 @@
   function open(whichTab) {
     if (!bound) init();
     ensureEnds(Date.now());
-    tab = TABS.some(function (tb) { return tb.id === whichTab; }) ? whichTab : 'starter';
+    tab = TABS.some(function (tb) { return tb.id === whichTab; }) ? whichTab : 'gem_summon';
     isOpen = true;
     paintAll();
     showModal('modalShop');
@@ -710,6 +929,7 @@
   }
   function close(silent) {
     if (!isOpen) return;
+    cancelAd();
     isOpen = false;
     stopTick();
     hideModal('modalShop');
@@ -717,6 +937,7 @@
   }
   function setTab(id) {
     if (!TABS.some(function (tb) { return tb.id === id; })) return;
+    if (adTimer) return;
     tab = id;
     paintAll();
   }
@@ -727,8 +948,11 @@
     els.modal.addEventListener('click', function (e) {
       const tgt = e.target;
       if (!tgt || !tgt.closest) return;
+      if (adTimer) return;                        // 광고 재생 중에는 다른 조작 잠금
       const buyBtn = tgt.closest('[data-shop-buy]');
       if (buyBtn) { sfxClick(); buy(buyBtn.getAttribute('data-shop-buy')); return; }
+      const adBtn = tgt.closest('[data-shop-ad]');
+      if (adBtn) { startAd(adBtn.getAttribute('data-shop-ad')); return; }
       const closeBtn = tgt.closest('[data-shop-close]');
       if (closeBtn) { close(); return; }
       const tabBtn = tgt.closest('[data-shop-tab]');
@@ -742,6 +966,7 @@
       if (e.key === 'Escape' && isOpen) {
         e.preventDefault();
         e.stopImmediatePropagation();
+        if (adTimer) { cancelAd(); return; }
         close();
       }
     }, true);
@@ -757,7 +982,9 @@
     els = {
       modal: $('modalShop'), panel: $('shopPanel'),
       cats: $('shopCats'), railNote: $('shopRailNote'),
-      banner: $('shopBanner'), grid: $('shopGrid'),
+      band: $('shopBand'), banner: $('shopBanner'), grid: $('shopGrid'),
+      sub: $('shopSub'),
+      ad: $('shopAd'), adTitle: $('shopAdTitle'), adSub: $('shopAdSub'), adBar: $('shopAdBar'),
       gold: $('shopGold'), gems: $('shopGems'), energy: $('shopEnergy')
     };
     load();
@@ -769,6 +996,8 @@
     STORE_KEY: STORE_KEY,
     RESET_HOUR: RESET_HOUR,
     MILEAGE_RATE: MILEAGE_RATE,
+    AD_SECONDS: AD_SECONDS,
+    GROUPS: GROUPS,
     TABS: TABS,
     PRODUCTS: PRODUCTS,
     open: open,
@@ -776,15 +1005,19 @@
     init: init,
     setTab: setTab,
     buy: buy,
+    startAd: startAd,
     paintAll: paintAll,
     refresh: function () { if (isOpen) paintAll(); },
     getTicket: getTicket,
     useTicket: useTicket,
     get tab() { return tab; },
     get isOpen() { return isOpen; },
+    get isAdPlaying() { return !!adTimer; },
     getMileage: function () { return st.mileage; },
     getInventory: function () { return Object.assign({}, st.inv); },
     getPurchased: function (id) { const p = BY_ID[id]; return p ? ownedCount(p, Date.now()) : 0; },
+    getAllowed: function (id) { const p = BY_ID[id]; return p ? allowedCount(p, Date.now()) : null; },
+    getAdUsed: function () { ensureState(); ensureEnds(Date.now()); return adUsed(Date.now()); },
     getState: function () { return JSON.parse(JSON.stringify(st)); },
     _fmtRemain: fmtRemain
   };

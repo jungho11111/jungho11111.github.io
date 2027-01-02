@@ -540,7 +540,7 @@
     });
     els.navShop.addEventListener('click', function () {
       sfxClick();
-      if (global.VeldrinShop && typeof global.VeldrinShop.open === 'function') global.VeldrinShop.open('starter');
+      if (global.VeldrinShop && typeof global.VeldrinShop.open === 'function') global.VeldrinShop.open('gem_summon');
       else if (global.VeldrinMarket && typeof global.VeldrinMarket.open === 'function') global.VeldrinMarket.open('buy');
       else openNotice('shop');
     });

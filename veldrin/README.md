@@ -3,7 +3,16 @@
 Static HTML5 / CSS3 / Vanilla JS title screen + **Step 0.6 Winter Moonlight Shrine Lobby** + **Step 0.7 Hero Roster & Team Formation** + **Step 0.8 51-Hero Master Roster · 5-Tier Rarity (UR~N) · Full Hero Codex** + **Official 51-Hero Real Portrait Pass**, served from GitHub Pages:
 **https://jungho11111.github.io/veldrin/**
 
-## Step 0.35 — Hero summon rates (UR 0.05% · SSR 1% · SR 5% · R 35% · N 58.95%) + SR 확정권 + shop cleanup — current
+## Step 0.36 — Shop 2 groups: 💎 젬 상점 (unlimited) vs 🪙 골드 상점 (daily/weekly limits + ads) — current
+- **Left rail split into 2 groups (+ 한정·특가)**: `💎 젬 상점 — 구매 제한 없음 · 무제한` (`소환권` · `골드·강화·에너지`, all `limit: null`, pink group header + `무제한` band), `🪙 골드 상점 — 일일·주간 구매 한정` (`골드 상품`, gold group header + daily/weekly counters), `한정·특가` (`초보 한정판` · `스페셜` · `마일리지`). The header sub-line and section band also state the active group (`젬 상점 · 구매 제한 없음 (무제한)` / `골드 상점 · 일일·주간 구매 한정`).
+- **젬 상점 (unlimited, gem only)**: 영웅 소환권 ×1 200 / ×10 1,800 · 장비 소환권 ×1 200 / ×10 1,800 / ×5 950 · 골드 주머니 (소 20K 150 · 중 60K 400 · 대 200K 1,100) · 강화석 ×30 300 / ×100 900 · 에너지 포션 +80 120 — every card reads `제한 없음 · 무제한` and can be bought repeatedly with no `구매 완료` lock (verified 5 consecutive purchases).
+- **골드 상점 (all gold-priced, all limited — daily 05:00 / weekly Mon 05:00 resets, persisted in `veldrin.shop.v1`)**:
+  - **골드 → 젬 환전 `젬 주머니 ×100` (100,000 골드 → 젬 100개)**: base **2/day**, then the CTA turns into `광고 보고 +1회 오픈 (남은 광고 3/3)`; the 2-second in-shop ad simulation (`광고 시청 중... → 광고 시청 완료! (웹 체험)`) unlocks +1 purchase slot; up to **3 ads → 5 purchases/day (500,000 골드 → 500 젬)**, after which the CTA is disabled as `오늘 한도 완료`. `adExtraUsed` + `adKey` (daily 05:00 reset) are stored in `veldrin.shop.v1`. The old `60,000 골드 → 300 젬` product (`gem_pouch_300`) is **removed**.
+  - 에너지 포션 +40 3,000 (3/day) · 에너지 팩 +60 4,000 (2/day) · 스킬 강화석 ×15 6,000 (2/day) · ×30 11,000 (2/week) · 유물 소환권 ×5 4,500 (3/week) · ×10 9,000 (2/week) · 불꽃 정령의 정수 ×10 12,000 (2/day).
+  - `유키히메 픽업 패키지 (4,900젬)` stays unchanged (still `SR 확정권 1`, flagged as low value vs the 1,200젬 starter pack).
+- **Cache**: `?v=20270102-shop2` (`js/shop.js`, `js/i18n.js`, `css/style.css`, `index.html`); lobby shop button opens the 젬 상점 tab by default. i18n 4 locales (ko/en/ja/tw) 729 keys each, 0 missing.
+
+## Step 0.35 — Hero summon rates (UR 0.05% · SSR 1% · SR 5% · R 35% · N 58.95%) + SR 확정권 + shop cleanup (previous)
 - **Hero banner rates (pickup · standard)**: `UR 0.05% · SSR 1% · SR 5% · R 35% · N 58.95%` (sum `100.00%`). `RATES` in `js/gacha.js`; the rate ribbon, the `확률표` modal (rows, per-hero rates, total) and the 10-pull SR+ guarantee (`rollSRPlus`, UR:SSR:SR = 0.05 : 1 : 5) are all derived from it. **Gear / relic summon rates unchanged**: `UR 0.5% · SSR 4.5% · SR 20% · R 35% · N 40%`.
 - **SR 확정 소환권 (`ticket_sr`)**: new shop ticket type. On the hero summon screen a single pull consumes it before `ticket_hero`; the draw is **SR 100% 확정** (exactly one SR hero from the 15-hero SR pool; a 100-pull hard pity still wins if both land on the same pull). Stored in `veldrin.shop.v1` `inv.ticket_sr`; saves without it read as `0`.
 - **초보 모험가 스타터 팩 (1,200젬 · 1회 한정)**: `SR 확정권 1 + 영웅 소환권 10 + 골드 50,000 + 에너지 60 + 강화석 30` (was `SSR 확정권 1`).
