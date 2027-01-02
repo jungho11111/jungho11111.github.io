@@ -7181,7 +7181,7 @@ body.battle-open #lobbyFxCanvas { animation-play-state: paused !important; }
    stone plaza owning the whole 31%–78% feet band, so bottom-anchored
    cover keeps every hero's feet on the pavement on phone + desktop. */
 .battle-bg-pan.is-ch1-snow {
-  background-image: url(../assets/bg/battle_ch1_snow.webp?v=20270102-battle6);
+  background-image: url(../assets/bg/battle_ch1_snow.webp?v=20270102-battle7);
   background-position: center bottom;
   background-size: cover;
 }
@@ -7238,7 +7238,9 @@ body.battle-open #lobbyFxCanvas { animation-play-state: paused !important; }
   position: absolute;
   width: calc(var(--bu) * 116px);
   height: calc(var(--bu) * 116px);
-  transform: translate(-50%, -97%) scale(var(--usc, 1));
+  /* --udx/--udy: melee dash offset in field px applied to the WHOLE unit
+     (pedestal + shadow + body + name/HP/ATB info travel together). */
+  transform: translate(-50%, -97%) translate3d(var(--udx, 0px), var(--udy, 0px), 0) scale(var(--usc, 1));
   transform-origin: 50% 97%;
   pointer-events: none;
   will-change: transform, left, top;

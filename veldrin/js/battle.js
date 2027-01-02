@@ -1646,6 +1646,8 @@
 
   function paintUnit(u, dt) {
     let x = 0, y = 0, rot = 0, sc = u.scale, sy = u.scale;
+    // whole-unit dash offset (field px) — moves pedestal + shadow + body + info as one
+    let udx = 0, udy = 0;
     const useSheet = u.useSheet;
     // idle breathing (stopped once fallen)
     const br = u.dead ? 0 : Math.sin(T * 2.2 + u.phase);
@@ -1697,6 +1699,10 @@
         x += buVal * 8 * fade;
       }
       u.curX = u.homeX; u.curY = u.homeY;
+      if (u._ux !== 0 || u._uy !== 0) {
+        u._ux = 0; u._uy = 0;
+        u.el.style.setProperty('--udx', '0px'); u.el.style.setProperty('--udy', '0px');
+      }
       u.bodyEl.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ',' + sy.toFixed(3) + ')';
       return;
     }
@@ -1714,13 +1720,13 @@
         else k = 1 - easeInOut(clamp((d.t - backAt) / Math.max(0.05, d.dur - backAt), 0, 1));
         curX = u.homeX + (d.destX - u.homeX) * k;
         curY = u.homeY + (d.destY - u.homeY) * k;
-        // `.unit-body` lives INSIDE the --usc-scaled unit box, so the field-%
-        // offset must be converted to screen px and then divided by --usc —
-        // otherwise the dash is shortened by usc (0.54–0.86) and the real body
-        // stops far short of the target while only the ghosts reach it.
-        const uscDash = u.usc || 1;
-        x += (((curX - u.homeX) / 100) * fieldBox.width) / uscDash;
-        y += (((curY - u.homeY) / 100) * fieldBox.height) / uscDash;
+        // Dash displacement goes on the WHOLE `.unit` (via --udx/--udy, applied
+        // outside the --usc scale in the CSS transform), so pedestal · shadow ·
+        // name/HP/ATB bar · body all travel as one piece and the screen-space
+        // field-% offset is exact without any /usc correction. Only the jump /
+        // lean / recoil bounce stays on `.unit-body` below.
+        udx = ((curX - u.homeX) / 100) * fieldBox.width;
+        udy = ((curY - u.homeY) / 100) * fieldBox.height;
         // subtle afterimage trail hugging the path behind the real body
         if (d.t < outAt) {
           const frac = d.t / outAt;
@@ -1776,21 +1782,18 @@
       }
     }
     u.curX = curX; u.curY = curY;
-    // golden active-turn ring follows the actor's ground position (dash destination included)
-    if (u.ringEl) {
-      const rx = ((curX - u.homeX) / 100) * fieldBox.width;
-      const ry = ((curY - u.homeY) / 100) * fieldBox.height;
-      if (u._ringX !== rx || u._ringY !== ry) {
-        u._ringX = rx; u._ringY = ry;
-        const us = u.usc || 1;
-        u.ringEl.style.left = 'calc(50% + ' + (rx / us).toFixed(1) + 'px)';
-        u.ringEl.style.bottom = 'calc(var(--bu) * -5px - ' + (ry / us).toFixed(1) + 'px)';
-      }
+    // whole-unit dash offset: the turn ring, pedestal, shadow, sprite and
+    // name/HP/ATB info all ride this single transform, so nothing stays behind.
+    if (u._ux !== udx || u._uy !== udy) {
+      u._ux = udx; u._uy = udy;
+      u.el.style.setProperty('--udx', udx.toFixed(2) + 'px');
+      u.el.style.setProperty('--udy', udy.toFixed(2) + 'px');
     }
     // dynamic z-order synced to live Y (attacking dasher +4 so it never clips under target)
     const zi = Math.round(curY * 10) + ((d && d.dash) ? 4 : 0);
     if (u._zi !== zi) { u._zi = zi; u.el.style.zIndex = String(zi); }
-    // ground shadow travels with the body (so a dashing hero stays grounded)
+    // ground shadow rides the unit for the dash (--udx/--udy) and only follows
+    // the local body bounce (jump/recoil/spawn) inside the unit box
     if (u.shadowEl) {
       u.shadowEl.style.transform = 'translate(calc(-50% + ' + x.toFixed(2) + 'px), ' + y.toFixed(2) + 'px)';
     }
