@@ -565,7 +565,11 @@
 
     // bottom-right circles
     els.btnRanking.addEventListener('click', function () { sfxClick(); openNotice('ranking'); });
-    els.btnChat.addEventListener('click', function () { sfxClick(); openNotice('chat'); });
+    els.btnChat.addEventListener('click', function () {
+      sfxClick();
+      if (global.VeldrinChat && typeof global.VeldrinChat.open === 'function') global.VeldrinChat.open('all');
+      else openNotice('chat');
+    });
 
     // adventure
     els.btnAdventure.addEventListener('click', function () { sfxClick(); openNotice('adventure'); });
