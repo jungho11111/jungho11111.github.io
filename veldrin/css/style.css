@@ -8072,3 +8072,241 @@ html[data-lang="tw"] .bsb-name { font-size: calc(var(--bu) * 16px); }
   opacity: 1;
   background: radial-gradient(58% 62% at 50% 50%, rgba(40, 58, 120, 0.55), rgba(40, 58, 120, 0) 74%);
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   STEP 0.26 · STAGE 1-1 SEQUENTIAL TURN-ACTION UI (Seven Knights 1 classic)
+   · bottom-right 5×2 skill matrix (ui_150 frame + ui_508..543 icons ·
+     mini portrait badge on the seam · 예약 1·2·3 badge)
+   · bottom-left round ×2 / 자동 스킬 medals (ring158 · teal/gold glow)
+   · top HUD reduced to 로비(ui_184) + STAGE 1-1 · WAVE n/3(ui_151) +
+     centred BOSS bar(ui_160, wave 3)
+   · golden active-turn ring · mild/strong spotlight dim under VFX canvas ·
+     per-unit ATB gauge · ZERO backdrop-filter.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── dim sits BELOW the VFX canvas (field < dim z3 < canvas z4 < HUD z6) ── */
+.battle-dim { z-index: 3; opacity: 0; transition: opacity 0.18s ease; }
+.battle-view.is-spot-mild .battle-dim { opacity: 1;
+  background: radial-gradient(80% 82% at 48% 50%, rgba(4, 6, 16, 0.1), rgba(3, 5, 14, 0.55) 100%); }
+.battle-view.is-spot-strong .battle-dim,
+.battle-view.is-cinematic .battle-dim { opacity: 1;
+  background: radial-gradient(72% 76% at 46% 50%, rgba(4, 6, 16, 0.12), rgba(2, 4, 12, 0.84) 100%); }
+
+/* ── unit spotlight dim · golden active-turn ring · ATB gauge ── */
+.unit { transition: filter 0.2s ease; }
+.battle-view.is-spot-mild .unit:not(.is-turn):not(.is-turn-target) { filter: brightness(0.74) saturate(0.82); }
+.battle-view.is-spot-strong .unit:not(.is-turn):not(.is-turn-target) { filter: brightness(0.48) saturate(0.66); }
+.unit.is-turn { filter: brightness(1.09) saturate(1.06) drop-shadow(0 0 calc(var(--bu) * 7px) rgba(255, 214, 120, 0.8)); }
+.unit.enemy.is-turn { filter: brightness(1.1) saturate(1.08) drop-shadow(0 0 calc(var(--bu) * 8px) rgba(255, 96, 92, 0.82)); }
+
+.unit-turn-ring {
+  position: absolute; left: 50%; bottom: calc(var(--bu) * -5px);
+  width: 108%; height: 34%; transform: translateX(-50%);
+  border-radius: 50%; pointer-events: none; z-index: 0; opacity: 0;
+  border: calc(var(--bu) * 2.2px) solid rgba(255, 226, 150, 0.96);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(255, 220, 130, 0.3), rgba(255, 200, 90, 0.06) 58%, rgba(255, 200, 90, 0) 74%);
+  box-shadow: 0 0 calc(var(--bu) * 12px) rgba(255, 196, 80, 0.92), inset 0 0 calc(var(--bu) * 9px) rgba(255, 196, 80, 0.6);
+  transition: opacity 0.16s ease;
+}
+.unit.is-turn .unit-turn-ring { opacity: 1; animation: turnRingPulse 0.72s ease-in-out infinite alternate; }
+.unit.enemy .unit-turn-ring {
+  border-color: rgba(255, 150, 126, 0.96);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(255, 110, 100, 0.3), rgba(255, 80, 80, 0.06) 58%, rgba(255, 80, 80, 0) 74%);
+  box-shadow: 0 0 calc(var(--bu) * 12px) rgba(255, 70, 82, 0.92), inset 0 0 calc(var(--bu) * 9px) rgba(255, 80, 80, 0.55);
+}
+.unit.boss .unit-turn-ring { width: 136%; height: 36%; }
+@keyframes turnRingPulse {
+  from { transform: translateX(-50%) scale(0.94); opacity: 0.78; }
+  to   { transform: translateX(-50%) scale(1.06); opacity: 1; }
+}
+
+.unit-atb {
+  position: absolute; left: 8%; right: 8%; bottom: calc(var(--bu) * -4px);
+  height: calc(var(--bu) * 2.4px); border-radius: 999px; overflow: hidden;
+  background: rgba(4, 7, 18, 0.86); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+.unit-atb-fill {
+  display: block; height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, #5b9cff, #cfe6ff);
+  transition: width 0.08s linear;
+}
+.unit.enemy .unit-atb-fill { background: linear-gradient(90deg, #ff6b7a, #ffc4ca); }
+.unit.is-atb-full .unit-atb-fill { background: linear-gradient(90deg, #ffd76a, #fff6d6); box-shadow: 0 0 calc(var(--bu) * 5px) rgba(255, 214, 120, 0.95); }
+.unit.enemy.is-atb-full .unit-atb-fill { background: linear-gradient(90deg, #ff8a7a, #ffe0d6); box-shadow: 0 0 calc(var(--bu) * 5px) rgba(255, 130, 110, 0.95); }
+
+/* ── Top HUD: single-line stage plaque (STAGE 1-1 · WAVE n/3) ── */
+.battle-titlewrap {
+  width: calc(var(--bu) * 192px); height: calc(var(--bu) * 52px);
+  padding: calc(var(--bu) * 9px) 0 0;
+  justify-content: flex-start;
+}
+.battle-title {
+  display: flex; align-items: center; justify-content: center;
+  gap: calc(var(--bu) * 4px); white-space: nowrap;
+  font-size: calc(var(--bu) * 11.8px); letter-spacing: 0.05em;
+}
+.battle-title-sep { color: rgba(255, 226, 160, 0.78); font-size: 1em; }
+.battle-title .battle-wave-label {
+  font-size: calc(var(--bu) * 10.4px); letter-spacing: 0.05em; color: #ffe6b4;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* ── Bottom bar host ── */
+.battle-skillbar {
+  height: auto;
+  padding: 0 calc(var(--bu) * 10px + env(safe-area-inset-right, 0px)) calc(var(--bu) * 6px + env(safe-area-inset-bottom, 0px)) calc(var(--bu) * 12px + env(safe-area-inset-left, 0px));
+  align-items: flex-end; justify-content: space-between;
+  gap: calc(var(--bu) * 10px);
+}
+.battle-skillbar::before { height: calc(var(--bu) * 148px); }
+
+/* ── Bottom-left round medals: ×2 speed + 자동 스킬 (pack544 ui_158 ring) ── */
+.battle-lefttools {
+  display: flex; align-items: flex-end; gap: calc(var(--bu) * 8px);
+  pointer-events: auto; flex: none;
+}
+.battle-round {
+  position: relative; isolation: isolate;
+  width: calc(var(--bu) * 70px); height: calc(var(--bu) * 74px);
+  padding: 0; border: 0; border-radius: 0; cursor: pointer; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background-color: transparent;
+  background-image: url(../assets/ui/pack544/frames/ring158.webp);
+  background-position: center; background-size: 100% 100%; background-repeat: no-repeat;
+  filter: drop-shadow(0 calc(var(--bu) * 3px) calc(var(--bu) * 5px) rgba(0, 0, 0, 0.62)) brightness(0.9) saturate(0.92);
+  transition: transform 0.14s ease, filter 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.battle-round:active { transform: scale(0.93); }
+.battle-round::before {
+  content: ""; position: absolute; left: 20%; right: 20%; top: 21%; bottom: 21%;
+  border-radius: 50%; z-index: 0; pointer-events: none; opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.battle-round > span {
+  position: relative; z-index: 2; display: block; text-align: center;
+  font-family: var(--font-rpg); font-weight: 900; color: #fff3d6;
+  text-shadow: 0 1px 2px #000, 0 0 calc(var(--bu) * 6px) rgba(0, 0, 0, 0.92);
+  line-height: 1.04; pointer-events: none;
+}
+.battle-round-speed > span { font-size: calc(var(--bu) * 20px); letter-spacing: 0.02em; }
+.battle-round-auto > span { font-size: calc(var(--bu) * 8.8px); letter-spacing: 0.01em; word-break: keep-all; width: 70%; }
+html[data-lang="en"] .battle-round-auto > span { font-size: calc(var(--bu) * 7.4px); width: 60%; }
+html[data-lang="ja"] .battle-round-auto > span { font-size: calc(var(--bu) * 8px); width: 66%; }
+html[data-lang="tw"] .battle-round-auto > span { font-size: calc(var(--bu) * 9.2px); }
+.battle-round-speed.is-on {
+  filter: brightness(1.16) saturate(1.16) drop-shadow(0 0 calc(var(--bu) * 9px) rgba(255, 202, 98, 0.92)) drop-shadow(0 calc(var(--bu) * 3px) calc(var(--bu) * 5px) rgba(0, 0, 0, 0.55));
+}
+.battle-round-speed.is-on > span { color: #fff3c8; text-shadow: 0 1px 2px #3a2004, 0 0 calc(var(--bu) * 8px) rgba(255, 200, 90, 0.98); }
+.battle-round-speed.is-on::before {
+  opacity: 1;
+  background: radial-gradient(60% 60% at 50% 50%, rgba(255, 210, 110, 0.66), rgba(255, 210, 110, 0.12) 62%, rgba(255, 210, 110, 0) 76%);
+}
+.battle-round-auto.is-on {
+  filter: brightness(1.16) saturate(1.2) drop-shadow(0 0 calc(var(--bu) * 10px) rgba(82, 240, 214, 0.92)) drop-shadow(0 calc(var(--bu) * 3px) calc(var(--bu) * 5px) rgba(0, 0, 0, 0.55));
+}
+.battle-round-auto.is-on > span { color: #eafffb; text-shadow: 0 1px 2px #04211e, 0 0 calc(var(--bu) * 8px) rgba(90, 245, 220, 0.96); }
+.battle-round-auto.is-on::before {
+  opacity: 1;
+  background: radial-gradient(60% 60% at 50% 50%, rgba(90, 240, 214, 0.62), rgba(60, 210, 200, 0.12) 62%, rgba(60, 210, 200, 0) 76%);
+}
+
+/* ── Bottom-right 5×2 skill matrix (ui_150 frame + ui_508..543 icons) ── */
+.battle-skillmatrix {
+  display: flex; align-items: flex-end; gap: calc(var(--bu) * 4px);
+  pointer-events: auto; flex: none;
+}
+.bskillcol { position: relative; display: flex; flex-direction: column; gap: calc(var(--bu) * 4px); }
+.bskillcell {
+  position: relative; isolation: isolate;
+  width: calc(var(--bu) * 56px); height: calc(var(--bu) * 56px);
+  padding: 0; border: 0; border-radius: 0; cursor: pointer; flex: none;
+  background-color: transparent;
+  background-image: url(../assets/ui/pack544/frames/frame150.webp);
+  background-position: center; background-size: 100% 100%; background-repeat: no-repeat;
+  filter: drop-shadow(0 calc(var(--bu) * 2px) calc(var(--bu) * 4px) rgba(0, 0, 0, 0.62));
+  transition: transform 0.12s ease, filter 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.bskillcell:active { transform: scale(0.93); }
+.bskillcell .bskill-ico {
+  position: absolute; left: 14%; right: 14%; top: 16%; bottom: 12%;
+  width: 72%; height: 72%;
+  border-radius: calc(var(--bu) * 4px);
+  object-fit: cover; display: block; background: #0b1128;
+  box-shadow: 0 0 0 calc(var(--bu) * 1px) rgba(255, 226, 152, 0.6), inset 0 0 calc(var(--bu) * 6px) rgba(0, 0, 0, 0.5);
+}
+.bskillcell .bskill-sweep {
+  position: absolute; left: 14%; right: 14%; top: 16%; bottom: 12%;
+  width: auto; height: auto; transform: none;
+  border-radius: calc(var(--bu) * 4px); overflow: hidden; z-index: 2; pointer-events: none;
+  background: conic-gradient(rgba(4, 7, 18, 0.84) calc(var(--cdp, 0) * 1turn), rgba(4, 7, 18, 0) 0);
+  opacity: 0;
+}
+.bskillcell.is-cooling .bskill-sweep { opacity: 1; }
+.bskillcell .bskill-cd {
+  position: absolute; left: 14%; right: 14%; top: 16%; bottom: 12%;
+  width: auto; height: auto; transform: none;
+  display: flex; align-items: center; justify-content: center; z-index: 3;
+  font-family: var(--font-rpg); font-weight: 900; font-size: calc(var(--bu) * 17px);
+  color: #fff; text-shadow: 0 2px 3px #000, 0 0 calc(var(--bu) * 6px) rgba(0, 0, 0, 0.95);
+  pointer-events: none;
+}
+.bskillcell.is-cooling .bskill-ico { filter: brightness(0.5) saturate(0.7); }
+.bskillcell.is-ready {
+  filter: brightness(1.06) saturate(1.04) drop-shadow(0 0 calc(var(--bu) * 6px) rgba(255, 208, 120, 0.55)) drop-shadow(0 calc(var(--bu) * 2px) calc(var(--bu) * 4px) rgba(0, 0, 0, 0.55));
+}
+.bskillcell.is-ready .bskill-ico { box-shadow: 0 0 0 calc(var(--bu) * 1.2px) rgba(255, 238, 180, 0.9), inset 0 0 calc(var(--bu) * 6px) rgba(0, 0, 0, 0.4); }
+.bskillcell:disabled, .bskillcell.is-disabled { cursor: default; }
+.bskillcol.is-dead .bskillcell { opacity: 0.36; filter: grayscale(1) brightness(0.6); }
+.bskillcol.is-dead .bhero-badge { opacity: 0.55; filter: grayscale(1) brightness(0.6); }
+
+/* mini portrait badge on the seam (bottom-left edge of the Skill 1 cell) */
+.bhero-badge {
+  position: absolute; left: calc(var(--bu) * -8px); top: calc(var(--bu) * 50px);
+  width: calc(var(--bu) * 19px); height: calc(var(--bu) * 19px);
+  z-index: 5; border-radius: calc(var(--bu) * 3.5px); overflow: hidden; pointer-events: none;
+  border: calc(var(--bu) * 1.4px) solid #ffe2a0; background: #0b1128;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 calc(var(--bu) * 5px) rgba(255, 200, 110, 0.45);
+}
+.bhero-badge img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; display: block; }
+
+/* 예약 badge — gold/red number medal (1·2·3) + label ribbon */
+.bskillcell .bskill-queue {
+  position: absolute; left: 14%; right: 14%; top: 16%; bottom: 12%;
+  z-index: 4; display: none; flex-direction: column; align-items: center; justify-content: center;
+  gap: calc(var(--bu) * 1.2px); pointer-events: none;
+  border-radius: calc(var(--bu) * 4px);
+  background: radial-gradient(64% 64% at 50% 44%, rgba(58, 10, 6, 0.34), rgba(24, 4, 4, 0.62) 100%);
+}
+.bskillcell.is-queued .bskill-queue { display: flex; }
+.bskillcell.is-queued {
+  filter: brightness(1.12) saturate(1.1) drop-shadow(0 0 calc(var(--bu) * 8px) rgba(255, 190, 84, 0.95));
+  animation: queueCellPulse 0.8s ease-in-out infinite alternate;
+}
+.bskillcell.is-queued .bskill-ico { filter: brightness(0.7) saturate(0.86); }
+.bskill-qnum {
+  display: flex; align-items: center; justify-content: center;
+  width: calc(var(--bu) * 20px); height: calc(var(--bu) * 20px);
+  border-radius: 50%; font-style: normal;
+  font-family: var(--font-rpg); font-weight: 900; font-size: calc(var(--bu) * 13.5px); line-height: 1;
+  color: #fff8e6;
+  background: radial-gradient(circle at 50% 32%, #ffe89a 0%, #f2a62e 36%, #c8281c 70%, #7d100c 100%);
+  border: calc(var(--bu) * 1.5px) solid #ffe9a0;
+  box-shadow: 0 0 calc(var(--bu) * 8px) rgba(255, 120, 60, 0.92), inset 0 1px 2px rgba(255, 255, 255, 0.55);
+  text-shadow: 0 1px 2px rgba(60, 8, 4, 0.92);
+}
+.bskill-qlabel {
+  font-family: var(--font-rpg); font-style: normal; font-weight: 900; font-size: calc(var(--bu) * 7.4px);
+  letter-spacing: 0.05em; line-height: 1; color: #ffe9a0; white-space: nowrap;
+  padding: calc(var(--bu) * 1.2px) calc(var(--bu) * 3.4px); border-radius: 999px;
+  background: linear-gradient(180deg, rgba(126, 20, 14, 0.95), rgba(58, 8, 8, 0.95));
+  border: 1px solid rgba(255, 220, 140, 0.82);
+  text-shadow: 0 1px 2px #000;
+}
+html[data-lang="en"] .bskill-qlabel { font-size: calc(var(--bu) * 6.6px); letter-spacing: 0.02em; }
+@keyframes queueCellPulse {
+  from { filter: brightness(1.04) saturate(1.06) drop-shadow(0 0 calc(var(--bu) * 4px) rgba(255, 186, 76, 0.72)); }
+  to   { filter: brightness(1.2) saturate(1.16) drop-shadow(0 0 calc(var(--bu) * 10px) rgba(255, 198, 90, 1)); }
+}
