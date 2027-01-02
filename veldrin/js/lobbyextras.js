@@ -121,6 +121,11 @@
     if (els.bagGemsCard) els.bagGemsCard.textContent = gems;
     if (els.bagEnergyCard) els.bagEnergyCard.textContent = energy;
     if (els.bagEnergyTimer) els.bagEnergyTimer.textContent = timer;
+    const stoneCard = $('bagSkillStoneCard');
+    if (stoneCard) {
+      const SE = global.VeldrinSkillEnhance;
+      stoneCard.textContent = SE ? String(SE.getStones()) : '0';
+    }
   }
 
   function filteredItems() {
@@ -611,6 +616,13 @@
       });
     }
 
+    document.addEventListener('veldrin:stones', function () {
+      const stoneCard = $('bagSkillStoneCard');
+      if (stoneCard) {
+        const SE = global.VeldrinSkillEnhance;
+        stoneCard.textContent = SE ? String(SE.getStones()) : '0';
+      }
+    });
     document.addEventListener('veldrin:lang', function () {
       if (bodyModal('modalBag')) paintBag();
       if (sheetKind && bodyModal('modalMenuSheet')) paintSheet();

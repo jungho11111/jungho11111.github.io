@@ -7121,10 +7121,22 @@ body.battle-open #lobbyFxCanvas { animation-play-state: paused !important; }
 .battle-view:not(.is-open) * { animation-play-state: paused !important; }
 
 .battle-bg {
-  position: absolute; inset: 0; z-index: 0;
-  background: #050a1a url(../assets/bg/lobby_winter.webp) center 42% / cover no-repeat;
+  position: absolute; inset: 0; z-index: 0; overflow: hidden;
+  background: #050a1a;
   filter: saturate(1.02) brightness(0.9) contrast(1.02);
   transform: scale(1.045);
+}
+/* STEP 0.28 · Wave march — the winter shrine layer pans RIGHT→LEFT on a
+   generous overscan (zoom 1.26) and settles back when the wave arrives. */
+.battle-bg-pan {
+  position: absolute; inset: 0;
+  background: #050a1a url(../assets/bg/lobby_winter.webp) center 42% / cover no-repeat;
+  transform-origin: 50% 48%;
+  will-change: transform;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.battle-bg-pan.is-settling {
+  transition: transform 0.46s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 /* full-bleed backdrop: faction tint + a light top scrim only — NO bottom band/vignette */
 .battle-shade {
@@ -7139,8 +7151,8 @@ body.battle-open #lobbyFxCanvas { animation-play-state: paused !important; }
 .battle-stage { position: absolute; inset: 0; z-index: 2; }
 .battle-field {
   position: absolute; left: 0; right: 0;
-  top: calc(var(--bu) * 46px);
-  bottom: calc(var(--bu) * 94px);
+  top: calc(var(--bu) * 58px);
+  bottom: calc(var(--bu) * 82px);
   overflow: visible;
   will-change: transform;
 }
@@ -7171,7 +7183,8 @@ body.battle-open #lobbyFxCanvas { animation-play-state: paused !important; }
   position: absolute;
   width: calc(var(--bu) * 116px);
   height: calc(var(--bu) * 116px);
-  transform: translate(-50%, -97%);
+  transform: translate(-50%, -97%) scale(var(--usc, 1));
+  transform-origin: 50% 97%;
   pointer-events: none;
   will-change: transform, left, top;
 }
@@ -7409,6 +7422,13 @@ body.battle-open #lobbyFxCanvas { animation-play-state: paused !important; }
   pointer-events: none; text-align: center; opacity: 0;
 }
 .battle-banner.is-show { animation: battleBanner 1.05s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.battle-banner.is-quick.is-show { animation: battleBannerQuick 0.56s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+@keyframes battleBannerQuick {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(1.16); }
+  22%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  68%  { opacity: 1; transform: translate(-50%, -50%) scale(1.01); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.98); }
+}
 @keyframes battleBanner {
   0%   { opacity: 0; transform: translate(-50%, -50%) scale(1.28); }
   18%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
@@ -7694,7 +7714,8 @@ body.battle-open #lobbyFxCanvas { animation-play-state: paused !important; }
   position: absolute;
   width: calc(var(--bu) * 116px);
   height: calc(var(--bu) * 116px);
-  transform: translate(-50%, -97%);
+  transform: translate(-50%, -97%) scale(var(--usc, 1));
+  transform-origin: 50% 97%;
   pointer-events: none;
   opacity: 0.46;
   animation: unitGhostFade 0.36s ease-out forwards;
@@ -8322,3 +8343,253 @@ html[data-lang="en"] .bskill-qlabel { font-size: calc(var(--bu) * 5px); letter-s
   from { filter: brightness(1.04) saturate(1.06) drop-shadow(0 0 calc(var(--bu) * 2.5px) rgba(255, 186, 76, 0.72)); }
   to   { filter: brightness(1.2) saturate(1.16) drop-shadow(0 0 calc(var(--bu) * 6px) rgba(255, 198, 90, 1)); }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   STEP 0.28 · WAVE MARCH · RARITY PEDESTALS · SKILL STONE (+1~+5)
+   ZERO backdrop-filter · ZERO new AI images
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 1) Wave 1→2→3 marching transition (scroll lives on .battle-bg-pan) ── */
+.battle-view.is-marching .battle-ground { opacity: 0.72; }
+.battle-view.is-boss-stop .battle-dim { animation: bossStopFlash 0.7s ease-out 1; }
+@keyframes bossStopFlash {
+  0%   { opacity: 0; }
+  18%  { opacity: 1; background: radial-gradient(74% 78% at 50% 52%, rgba(200, 36, 84, 0.24), rgba(104, 30, 214, 0.5) 100%); }
+  100% { opacity: 0; background: radial-gradient(74% 78% at 50% 52%, rgba(200, 36, 84, 0.1), rgba(80, 20, 180, 0.35) 100%); }
+}
+/* crimson → violet boss banner */
+.battle-banner.is-boss .battle-banner-text {
+  color: #ffe2ea;
+  border-color: rgba(255, 170, 196, 0.62);
+  background: linear-gradient(90deg, rgba(46, 6, 20, 0), rgba(64, 8, 30, 0.72) 18%, rgba(40, 8, 66, 0.76) 52%, rgba(72, 10, 34, 0.72) 82%, rgba(46, 6, 20, 0));
+  text-shadow: 0 2px 0 #36041c, 0 0 calc(var(--bu) * 18px) rgba(255, 70, 120, 0.85), 0 0 calc(var(--bu) * 30px) rgba(170, 88, 255, 0.8), 0 4px 14px rgba(0, 0, 0, 0.8);
+}
+
+/* ── 2) Compact unit name / HP bars so the 3-row formation never touches ── */
+.unit-info {
+  width: 82%;
+  gap: calc(var(--bu) * 0.9px);
+  margin-bottom: calc(var(--bu) * 0.5px);
+}
+.unit-name { font-size: calc(var(--bu) * 7.6px); line-height: 1.12; }
+.unit.enemy .unit-name { font-size: calc(var(--bu) * 7.2px); }
+.unit.boss .unit-name { font-size: calc(var(--bu) * 8.8px); }
+.unit-hp { height: calc(var(--bu) * 4.4px); }
+.unit.boss .unit-hp { height: calc(var(--bu) * 5.6px); }
+
+/* ── 3) Rarity pedestal — sleek elliptical magic disc under every hero ── */
+.hero-pedestal, .unit-pedestal {
+  --pglow: 178, 194, 220;
+  --pring: conic-gradient(from 0deg, #f4f7fc, #b4c0d2, #707b8c, #d7dfeb, #f4f7fc);
+  --pedg: calc(var(--bu) * 13px);
+  position: absolute; left: 50%; z-index: 1;
+  aspect-ratio: 3.5 / 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(58% 72% at 50% 46%, rgba(var(--pglow), 0.44) 0%, rgba(var(--pglow), 0.2) 46%, rgba(var(--pglow), 0.06) 72%, rgba(var(--pglow), 0) 88%);
+  border: 1px solid rgba(var(--pglow), 0.85);
+  box-shadow: 0 0 var(--pedg) rgba(var(--pglow), 0.5), inset 0 0 calc(var(--pedg) * 0.7) rgba(var(--pglow), 0.42);
+  animation: pedBreathe 3.6s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+.hero-pedestal::before, .unit-pedestal::before {
+  content: ""; position: absolute; inset: 8% 4%; border-radius: 50%;
+  background: var(--pring);
+  -webkit-mask: radial-gradient(closest-side, transparent 54%, #000 64%, #000 88%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 54%, #000 64%, #000 88%, transparent 100%);
+  opacity: 0.82;
+  pointer-events: none;
+}
+.hero-pedestal::after, .unit-pedestal::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 50%; height: 60%;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  border: 1px dashed rgba(var(--pglow), 0.58);
+  box-shadow: inset 0 0 calc(var(--pedg) * 0.45) rgba(var(--pglow), 0.4);
+  opacity: 0.85; pointer-events: none;
+}
+/* UR — iridescent rainbow opal (pink → cyan → gold) */
+.hero-stage[data-rarity="UR"] > .hero-pedestal,
+.hero-mate[data-rarity="UR"] > .hero-pedestal,
+.unit-pedestal[data-rarity="UR"] {
+  --pglow: 255, 176, 238;
+  --pring: conic-gradient(from 0deg, #ff9ad5, #ffe0ee, #ffe28a, #9df3ff, #c9a0ff, #ff9ad5);
+  animation: pedBreathe 3.6s ease-in-out infinite alternate, pedHue 4.8s ease-in-out infinite alternate;
+}
+/* SSR — radiant champagne gold */
+.hero-stage[data-rarity="SSR"] > .hero-pedestal,
+.hero-mate[data-rarity="SSR"] > .hero-pedestal,
+.unit-pedestal[data-rarity="SSR"] {
+  --pglow: 255, 210, 122;
+  --pring: conic-gradient(from 0deg, #fff6da, #ffd67a, #c8912e, #ffe9ae, #fff6da);
+}
+/* SR — luminous amethyst violet */
+.hero-stage[data-rarity="SR"] > .hero-pedestal,
+.hero-mate[data-rarity="SR"] > .hero-pedestal,
+.unit-pedestal[data-rarity="SR"] {
+  --pglow: 178, 126, 255;
+  --pring: conic-gradient(from 0deg, #f5e6ff, #b98cff, #6f3fe0, #dcc0ff, #f5e6ff);
+}
+/* R — crisp sapphire blue */
+.hero-stage[data-rarity="R"] > .hero-pedestal,
+.hero-mate[data-rarity="R"] > .hero-pedestal,
+.unit-pedestal[data-rarity="R"] {
+  --pglow: 108, 172, 255;
+  --pring: conic-gradient(from 0deg, #e0f1ff, #6fb2ff, #2f66d8, #abd2ff, #e0f1ff);
+}
+/* N — subtle brushed silver-slate (base defaults) */
+@keyframes pedBreathe {
+  from { transform: translateX(-50%) scale(0.965); opacity: 0.8; }
+  to   { transform: translateX(-50%) scale(1.035); opacity: 1; }
+}
+@keyframes pedHue {
+  from { filter: hue-rotate(-16deg) saturate(1.06); }
+  to   { filter: hue-rotate(22deg) saturate(1.18); }
+}
+/* Lobby pedestals (under the 5-hero V feet) */
+.hero-pedestal { --pedg: calc(var(--hu) * 14px); }
+.hero-stage > .hero-pedestal { width: calc(var(--hu) * 246px); bottom: calc(var(--hu) * 4px); }
+.hero-mate > .hero-pedestal { width: 82%; bottom: 1.6%; --pedg: calc(var(--hu) * 10px); }
+.hero-mate-outer > .hero-pedestal { width: 78%; --pedg: calc(var(--hu) * 8px); opacity: 0.94; }
+/* Battlefield pedestals (allies only · under the active-turn golden ring) */
+.unit-pedestal { width: 86%; bottom: calc(var(--bu) * -3px); aspect-ratio: 3.4 / 1; z-index: 0; }
+.unit.is-dead .unit-pedestal { opacity: 0; transition: opacity 0.4s ease; }
+.unit.enemy .unit-info { z-index: 2; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-pedestal, .unit-pedestal, .hero-pedestal::before, .unit-pedestal::before { animation: none !important; }
+}
+html[data-quality="low"] .hero-pedestal, html[data-quality="low"] .unit-pedestal { animation: none !important; }
+
+/* ── 4) Victory modal · Skill Stone field drop chip (only when dropped) ── */
+.battle-reward[hidden] { display: none; }
+.battle-reward-stone {
+  border-color: rgba(206, 160, 255, 0.78);
+  background: linear-gradient(180deg, rgba(52, 28, 104, 0.94), rgba(16, 8, 40, 0.97));
+  box-shadow: inset 0 1px 0 rgba(244, 226, 255, 0.22), 0 0 calc(var(--bu) * 12px) rgba(168, 96, 255, 0.4), 0 2px 8px rgba(0, 0, 0, 0.45);
+  animation: stoneChipIn 0.52s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.battle-reward-stone b { color: #ecd6ff; text-shadow: 0 0 calc(var(--bu) * 6px) rgba(190, 120, 255, 0.75); }
+@keyframes stoneChipIn {
+  0% { opacity: 0; transform: scale(0.6) translateY(calc(var(--bu) * 8px)); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ── 5) Hero Detail · scroll wrap + 「스킬 강화」 (+1~+5) section ── */
+.dp-scroll {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  overflow-y: auto; overflow-x: hidden;
+  scrollbar-width: thin; scrollbar-color: rgba(240, 214, 150, 0.4) transparent;
+  padding-right: calc(var(--d) * 2px);
+}
+.dp-scroll::-webkit-scrollbar { width: calc(var(--d) * 4px); }
+.dp-scroll::-webkit-scrollbar-thumb { background: rgba(240, 214, 150, 0.38); border-radius: 999px; }
+.dp-cap-enh { margin-top: calc(var(--d) * 5px); }
+.dp-stones {
+  display: inline-flex; align-items: center; gap: calc(var(--d) * 3px);
+  font-size: calc(var(--d) * 10px); font-weight: 900; color: #f2e4ff;
+  padding: calc(var(--d) * 1px) calc(var(--d) * 7px) calc(var(--d) * 1px) calc(var(--d) * 4px);
+  border-radius: 999px; border: 1px solid rgba(196, 150, 255, 0.5);
+  background: linear-gradient(180deg, rgba(46, 28, 92, 0.92), rgba(16, 10, 40, 0.96));
+  box-shadow: inset 0 1px 0 rgba(240, 224, 255, 0.16), 0 0 calc(var(--d) * 6px) rgba(150, 96, 255, 0.28);
+}
+.dp-stones img { width: calc(var(--d) * 15px); height: calc(var(--d) * 15px); object-fit: contain; display: block; }
+.dp-stones b { font-variant-numeric: tabular-nums; color: #fff3d6; font-size: calc(var(--d) * 11px); }
+.dp-enhance { display: flex; flex-direction: column; gap: calc(var(--d) * 3px); flex: none; }
+.dp-enh-rows { display: flex; flex-direction: column; gap: calc(var(--d) * 3px); }
+.dp-enh-row {
+  position: relative; display: flex; align-items: center; gap: calc(var(--d) * 5px);
+  padding: calc(var(--d) * 3px) calc(var(--d) * 5px) calc(var(--d) * 3px) calc(var(--d) * 6px);
+  border-radius: calc(var(--d) * 8px);
+  background: linear-gradient(120deg, rgba(34, 28, 82, 0.96) 0%, rgba(14, 14, 42, 0.98) 58%, rgba(24, 20, 62, 0.96) 100%);
+  border: 1px solid rgba(196, 150, 255, 0.36);
+  box-shadow: inset 0 1px 0 rgba(240, 224, 255, 0.12);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.dp-enh-row.is-ok { border-color: rgba(255, 226, 140, 0.95); box-shadow: 0 0 calc(var(--d) * 10px) rgba(255, 200, 90, 0.6), inset 0 1px 0 rgba(255, 246, 214, 0.3); }
+.dp-enh-row.is-fail { border-color: rgba(255, 110, 110, 0.9); animation: enhShake 0.34s ease; }
+@keyframes enhShake { 0%, 100% { transform: none; } 25% { transform: translateX(calc(var(--d) * -3px)); } 75% { transform: translateX(calc(var(--d) * 3px)); } }
+.dp-enh-ico { flex: none; width: calc(var(--d) * 21px); height: calc(var(--d) * 21px); border-radius: 50%; overflow: hidden; }
+.dp-enh-ico img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 0 calc(var(--d) * 4px) rgba(176, 120, 255, 0.55)); }
+.dp-enh-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--d) * 1px); }
+.dp-enh-l1 { display: flex; align-items: center; gap: calc(var(--d) * 4px); min-width: 0; line-height: 1.12; }
+.dp-enh-slot {
+  flex: none; font-size: calc(var(--d) * 7px); font-weight: 800; letter-spacing: 0.05em; color: #e7c983;
+  padding: calc(var(--d) * 1px) calc(var(--d) * 4px); border-radius: 999px;
+  border: 1px solid rgba(232, 200, 119, 0.42); background: rgba(6, 9, 24, 0.5); white-space: nowrap;
+}
+.dp-enh-lv { flex: none; font-size: calc(var(--d) * 10.5px); font-weight: 900; color: #ffe9a8; text-shadow: 0 0 calc(var(--d) * 5px) rgba(255, 200, 90, 0.55); line-height: 1.1; }
+.dp-enh-need { min-width: 0; font-size: calc(var(--d) * 8.2px); font-weight: 700; color: #dcd3f2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dp-enh-l2 { font-size: calc(var(--d) * 8px); font-weight: 700; color: #b9c8e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+.dp-enh-btn {
+  flex: none; height: calc(var(--d) * 24px); min-width: calc(var(--d) * 50px); padding: 0 calc(var(--d) * 8px) calc(var(--d) * 1px);
+  border: 0; border-radius: 0; cursor: pointer; background-color: transparent;
+  background-image: url(../assets/ui/pack544/frames/pill152_l.webp), url(../assets/ui/pack544/frames/pill152_r.webp), url(../assets/ui/pack544/frames/pill152_m.webp);
+  background-position: left center, right center, center;
+  background-size: auto 100%, auto 100%, 100% 100%; background-repeat: no-repeat;
+  color: #fff8e6; font-family: inherit; font-size: calc(var(--d) * 9.2px); font-weight: 900; letter-spacing: 0.04em; white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(60, 10, 8, 0.95), 0 0 6px rgba(255, 214, 140, 0.4);
+  filter: drop-shadow(0 calc(var(--d) * 2px) calc(var(--d) * 3px) rgba(0, 0, 0, 0.5));
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: filter 0.14s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.dp-enh-btn:active { transform: scale(0.95); }
+.dp-enh-btn.is-off { filter: grayscale(0.55) brightness(0.74) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+.dp-enh-btn:disabled { cursor: default; filter: grayscale(0.7) brightness(0.68); }
+.dp-enh-dev { display: flex; gap: calc(var(--d) * 4px); justify-content: flex-end; }
+.dp-enh-dev[hidden] { display: none; }
+.dp-enh-devchip {
+  height: calc(var(--d) * 18px); padding: 0 calc(var(--d) * 7px); border-radius: 999px; cursor: pointer;
+  border: 1px dashed rgba(196, 150, 255, 0.55); background: rgba(20, 12, 46, 0.8); color: #d9c6ff;
+  font-family: inherit; font-size: calc(var(--d) * 8px); font-weight: 800;
+}
+
+/* ── 6) Bag · 스킬 강화석 owned count card ── */
+#bagCurrencyPane .bag-cur-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bag-cur-card[data-cur="stone"] {
+  border-color: rgba(196, 150, 255, 0.4);
+  background: linear-gradient(180deg, rgba(40, 26, 86, 0.9), rgba(12, 8, 34, 0.94));
+}
+.bag-cur-card[data-cur="stone"] .bcc-label { color: #d9c2ff; }
+
+/* Skill card · enhancement level chip (+1~+5) */
+.detail-panel .skill-plus {
+  flex: none; font-family: var(--font-rpg); font-weight: 900; font-size: calc(var(--d) * 9px);
+  color: #1c1204; padding: 0 calc(var(--d) * 4px); border-radius: 999px; line-height: 1.5;
+  background: linear-gradient(180deg, #fff2c2, #e7b04a); border: 1px solid #fff4cf;
+  box-shadow: 0 0 calc(var(--d) * 5px) rgba(255, 196, 92, 0.55);
+}
+
+/* ── 7) Hero Detail panel compaction so 「스킬 강화」 fits without scrolling ── */
+.detail-panel .dp-head {
+  grid-template-columns: calc(var(--d) * 40px) 1fr calc(var(--d) * 26px);
+  padding-bottom: calc(var(--d) * 3px);
+}
+.detail-panel .dp-tier { width: calc(var(--d) * 40px); height: calc(var(--d) * 40px); }
+.detail-panel .dp-close { width: calc(var(--d) * 26px); height: calc(var(--d) * 26px); }
+.detail-panel .dp-cap { margin: calc(var(--d) * 2px) calc(var(--d) * 1px) calc(var(--d) * 1px); }
+.detail-panel .dp-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--d) * 2.5px) calc(var(--d) * 5px); }
+.detail-panel .sstat { padding: calc(var(--d) * 2px) calc(var(--d) * 5px) calc(var(--d) * 2.5px); gap: calc(var(--d) * 1.2px) calc(var(--d) * 3px); }
+.detail-panel .sstat-k { font-size: calc(var(--d) * 8.4px); }
+.detail-panel .sstat-v { font-size: calc(var(--d) * 10.6px); }
+.detail-panel .dp-skills { gap: calc(var(--d) * 3px); }
+.detail-panel .skill-card { padding: calc(var(--d) * 2px) calc(var(--d) * 6px) calc(var(--d) * 3px) calc(var(--d) * 8px); gap: calc(var(--d) * 5px); }
+.detail-panel .skill-badge { width: calc(var(--d) * 26px); height: calc(var(--d) * 26px); }
+.detail-panel .skill-desc { font-size: calc(var(--d) * 8.6px); line-height: 1.24; }
+html[data-lang="en"] .detail-panel .skill-desc { font-size: calc(var(--d) * 8.4px); line-height: 1.22; }
+.detail-panel .dp-actions { padding-top: 0; }
+.detail-panel .dp-team, .detail-panel .dp-close2 { height: calc(var(--d) * 32px); }
+.dp-cap-enh { margin-top: calc(var(--d) * 3px); }
+.dp-enh-row { padding: calc(var(--d) * 2px) calc(var(--d) * 4px) calc(var(--d) * 2px) calc(var(--d) * 5px); gap: calc(var(--d) * 4px); }
+.dp-enh-ico { width: calc(var(--d) * 19px); height: calc(var(--d) * 19px); }
+.dp-enh-btn { height: calc(var(--d) * 22px); }
+
+/* STEP 0.28 · final detail-panel fit polish (all 4 locales fit w/o scroll) */
+.detail-panel .dp-head { padding-bottom: calc(var(--d) * 2px); }
+.detail-panel .skill-card { padding: calc(var(--d) * 1.5px) calc(var(--d) * 6px) calc(var(--d) * 2px) calc(var(--d) * 8px); }
+.dp-enh-row { padding: calc(var(--d) * 1.5px) calc(var(--d) * 4px) calc(var(--d) * 1.5px) calc(var(--d) * 5px); }
+.dp-enh-l2 { line-height: 1.1; }
+.dp-cap-enh { margin-top: calc(var(--d) * 2px); }
+.detail-panel .dp-team, .detail-panel .dp-close2 { height: calc(var(--d) * 30px); }
+html[data-lang="en"] .detail-panel .skill-desc { font-size: calc(var(--d) * 8.2px); line-height: 1.2; }

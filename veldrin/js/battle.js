@@ -34,6 +34,7 @@
   const Audio = global.VeldrinAudio;
   const Showcase = global.VeldrinShowcase;
   const SD = global.VELDRIN_SKILL_DATA;
+  const SE = global.VeldrinSkillEnhance || null;   // 스킬 강화석 · +1~+5 스킬 강화
 
   const STAGE_NO = '1-1';
   const REWARD = { gold: 800, gems: 50 };
@@ -88,12 +89,16 @@
   };
   const ROLE_INTERVAL = { attacker: 1.05, assassin: 0.95, archer: 1.1, mage: 1.2, tank: 1.25, healer: 1.3, support: 1.3 };
 
-  /* Layout in % of the battlefield (feet anchor) — 12.5% column pitch,
-     rows pushed below the 46hu HUD so top-row name/HP never touches the HUD tools. */
-  const ALLY_X = [12.5, 25, 37.5];
-  const ENEMY_X = [87.5, 75, 62.5];
-  const ROW_Y  = [49, 65.5, 82];
-  const ROW_SC = [0.9, 0.97, 1.04];
+  /* Layout in % of the battlefield (feet anchor) — STEP 0.28 isometric 3-row spread.
+     The row perspective scale lives on the unit itself (--usc) so each name/HP
+     bar hugs its own hero's head, and the rows are separated far enough that
+     every ally's info bar clears the row above (QA maxInfoOverlap === 0).
+     ROW_DX slants each row slightly (back row left → front row right). */
+  const ALLY_X = [12.4, 25.2, 38.0];
+  const ENEMY_X = [87.6, 74.8, 62.0];
+  const ROW_Y  = [25.6, 57.6, 96.4];
+  const ROW_SC = [0.54, 0.66, 0.80];
+  const ROW_DX = [-1.5, 0, 1.5];
   const DEFAULT_GRID_POS = [3, 2, 8, 1, 7];
   const DASH_GAP = 11;          // % in front of target where melee stops
   const GHOST_T = [0.16, 0.38, 0.60, 0.82];
@@ -110,6 +115,9 @@
      unit's move + recoil + return + 0.16s breathing beat is over. */
   const TURN_GAP = 0.16;            // breathing beat between actors (sim s @1×)
   const TURN_DMG_SCALE = 3.0;       // sequential-turn damage amplification (keeps 1-1 2× AUTO ≈ 25–30s)
+  const MARCH_DUR = 1.25;           // Wave 1→2 / 2→3 marching scroll duration (sim s @1×)
+  const MARCH_ZOOM = 0.26;          // bg overscan zoom during the march (pan = overscan)
+  const MARCH_HOPS = 7;             // marching hops across the transition
   const QUEUE_MAX = 3;              // manual skill queue slots (badges 1·2·3)
   const ATB_START_ALLIES = [0.52, 0.38, 0.30, 0.22, 0.16];
   const ATB_START_ENEMIES = [0.12, 0.20, 0.28];
@@ -124,7 +132,7 @@
   let buVal = 1;
   let fxCtx = null;
   let canvasW = 915, canvasH = 412;
-  let fieldBox = { top: 46, height: 272, width: 915 };
+  let fieldBox = { top: 58, height: 272, width: 915, left: 0 };
   let hitstopT = 0;
   const projectiles = [];
 
@@ -148,6 +156,9 @@
 
   let introT = 0;
   let transitionT = 0;
+  let march = { active: false, p: 0, dur: MARCH_DUR, next: 0, pan: 0, zoom: 1, puffs: 0, spawned: false, boss: false, hop: 0, fade: 1, acc: 0 };
+  let lastDrop = 0;                 // 스킬 강화석 dropped on the last victory (0 · 1 · 2)
+  let settleTimer = 0;
   let resultDelayT = 0;
   let pendingResult = null;
   let result = null;            // null | { victory: bool }
@@ -251,11 +262,24 @@
     const s = SKILL_SPEC[u.role] || SKILL_SPEC.attacker;
     return slot === 2 ? s.s2 : s.s1;
   }
+  /* skill enhancement (+1~+5) — damage/heal multiplier for one skill slot */
+  function skillEnhK(u, slot) {
+    if (!SE || !u || u.side !== 'ally') return 1;
+    try { return 1 + (SE.getDmgBonus(u.heroId, slot === 2 ? 2 : 1) || 0); } catch (e) { return 1; }
+  }
+  function skillCdMax(heroId) {
+    const base = skillCds(heroId);
+    if (!SE) return base;
+    try {
+      return [Math.max(0.6, base[0] - (SE.getCdCut(heroId, 1) || 0)), Math.max(0.6, base[1] - (SE.getCdCut(heroId, 2) || 0))];
+    } catch (e) { return base; }
+  }
+
   /* unit chest point in viewport px (uses live x% / y%, no layout reads) */
   function chestOf(u) {
     const bw = fieldBox.width, bh = fieldBox.height;
     const x = (u.curX / 100) * bw;
-    const y = fieldBox.top + (u.curY / 100) * bh - 116 * buVal * 0.52 * u.scale;
+    const y = fieldBox.top + (u.curY / 100) * bh - 116 * buVal * 0.52 * u.scale * (u.usc || 1);
     return { x: x, y: y };
   }
   function handOf(u) {
@@ -402,10 +426,11 @@
     if (bossUnit && els.bossName) els.bossName.textContent = heroName(bossUnit.heroId);
   }
 
-  function showBanner(text, isBoss) {
+  function showBanner(text, isBoss, quick) {
     if (!els.banner) return;
     els.bannerText.textContent = text;
     els.banner.classList.toggle('is-boss', !!isBoss);
+    els.banner.classList.toggle('is-quick', !!quick);
     els.banner.classList.remove('is-show');
     void els.banner.offsetWidth;
     els.banner.classList.add('is-show');
@@ -455,8 +480,10 @@
   function slotPos(side, slotIndex) {
     const row = Math.floor(slotIndex / 3);
     const col = slotIndex % 3;
-    const x = side === 'ally' ? ALLY_X[col] : ENEMY_X[col];
-    return { x: x, y: ROW_Y[row], scale: ROW_SC[row], row: row, col: col };
+    // allies slant back-left → front-right; enemies mirror it (back-right → front-left)
+    const dx = side === 'ally' ? ROW_DX[row] : -ROW_DX[row];
+    const x = (side === 'ally' ? ALLY_X[col] : ENEMY_X[col]) + dx;
+    return { x: clamp(x, 5, 95), y: ROW_Y[row], scale: ROW_SC[row], row: row, col: col };
   }
 
   function makeUnit(o) {
@@ -468,28 +495,32 @@
       artSrc = (H.standingArt && H.standingArt(o.heroId)) || '';
       if (!artSrc) { const h = H.getHero(o.heroId); artSrc = (h && (h.sdSprite || h.portraitSrc)) || ''; }
     }
-    const scale = pos.scale * (o.scale || 1);
+    const usc = pos.scale;                       // row perspective scale (unit-level --usc)
+    const scale = (o.scale || 1);                // extra scale (boss · enemy)
+    const rarity = o.rarity || (H.rarityOf ? H.rarityOf(o.heroId) : ((H.getHero && H.getHero(o.heroId)) || {}).rarity) || 'N';
     const u = {
       uid: uid, side: o.side, heroId: o.heroId, name: o.name || heroName(o.heroId),
       element: o.element || (H.elementOf ? H.elementOf(o.heroId) : 'light'),
       role: o.role || (H.roleOf ? H.roleOf(o.heroId) : 'attacker'),
-      isBoss: !!o.boss, useSheet: useSheet, artSrc: artSrc,
+      isBoss: !!o.boss, useSheet: useSheet, artSrc: artSrc, rarity: rarity, usc: usc,
       maxHp: o.maxHp, hp: o.maxHp, atk: o.atk, def: o.def,
       interval: o.interval || 1.2, atkTimer: o.atkTimer != null ? o.atkTimer : 1.0,
       cd: [0, 0], cdMax: o.cdMax || [4, 7],
       slot: o.slot, row: pos.row, col: pos.col,
       x: pos.x, y: pos.y, homeX: pos.x, homeY: pos.y, curX: pos.x, curY: pos.y, scale: scale,
       dead: false, act: null, state: 'idle', frame: -1,
-      phase: Math.random() * Math.PI * 2, spawn: o.side === 'enemy' ? 0 : 1,
+      phase: Math.random() * Math.PI * 2,
+      spawn: o.side === 'enemy' ? -(o.spawnDelay || 0) : 1,
       hurtT: 0, recoilT: 0, recoilDur: 0.22, recoilDir: 0, _zi: -1, _selState: null, _deadState: null, _lastHpPct: -1,
-      atb: 0, atbShown: -1, falling: false, fallT: 0, specialIn: o.boss ? 2 : 0,
-      el: null, bodyEl: null, spriteEl: null, hpFillEl: null, nameEl: null, atbFillEl: null, ringEl: null
+      atb: 0, atbShown: -1, falling: false, fallT: 0, specialIn: o.boss ? 2 : 0, skBonus: [0, 0],
+      el: null, bodyEl: null, spriteEl: null, hpFillEl: null, nameEl: null, atbFillEl: null, ringEl: null, pedEl: null
     };
     const wrap = document.createElement('div');
     wrap.innerHTML =
       '<div class="unit ' + (u.side === 'enemy' ? 'enemy' : 'ally') + (u.isBoss ? ' boss' : '') + '">' +
         '<span class="unit-aura" aria-hidden="true"></span>' +
         '<span class="unit-shadow" aria-hidden="true"></span>' +
+        (u.side === 'ally' ? '<span class="unit-pedestal" data-rarity="' + esc(rarity) + '" aria-hidden="true"></span>' : '') +
         '<span class="unit-turn-ring" aria-hidden="true"></span>' +
         '<div class="unit-body">' +
           '<div class="unit-sprite ' + (useSheet ? 'is-sheet' : 'is-standing') + '">' +
@@ -509,6 +540,8 @@
     u.nameEl = u.el.querySelector('.unit-name');
     u.atbFillEl = u.el.querySelector('.unit-atb-fill');
     u.ringEl = u.el.querySelector('.unit-turn-ring');
+    u.pedEl = u.el.querySelector('.unit-pedestal');
+    u.el.style.setProperty('--usc', usc.toFixed(3));
     u.el.style.left = u.x + '%';
     u.el.style.top = u.y + '%';
     u.el.style.zIndex = String(Math.round(u.y * 10));
@@ -578,15 +611,16 @@
       const useSheet = !!SHEET_IDS[id] && sheetCache[id] === 'ok';
       const u = makeUnit({
         side: 'ally', heroId: id, name: heroName(id),
-        element: (h && h.element) || 'light', role: role,
+        element: (h && h.element) || 'light', role: role, rarity: (h && h.rarity) || 'N',
         slot: slotOf[id] != null ? slotOf[id] : (DEFAULT_GRID_POS[s] != null ? DEFAULT_GRID_POS[s] : s),
         maxHp: maxHp, atk: atk, def: def,
         interval: ROLE_INTERVAL[role] || 1.1,
         atkTimer: 0.45 + s * 0.16,
-        cdMax: skillCds(id),
+        cdMax: skillCdMax(id),
         useSheet: useSheet
       });
       u.cd = [0, 0];
+      try { u.skBonus = SE ? [SE.getDmgBonus(id, 1) || 0, SE.getDmgBonus(id, 2) || 0] : [0, 0]; } catch (e) { u.skBonus = [0, 0]; }
       allies.push(u);
     });
     // sort allies by Y for stable rendering order (build order doesn't matter, z-index handles)
@@ -607,7 +641,8 @@
         interval: e.interval,
         atkTimer: 1.15 + i * 0.32,
         boss: e.boss,
-        scale: e.boss ? (e.scale || 1.22) : 0.88 * (e.scale || 1),
+        scale: e.boss ? (e.scale || 1.22) : 0.94 * (e.scale || 1),
+        spawnDelay: i * 0.08,
         useSheet: false
       });
       u.isBoss = !!e.boss;
@@ -725,18 +760,20 @@
       d.hits.push({ at: d.hitAt, kind: 'atk', target: d.target });
     } else if (type === 'skill1') {
       const sp = specOf(u, 1);
-      d.hits.push({ at: d.hitAt, kind: 'skill1', target: d.target, mult: sp.mult || 1.5, healLow: sp.healLow || 0 });
+      const k = skillEnhK(u, 1);
+      d.hits.push({ at: d.hitAt, kind: 'skill1', target: d.target, mult: (sp.mult || 1.5) * k, healLow: (sp.healLow || 0) * k });
     } else {
       const sp = specOf(u, 2);
+      const k = skillEnhK(u, 2);
       const list = aliveEnemies();
       if (!list.length) {
-        if (d.target) d.hits.push({ at: d.hitAt, kind: 'skill2', target: d.target, mult: sp.mult || 2, final: true });
+        if (d.target) d.hits.push({ at: d.hitAt, kind: 'skill2', target: d.target, mult: (sp.mult || 2) * k, final: true });
       } else {
         list.forEach(function (tgt, i) {
-          d.hits.push({ at: d.hitAt + i * 0.075, kind: 'skill2', target: tgt, mult: sp.mult || 2, final: i === list.length - 1 });
+          d.hits.push({ at: d.hitAt + i * 0.075, kind: 'skill2', target: tgt, mult: (sp.mult || 2) * k, final: i === list.length - 1 });
         });
       }
-      if (sp.healLow) d.hits.push({ at: d.hitAt, kind: 'healLow', pct: sp.healLow });
+      if (sp.healLow) d.hits.push({ at: d.hitAt, kind: 'healLow', pct: sp.healLow * k });
     }
   }
 
@@ -768,42 +805,43 @@
       return;
     }
     const sp = specOf(u, d.slot);
+    const k = skillEnhK(u, d.slot);
     const sig = signatureOf(u);
     if (sig) {
       // signature whole-stage skill VFX: fox-fire pillar / sakura petal storm / wind arrow volley
       const list = aliveEnemies();
       if (sp.targets === 'one') {
-        if (d.target) d.hits.push({ at: d.hitAt, kind: 'sigHit', sig: sig, target: d.target, mult: sp.mult, crit: true });
+        if (d.target) d.hits.push({ at: d.hitAt, kind: 'sigHit', sig: sig, target: d.target, mult: sp.mult * k, crit: true });
       } else if (sp.targets === 'all') {
         list.forEach(function (e, i) {
-          d.hits.push({ at: d.hitAt + i * 0.07, kind: 'sigHit', sig: sig, target: e, mult: sp.mult, crit: true });
+          d.hits.push({ at: d.hitAt + i * 0.07, kind: 'sigHit', sig: sig, target: e, mult: sp.mult * k, crit: true });
         });
       } else if (sp.targets === 'lowest') {
-        d.hits.push({ at: d.hitAt, kind: 'healOne', pct: sp.heal });
+        d.hits.push({ at: d.hitAt, kind: 'healOne', pct: sp.heal * k });
       }
-      if (sp.healLow) d.hits.push({ at: d.hitAt, kind: 'healLow', pct: sp.healLow });
+      if (sp.healLow) d.hits.push({ at: d.hitAt, kind: 'healLow', pct: sp.healLow * k });
       return;
     }
     if (type === 'skill1') {
       if (sp.targets === 'one') {
-        d.releases.push({ at: d.hitAt, kind: 'skill1', target: d.target, mult: sp.mult, crit: true, size: 1.22 });
+        d.releases.push({ at: d.hitAt, kind: 'skill1', target: d.target, mult: sp.mult * k, crit: true, size: 1.22 });
       } else if (sp.targets === 'all') {
         aliveEnemies().forEach(function (e, i) {
-          d.releases.push({ at: d.hitAt + i * 0.08, kind: 'skill1', target: e, mult: sp.mult, crit: true, size: 1.15 });
+          d.releases.push({ at: d.hitAt + i * 0.08, kind: 'skill1', target: e, mult: sp.mult * k, crit: true, size: 1.15 });
         });
       } else if (sp.targets === 'lowest') {
-        d.hits.push({ at: d.hitAt, kind: 'healOne', pct: sp.heal });
+        d.hits.push({ at: d.hitAt, kind: 'healOne', pct: sp.heal * k });
       }
-      if (sp.healLow) d.hits.push({ at: d.hitAt, kind: 'healLow', pct: sp.healLow });
+      if (sp.healLow) d.hits.push({ at: d.hitAt, kind: 'healLow', pct: sp.healLow * k });
     } else {
       if (sp.targets === 'all') {
         aliveEnemies().forEach(function (e, i) {
-          d.releases.push({ at: d.hitAt + i * 0.085, kind: 'skill2', target: e, mult: sp.mult, crit: true, size: 1.55 });
+          d.releases.push({ at: d.hitAt + i * 0.085, kind: 'skill2', target: e, mult: sp.mult * k, crit: true, size: 1.55 });
         });
       } else if (sp.targets === 'allAllies') {
-        d.hits.push({ at: d.hitAt, kind: 'healAll', pct: sp.heal });
+        d.hits.push({ at: d.hitAt, kind: 'healAll', pct: sp.heal * k });
       } else if (sp.targets === 'lowest') {
-        d.hits.push({ at: d.hitAt, kind: 'healOne', pct: sp.heal });
+        d.hits.push({ at: d.hitAt, kind: 'healOne', pct: sp.heal * k });
       }
     }
   }
@@ -1202,16 +1240,109 @@
   function onWaveCleared() {
     if (phase !== 'combat') return;
     if (waveIndex < MAX_WAVES - 1) {
+      const next = waveIndex + 1;
       phase = 'transition';
-      transitionT = 0.85;
+      transitionT = MARCH_DUR;
+      march = { active: true, p: 0, dur: MARCH_DUR, next: next, pan: 0, zoom: 1, puffs: 0, spawned: false, boss: (next === MAX_WAVES - 1), hop: 0, fade: 1, acc: 0 };
       queue = [];
       turnActor = null; turnGap = 0;
       setSpotlight(null); clearTurnMarker(); clearPopups();
       paintSkillMatrix(true);
-      showBanner(fmt(t('battleWaveClear'), { n: waveIndex + 1 }), false);
+      if (els.view) els.view.classList.add('is-marching');
+      if (els.bgPan) { els.bgPan.classList.remove('is-settling'); els.bgPan.style.transform = 'translate3d(0,0,0) scale(1)'; }
+      showBanner(fmt(t('battleWaveClear'), { n: waveIndex + 1 }), false, true);
       sfxSelect();
     } else {
       endBattle(true);
+    }
+  }
+
+  /* ── STEP 0.28 · Wave 1→2→3 horizontal marching scroll ──────────
+     ~1.25s Seven Knights 1-style: winter shrine pans RIGHT→LEFT on an
+     overscan zoom, alive allies lean +5° and hop in sync kicking up snow
+     puffs, the scroll brakes smoothly, and the next wave slides in from
+     the right (boss wave = heavier stop + crimson/violet banner). */
+  function advanceMarch(sdt) {
+    if (!march.active) { phase = 'intro'; introT = 0.35; return; }
+    const dur = march.dur || MARCH_DUR;
+    march.p = Math.min(1, march.p + sdt / dur);
+    transitionT = Math.max(0, (1 - march.p) * dur);
+    const p = march.p;
+    const q = march.boss ? (1 - Math.pow(1 - p, 2.4)) : easeOut(p);
+    const zoom = 1 + MARCH_ZOOM * Math.min(1, p / 0.16);
+    const over = ((global.innerWidth || 915) * (zoom - 1)) / 2;
+    const tx = over * (1 - 2 * q);
+    march.zoom = zoom;
+    march.pan = Number((over - tx).toFixed(1));
+    if (els.bgPan) els.bgPan.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,0,0) scale(' + zoom.toFixed(3) + ')';
+    march.hop = Math.abs(Math.sin(p * Math.PI * MARCH_HOPS));
+    march.fade = p < 0.72 ? 1 : Math.max(0, 1 - (p - 0.72) / 0.28);
+    march.acc += sdt;
+    while (march.acc >= 0.052) {
+      march.acc -= 0.052;
+      if (p < 0.88) spawnMarchPuffs();
+    }
+    if (!march.spawned && p >= 0.68) {
+      march.spawned = true;
+      waveIndex = march.next;
+      buildWaveEnemies(march.next);
+      updateHud();
+      if (march.boss) {
+        const b = WAVES[march.next].enemies.filter(function (e) { return e.boss; })[0];
+        showBanner('BOSS ' + heroName((b && b.heroId) || 'char_39'), true);
+      } else {
+        showBanner('WAVE ' + (march.next + 1), false);
+      }
+    }
+    if (p >= 1) completeMarch();
+  }
+
+  function completeMarch() {
+    const wasBoss = march.boss;
+    march.active = false;
+    march.hop = 0; march.fade = 1;
+    if (els.view) els.view.classList.remove('is-marching');
+    if (els.bgPan) {
+      const panEl = els.bgPan;
+      panEl.classList.add('is-settling');
+      panEl.style.transform = 'translate3d(0,0,0) scale(1)';
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(function () { panEl.classList.remove('is-settling'); }, 540);
+    }
+    phase = 'intro';
+    introT = 0.5;
+    turnActor = null; turnGap = 0; queue = [];
+    pendingClear = false; pendingDefeat = false;
+    setSpotlight(null); clearTurnMarker();
+    enemies.forEach(function (e) { e.atb = 0; });
+    if (wasBoss) {
+      screenShake(9, 0.55);
+      if (els.view) {
+        els.view.classList.add('is-boss-stop');
+        later(function () { if (els.view) els.view.classList.remove('is-boss-stop'); }, 760);
+      }
+    }
+  }
+
+  function spawnMarchPuffs() {
+    const list = aliveAllies();
+    for (let i = 0; i < list.length; i++) {
+      const u = list[i];
+      const fx = fieldBox.left + (u.curX / 100) * fieldBox.width;
+      const fy = fieldBox.top + (u.curY / 100) * fieldBox.height;
+      const n = Math.random() < 0.55 ? 2 : 1;
+      for (let k = 0; k < n; k++) {
+        addFx({
+          type: 'puff',
+          x: fx + (Math.random() - 0.5) * 22 * buVal,
+          y: fy - Math.random() * 4 * buVal,
+          r: (3.4 + Math.random() * 3.6) * buVal * Math.max(0.7, u.usc || 1) / 0.7,
+          dx: -(12 + Math.random() * 24) * buVal,
+          dy: -(3 + Math.random() * 7) * buVal,
+          dur: 0.4 + Math.random() * 0.22
+        });
+        march.puffs++;
+      }
     }
   }
 
@@ -1231,11 +1362,14 @@
     pendingResult = { victory: !!victory };
     resultDelayT = victory ? 1.05 : 0.9;
     els.view.classList.remove('is-cinematic');
+    lastDrop = 0;
     if (victory) {
       if (!rewardsGiven) {
         rewardsGiven = true;
         try { H.addGold(REWARD.gold); } catch (e) { /* ignore */ }
         try { H.addGems(REWARD.gems); } catch (e) { /* ignore */ }
+        // 스킬 강화석 — NO guaranteed drop (10% → 1 or 2 stones)
+        try { if (SE && typeof SE.grantVictoryDrop === 'function') lastDrop = SE.grantVictoryDrop() || 0; } catch (e) { lastDrop = 0; }
       }
     }
   }
@@ -1249,6 +1383,11 @@
     if (els.retryText) els.retryText.textContent = victory ? t('battleRetry') : t('battleRetryDefeat');
     if (els.rewardGoldText) els.rewardGoldText.textContent = '+' + REWARD.gold;
     if (els.rewardGemText) els.rewardGemText.textContent = '+' + REWARD.gems;
+    if (els.rewardStone) {
+      const drop = victory ? (lastDrop || 0) : 0;
+      els.rewardStone.hidden = !(drop > 0);
+      if (els.rewardStoneText) els.rewardStoneText.textContent = drop > 0 ? '+' + drop : '';
+    }
     els.result.hidden = false;
     void els.result.offsetWidth;
     els.result.classList.add('is-open');
@@ -1272,7 +1411,11 @@
     if (els.field) els.field.style.transform = '';
     els.enemies.innerHTML = '';
     if (els.bossbar) els.bossbar.hidden = true;
-    result = null; pendingResult = null; rewardsGiven = false;
+    result = null; pendingResult = null; rewardsGiven = false; lastDrop = 0;
+    march = { active: false, p: 0, dur: MARCH_DUR, next: 0, pan: 0, zoom: 1, puffs: 0, spawned: false, boss: false, hop: 0, fade: 1, acc: 0 };
+    clearTimeout(settleTimer);
+    if (els.bgPan) { els.bgPan.classList.remove('is-settling'); els.bgPan.style.transform = 'translate3d(0,0,0) scale(1)'; }
+    if (els.view) els.view.classList.remove('is-marching', 'is-boss-stop');
     phase = 'idle'; waveIndex = 0;
     turnActor = null; turnGap = 0; queue = [];
     pendingClear = false; pendingDefeat = false; actionCount = 0;
@@ -1307,7 +1450,7 @@
   /* ── sequential turn tick (ONE actor at a time, ATB paused while acting) ── */
   function tick(sdt, dt) {
     if (phase === 'intro') {
-      introT -= dt;
+      introT -= sdt;
       if (introT <= 0) {
         phase = 'combat';
         seedAtb();
@@ -1315,8 +1458,7 @@
       return;
     }
     if (phase === 'transition') {
-      transitionT -= dt;
-      if (transitionT <= 0) startWave(waveIndex + 1);
+      advanceMarch(sdt);
       return;
     }
     if (phase === 'result') {
@@ -1406,6 +1548,7 @@
     if (!u || !u.spriteEl || !u.el || !u.el.parentNode) return;
     const ghost = document.createElement('div');
     ghost.className = 'unit-ghost ' + u.side;
+    ghost.style.setProperty('--usc', (u.usc || 1).toFixed(3));
     ghost.style.left = cx.toFixed(2) + '%';
     ghost.style.top = cy.toFixed(2) + '%';
     ghost.style.zIndex = String(Math.max(1, Math.round(cy * 10) - 1));
@@ -1439,13 +1582,27 @@
     const br = u.dead ? 0 : Math.sin(T * 2.2 + u.phase);
     y += br * buVal * (useSheet ? 0.55 : 1.4);
     sy *= 1 + br * 0.006;
-    // enemy spawn intro
+    // enemy wave arrival — slide in from the right (staggered per slot)
     if (u.spawn < 1) {
-      u.spawn = Math.min(1, u.spawn + dt / 0.4);
-      const sp = easeOut(u.spawn);
-      sc *= 0.68 + 0.32 * sp;
-      sy *= 0.68 + 0.32 * sp;
-      u.el.style.opacity = sp.toFixed(2);
+      u.spawn = Math.min(1, u.spawn + dt / 0.56);
+      if (u.spawn <= 0) {
+        u.el.style.opacity = '0';
+        x += fieldBox.width * 0.62;
+      } else {
+        const sp = easeOut(u.spawn);
+        x += (1 - sp) * fieldBox.width * 0.62;
+        u.el.style.opacity = Math.min(1, u.spawn * 2.4).toFixed(2);
+        sc *= 0.86 + 0.14 * sp;
+        sy *= 0.86 + 0.14 * sp;
+      }
+    }
+    // STEP 0.28 · marching transition — alive allies lean +5° and hop in sync
+    if (march.active && phase === 'transition' && u.side === 'ally' && !u.dead) {
+      const ramp = Math.min(1, march.p / 0.08);
+      rot += 5 * ramp * (0.72 + 0.28 * march.fade);
+      y -= buVal * 9.6 * march.hop * march.fade;
+      x += buVal * 1.8 * (1 - march.fade);
+      sy *= 1 + 0.02 * march.hop * march.fade;
     }
     // hit flinch tiny shake
     if (u.hurtT > 0) {
@@ -1551,8 +1708,9 @@
       const ry = ((curY - u.homeY) / 100) * fieldBox.height;
       if (u._ringX !== rx || u._ringY !== ry) {
         u._ringX = rx; u._ringY = ry;
-        u.ringEl.style.left = 'calc(50% + ' + rx.toFixed(1) + 'px)';
-        u.ringEl.style.bottom = 'calc(var(--bu) * -5px - ' + ry.toFixed(1) + 'px)';
+        const us = u.usc || 1;
+        u.ringEl.style.left = 'calc(50% + ' + (rx / us).toFixed(1) + 'px)';
+        u.ringEl.style.bottom = 'calc(var(--bu) * -5px - ' + (ry / us).toFixed(1) + 'px)';
       }
     }
     // dynamic z-order synced to live Y (attacking dasher +4 so it never clips under target)
@@ -1568,6 +1726,8 @@
         if (d.type === 'atk') f = p < 0.34 ? FRAME_ATK[0] : (p < 0.68 ? FRAME_ATK[1] : FRAME_ATK[2]);
         else if (d.type === 'skill1') f = p < 0.24 ? FRAME_SKILL1[0] : (p < 0.5 ? FRAME_SKILL1[1] : (p < 0.78 ? FRAME_SKILL1[2] : FRAME_SKILL1[3]));
         else if (d.type === 'skill2') f = p < 0.22 ? FRAME_SKILL2[0] : (p < 0.5 ? FRAME_SKILL2[1] : (p < 0.82 ? FRAME_SKILL2[2] : FRAME_SKILL2[3]));
+      } else if (march.active && phase === 'transition' && u.side === 'ally') {
+        f = (Math.floor(march.p * MARCH_HOPS * 2) % 2 + 2) % 2;
       } else {
         f = (Math.floor(T * 2.1 + u.phase) % 2 + 2) % 2;
       }
@@ -1909,6 +2069,18 @@
         fxCtx.lineWidth = 2.6 * buVal;
         fxCtx.beginPath(); fxCtx.ellipse(o.x, o.y, rr, rr * 0.4, 0, 0, Math.PI * 2); fxCtx.stroke();
         fxCtx.restore();
+      } else if (o.type === 'puff') {
+        /* marching snow / dust puff kicked up behind the feet */
+        const e = easeOut(p);
+        const px = o.x + o.dx * e, py = o.y + o.dy * e;
+        const rr = o.r * (0.62 + 1.55 * e);
+        const al = (1 - p) * 0.66;
+        const g = fxCtx.createRadialGradient(px, py, 0, px, py, rr);
+        g.addColorStop(0, 'rgba(255,255,255,' + (al * 0.95).toFixed(3) + ')');
+        g.addColorStop(0.5, 'rgba(228,240,255,' + (al * 0.52).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(214,232,255,0)');
+        fxCtx.fillStyle = g;
+        fxCtx.beginPath(); fxCtx.arc(px, py, rr, 0, Math.PI * 2); fxCtx.fill();
       } else if (o.type === 'shockwave') {
         /* boss violet shockwave ring sweeping the whole stage */
         fxCtx.save();
@@ -2011,7 +2183,7 @@
     if (dt > 0.1) dt = 0.1;
     if (dt < 0) dt = 0;
     T += dt;
-    let sdt = dt * (phase === 'combat' ? speed : 1);
+    let sdt = dt * ((phase === 'combat' || phase === 'transition') ? speed : 1);
     // hitstop micro-pause (crits/skills/heavy melee impact) — freezes combat sim only
     if (hitstopT > 0) {
       const hs = dt * (phase === 'combat' ? speed : 1);
@@ -2185,6 +2357,7 @@
       bossbar: $('battleBossBar'),
       bossName: $('battleBossName'),
       bossFill: $('battleBossFill'),
+      bgPan: $('battleBgPan'),
       speed: $('battleSpeed'),
       speedText: $('battleSpeedText'),
       auto: $('battleAuto'),
@@ -2200,6 +2373,8 @@
       resultTitle: $('battleResultTitle'),
       rewardGoldText: $('battleRewardGoldText'),
       rewardGemText: $('battleRewardGemText'),
+      rewardStone: $('battleRewardStone'),
+      rewardStoneText: $('battleRewardStoneText'),
       toLobby: $('battleToLobby'),
       retry: $('battleRetry'),
       retryText: $('battleRetryText'),
@@ -2262,7 +2437,9 @@
           atb: Number(clamp(u.dead ? 0 : u.atb, 0, 2).toFixed(3)),
           isTurn: u === turnActor,
           cd: [Number(u.cd[0].toFixed(2)), Number(u.cd[1].toFixed(2))],
-          slot: u.slot, row: u.row, col: u.col,
+          cdMax: [Number(u.cdMax[0].toFixed(2)), Number(u.cdMax[1].toFixed(2))],
+          slot: u.slot, row: u.row, col: u.col, rarity: u.rarity, usc: u.usc,
+          skBonus: [u.skBonus ? u.skBonus[0] : 0, u.skBonus ? u.skBonus[1] : 0],
           x: Number(u.curX.toFixed(2)), y: Number(u.curY.toFixed(2)),
           homeX: u.homeX, homeY: u.homeY, role: u.role, element: u.element,
           dash: !!(u.act && u.act.dash), destX: u.act && u.act.dash ? u.act.destX : null,
@@ -2285,6 +2462,13 @@
         spotlight: els.view ? (els.view.classList.contains('is-spot-strong') ? 'strong' : (els.view.classList.contains('is-spot-mild') ? 'mild' : 'none')) : 'none',
         result: result ? { victory: result.victory } : null,
         rewardsGiven: rewardsGiven,
+        lastDrop: lastDrop,
+        stones: SE ? SE.getStones() : 0,
+        march: {
+          active: !!march.active, p: Number(march.p.toFixed(3)), pan: march.pan,
+          zoom: Number(march.zoom.toFixed(3)), puffs: march.puffs, spawned: !!march.spawned,
+          boss: !!march.boss, hop: Number(march.hop.toFixed(3)), fade: Number(march.fade.toFixed(3))
+        },
         hitstop: Number(hitstopT.toFixed(3)),
         projectiles: projectiles.map(function (o) {
           return { style: o.style, kind: o.kind, crit: !!o.crit, t: Number(o.t.toFixed(3)), dur: Number(o.dur.toFixed(3)), size: o.size,

@@ -285,11 +285,14 @@
         if (tpl) desc = (tpl[L] || tpl.en || '').replace(/\{el\}/g, elWord);
       }
       const cd = entry && entry.cd ? entry.cd[i] : (i === 0 ? 3 : 6);
+      let plus = 0;
+      try { if (global.VeldrinSkillEnhance) plus = global.VeldrinSkillEnhance.getLv(id, i + 1) || 0; } catch (e) { plus = 0; }
       out.push({
         slot: i + 1,
         name: name,
         desc: desc,
         cd: cd,
+        plus: plus,
         cdText: t('detailCooldown', L).replace('{n}', String(cd))
       });
     }
@@ -311,6 +314,7 @@
           '<div class="skill-row">' +
             '<span class="skill-slot">' + esc(t(slotKey)) + '</span>' +
             '<b class="skill-name">' + esc(s.name) + '</b>' +
+            (s.plus > 0 ? '<span class="skill-plus">+' + s.plus + '</span>' : '') +
             '<span class="skill-cd">' + esc(s.cdText) + '</span>' +
           '</div>' +
           '<p class="skill-desc">' + esc(s.desc) + '</p>' +

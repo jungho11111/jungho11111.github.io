@@ -223,8 +223,8 @@
   </style>
 
   <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
-  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-battle4" onload="this.onload=null;this.rel='stylesheet';">
-  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-battle4"></noscript>
+  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-battle5" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-battle5"></noscript>
 </head>
 <body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
@@ -575,22 +575,27 @@
           <div class="hero-art" id="heroArt"></div>
           <img class="hero-art-img" id="heroArtImg" alt="" draggable="false" hidden>
           <div class="hero-shadow" aria-hidden="true"></div>
+          <span class="hero-pedestal" id="heroPedestal" aria-hidden="true"></span>
         </div>
         <button class="hero-mate hero-mate-inner" id="heroMate1" type="button" data-slot="1" data-depth="inner" aria-label="">
           <span class="hero-art" id="heroArt1"></span>
           <span class="hero-mate-shadow" aria-hidden="true"></span>
+          <span class="hero-pedestal" aria-hidden="true"></span>
         </button>
         <button class="hero-mate hero-mate-inner" id="heroMate2" type="button" data-slot="2" data-depth="inner" aria-label="">
           <span class="hero-art" id="heroArt2"></span>
           <span class="hero-mate-shadow" aria-hidden="true"></span>
+          <span class="hero-pedestal" aria-hidden="true"></span>
         </button>
         <button class="hero-mate hero-mate-outer" id="heroMate3" type="button" data-slot="3" data-depth="outer" aria-label="">
           <span class="hero-art" id="heroArt3"></span>
           <span class="hero-mate-shadow" aria-hidden="true"></span>
+          <span class="hero-pedestal" aria-hidden="true"></span>
         </button>
         <button class="hero-mate hero-mate-outer" id="heroMate4" type="button" data-slot="4" data-depth="outer" aria-label="">
           <span class="hero-art" id="heroArt4"></span>
           <span class="hero-mate-shadow" aria-hidden="true"></span>
+          <span class="hero-pedestal" aria-hidden="true"></span>
         </button>
         <div class="hero-chips">
           <span class="art-slot-chip" id="artSlotChip">일러스트 슬롯</span>
@@ -1339,7 +1344,7 @@
 
     <!-- ══════════ STEP 0.24 · ADVENTURE STAGE 1-1 · 5-HERO REAL-TIME COMBAT ══════════ -->
     <section class="battle-view" id="battleView" role="region" aria-labelledby="battleTitle" aria-hidden="true" inert>
-      <div class="battle-bg" aria-hidden="true"></div>
+      <div class="battle-bg" aria-hidden="true"><div class="battle-bg-pan" id="battleBgPan"></div></div>
       <div class="battle-shade" aria-hidden="true"></div>
 
       <div class="battle-stage" id="battleStage">
@@ -1397,6 +1402,7 @@
           <div class="battle-result-rewards" id="battleResultRewards">
             <span class="battle-reward"><img src="assets/ui/ico_gold.webp" alt="" width="192" height="192" draggable="false" decoding="async"><b id="battleRewardGoldText">+800</b><span data-i18n="battleGold">골드</span></span>
             <span class="battle-reward"><img src="assets/ui/ico_gem.webp" alt="" width="192" height="192" draggable="false" decoding="async"><b id="battleRewardGemText">+50</b><span data-i18n="battleGems">젬</span></span>
+            <span class="battle-reward battle-reward-stone" id="battleRewardStone" hidden><img src="assets/ui/pack544/ico_skillstone.webp" alt="" width="192" height="192" draggable="false" decoding="async"><b id="battleRewardStoneText">+1</b><span data-i18n="skillStone">스킬 강화석</span></span>
           </div>
           <div class="battle-result-actions">
             <button class="battle-btn battle-btn-gold" id="battleToLobby" type="button"><span data-i18n="battleToLobby">로비로</span></button>
@@ -1549,10 +1555,20 @@
               <img src="assets/ui/pack544/frames/close178.webp" alt="" width="96" height="96" draggable="false" decoding="async">
             </button>
           </header>
-          <div class="dp-cap"><span data-i18n="rosterDetailStats">기본 능력치</span><span class="dp-power"><span data-i18n="rosterDetailPower">전투력</span><b id="heroDetailPower">2,150</b></span></div>
-          <div class="dp-stats" id="heroDetailStats"></div>
-          <div class="dp-cap"><span data-i18n="detailSkillsHead">액티브 스킬</span></div>
-          <div class="dp-skills" id="heroDetailSkills"></div>
+          <div class="dp-scroll" id="heroDetailScroll">
+            <div class="dp-cap"><span data-i18n="rosterDetailStats">기본 능력치</span><span class="dp-power"><span data-i18n="rosterDetailPower">전투력</span><b id="heroDetailPower">2,150</b></span></div>
+            <div class="dp-stats" id="heroDetailStats"></div>
+            <div class="dp-cap"><span data-i18n="detailSkillsHead">액티브 스킬</span></div>
+            <div class="dp-skills" id="heroDetailSkills"></div>
+            <div class="dp-cap dp-cap-enh"><span data-i18n="skillEnhanceTitle">스킬 강화</span><span class="dp-stones" id="heroDetailStones"><img src="assets/ui/pack544/ico_skillstone.webp" alt="" draggable="false" decoding="async"><b id="heroDetailStoneCount">0</b></span></div>
+            <div class="dp-enhance" id="heroDetailEnhance">
+              <div class="dp-enh-rows" id="heroDetailEnhanceBody"></div>
+              <div class="dp-enh-dev" id="heroDetailEnhanceDev" hidden aria-label="dev" data-i18n-aria="skillEnhanceDevAria">
+                <button type="button" class="dp-enh-devchip" data-enh-dev="stones" data-i18n="skillEnhanceDevAdd">+10 강화석</button>
+                <button type="button" class="dp-enh-devchip" data-enh-dev="reset" data-i18n="skillEnhanceDevReset">초기화</button>
+              </div>
+            </div>
+          </div>
           <div class="dp-actions">
             <button class="dp-team" id="heroDetailTeamBtn" type="button"><span data-i18n="rosterTeamEdit">팀 편성</span></button>
             <button class="dp-close2" type="button" data-close><span data-i18n="close">닫기</span></button>
@@ -1754,6 +1770,12 @@
                 <span class="bcc-label" data-i18n="lobbyEnergy">에너지</span>
                 <b class="bcc-val" id="bagEnergyCard">120/120</b>
                 <span class="bcc-sub"><span data-i18n="bagEnergyRecover">회복까지</span> <em id="bagEnergyTimer">FULL</em></span>
+              </div>
+              <div class="bag-cur-card" data-cur="stone">
+                <img src="assets/ui/pack544/ico_skillstone.webp" alt="" draggable="false" decoding="async">
+                <span class="bcc-label" data-i18n="skillStone">스킬 강화석</span>
+                <b class="bcc-val" id="bagSkillStoneCard">0</b>
+                <span class="bcc-sub" data-i18n="bagSkillStoneSub">스킬 강화에 사용</span>
               </div>
             </div>
           </div>
@@ -2373,26 +2395,27 @@
   </div>
 </div>
 
-<script src="js/splash.js?v=20270102-battle4" defer></script>
-<script src="js/i18n.js?v=20270102-battle4" defer></script>
-<script src="js/audio.js?v=20270102-battle4" defer></script>
-<script src="js/fx.js?v=20270102-battle4" defer></script>
-<script src="js/heroes_data.js?v=20270102-battle4" defer></script>
-<script src="js/skills_data.js?v=20270102-battle4" defer></script>
-<script src="js/heroes.js?v=20270102-battle4" defer></script>
-<script src="js/equip.js?v=20270102-battle4" defer></script>
-<script src="js/market.js?v=20270102-battle4" defer></script>
-<script src="js/showcase.js?v=20270102-battle4" defer></script>
-<script src="js/lobby-fx.js?v=20270102-battle4" defer></script>
-<script src="js/lobby.js?v=20270102-battle4" defer></script>
-<script src="js/roster.js?v=20270102-battle4" defer></script>
-<script src="js/codex.js?v=20270102-battle4" defer></script>
-<script src="js/gacha.js?v=20270102-battle4" defer></script>
-<script src="js/fusion.js?v=20270102-battle4" defer></script>
-<script src="js/lobbyextras.js?v=20270102-battle4" defer></script>
-<script src="js/lobbychat.js?v=20270102-battle4" defer></script>
-<script src="js/formation.js?v=20270102-battle4" defer></script>
-<script src="js/battle.js?v=20270102-battle4" defer></script>
-<script src="js/app.js?v=20270102-battle4" defer></script>
+<script src="js/splash.js?v=20270102-battle5" defer></script>
+<script src="js/i18n.js?v=20270102-battle5" defer></script>
+<script src="js/audio.js?v=20270102-battle5" defer></script>
+<script src="js/fx.js?v=20270102-battle5" defer></script>
+<script src="js/heroes_data.js?v=20270102-battle5" defer></script>
+<script src="js/skills_data.js?v=20270102-battle5" defer></script>
+<script src="js/heroes.js?v=20270102-battle5" defer></script>
+<script src="js/skill-enhance.js?v=20270102-battle5" defer></script>
+<script src="js/equip.js?v=20270102-battle5" defer></script>
+<script src="js/market.js?v=20270102-battle5" defer></script>
+<script src="js/showcase.js?v=20270102-battle5" defer></script>
+<script src="js/lobby-fx.js?v=20270102-battle5" defer></script>
+<script src="js/lobby.js?v=20270102-battle5" defer></script>
+<script src="js/roster.js?v=20270102-battle5" defer></script>
+<script src="js/codex.js?v=20270102-battle5" defer></script>
+<script src="js/gacha.js?v=20270102-battle5" defer></script>
+<script src="js/fusion.js?v=20270102-battle5" defer></script>
+<script src="js/lobbyextras.js?v=20270102-battle5" defer></script>
+<script src="js/lobbychat.js?v=20270102-battle5" defer></script>
+<script src="js/formation.js?v=20270102-battle5" defer></script>
+<script src="js/battle.js?v=20270102-battle5" defer></script>
+<script src="js/app.js?v=20270102-battle5" defer></script>
 </body>
 </html>

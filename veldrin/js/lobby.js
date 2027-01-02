@@ -284,6 +284,7 @@
       els.heroArt.innerHTML = H.artHtml(id);
     }
     els.heroStage.setAttribute('data-hero', id);
+    els.heroStage.setAttribute('data-rarity', hero.rarity || 'N');
     els.heroStage.setAttribute('data-art-mode', hero.artMode);
     els.heroStage.setAttribute('data-standing', standing ? 'true' : 'false');
     els.heroStage.setAttribute('aria-label', H.displayName(id, lang()) + ' — ' + t('lobbyTapHint'));

@@ -358,6 +358,9 @@
     els.detailStats.innerHTML = SC.statsHtml(hero);
     if (els.detailSkills) els.detailSkills.innerHTML = SC.skillsHtml(heroId);
     fitSkillText(els.detailSkills);
+    try { if (global.VeldrinSkillEnhance && global.VeldrinSkillEnhance.renderPanel) global.VeldrinSkillEnhance.renderPanel(heroId); } catch (e) { /* ignore */ }
+    const scr = $('heroDetailScroll');
+    if (scr) scr.scrollTop = 0;
     closeEquipPick();
     renderDetailEquip(heroId);
     sfxSelect();
@@ -701,6 +704,14 @@
     // Hero screen tabs — 보유 목록 | 합성 (Hero Fusion panel)
     if (els.tabList) els.tabList.addEventListener('click', function () { if (activeTab === 'list') { sfxClick(); return; } sfxClick(); setTab('list'); });
     if (els.tabFusion) els.tabFusion.addEventListener('click', function () { if (activeTab === 'fusion') { sfxClick(); return; } sfxClick(); setTab('fusion'); });
+    // live skill-enhance updates → refresh the +Lv chip on the detail skill cards
+    function refreshDetailSkillCards() {
+      if (!detailHeroId) return;
+      const host = $('heroDetailSkills');
+      if (host) { host.innerHTML = SC.skillsHtml(detailHeroId); fitSkillText(host); }
+    }
+    document.addEventListener('veldrin:skillup', refreshDetailSkillCards);
+    document.addEventListener('veldrin:skills', refreshDetailSkillCards);
     // live copy updates (fusion / summon) → refresh roster card ×N badges
     document.addEventListener('veldrin:copies', function () {
       if (!bound || !els.grid) return;
