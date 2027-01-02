@@ -1,32 +1,24 @@
 /* ═══════════════════════════════════════════════════════════════
-   VELDRIN KNIGHTS — STEP 0.36 SHOP2
-   💎 젬 상점 (구매 제한 없음 · 무제한)  vs  🪙 골드 상점 (일일·주간 구매 한정)
-   • 헤더: ← 로비 · VELDRIN SHOP / 상점 · 골드/젬/에너지 pill · X
-   • 좌측 카테고리 레일 — 2개 그룹(+한정·특가)으로 명확히 분리
-       [젬 상점 · 무제한]
-         소환권 (젬)            영웅 ×1/×10 · 장비 ×1/×10 · 장비 5매
-         골드·강화·에너지 (젬)   골드 주머니 小/中/大 · 강화석 ×30/×100 · 에너지 포션 +80
-       [골드 상점 · 일일·주간 한정]
-         골드 상품              젬 주머니 ×100 (100,000 골드 → 100 젬)
-                                기본 일일 2회 + 광고 보기 3회 = 하루 최대 5회 (500,000 골드 → 500 젬)
-                                에너지 +40 / +60 · 스킬 강화석 ×15 / ×30
-                                유물 소환권 ×5 / ×10 · 각성 재료(불꽃 정령의 정수)
-       [한정·특가]
-         초보 한정판 · 스페셜 · 마일리지
+   VELDRIN KNIGHTS — STEP 0.37 SHOP3 (올인원 꿀템 개편 · 일반 소환권 판매 전면 제거)
+
+   • 소환권(영웅·장비·유물) 판매 0건 — 뽑기 화면에서 바로 소환하므로 상점에서 제거.
+     (기존 저장분 ticket_hero/gear/relic/sr 은 gacha.js/equip.js 소비 로직 그대로 유지)
+   • 💎 젬 상점 (전 품목 limit: null 무제한 · 젬 결제 / 버프 물약은 광고 보기)
+       버프·편의   경험치 2배 물약(1h) · 골드 2배 물약(1h) · 드랍률 UP 주문서(1h)
+                   → 3종 모두 **보상형 광고 보기 (+1시간)** 결제 (2초 체험 광고 · 완료 즉시 +1시간 누적 · 횟수 제한 없음)
+                   가방 슬롯 확장권(+10칸) — 젬 결제
+       성장·재화   골드 주머니 小/中/大 · 장비 강화석 ×30/×100 · 스킬 강화석 ×30/×100
+                   각성 정수(불꽃 정령의 정수 ×10) · 에너지 포션 +80
+   • 🪙 골드 상점 (전 품목 일일·주간 한정 · 골드 결제)
+       젬 주머니 ×100 (100,000 골드 → 100 젬 · 기본 일일 2회 + 광고 3회 = 하루 최대 5회)
+       에너지 +40/+60 · 장비 강화석 ×15 · 스킬 강화석 ×15/×30 · 각성 정수 ×10
+       (버프 물약은 골드로 팔지 않는다 — 상점 전체에서 '버프 물약 = 광고 보기' 규칙 유지)
+   • 한정·특가
+       초보 한정판 (초보 모험가 스타터 팩 = SR 확정권 1 + 실용 성장템) · 스페셜 · 마일리지
+   • 버프: veldrin.shop.v1.buffs = { xp2x: endMs, gold2x: endMs, dropUp: endMs } (구매 즉시 +시간 누적)
+       getBuffs() → 남은 ms. battle.js 가 gold2x(승리 골드 ×2)·dropUp(강화석 드롭률 ×2)에 실제 적용.
+   • 가방 확장: VeldrinEquip.addBagSlots(+10) → 가방 용량 48 → 최대 +100칸(148) 영속.
    • CURRENCY: 무료 + 보상형 광고 기반 — 현금 결제(₩/$) 없음.
-   • REAL purchase logic
-       gold  → VeldrinHeroes.addGold/spendGold (로비·가챠·거래소와 같은 지갑)
-       gem   → VeldrinHeroes.addGems/spendGems  (한국어 명칭 젬)
-       energy→ VeldrinHeroes.addEnergy (에너지 충전)
-       skillstones → VeldrinSkillEnhance.addStones (스킬 강화 재료)
-       ticket_hero · ticket_gear · ticket_relic · ticket_sr →
-         veldrin.shop.v1 인벤토리에 저장되고 소환 화면에서 자동 소비
-       (SSR/UR 확정권 상품은 판매하지 않는다 — 기존 저장분은 gacha.js에서만 소비)
-       cosmetic_* · essence_fire → veldrin.shop.v1 영속 인벤토리
-       mileage → 젬 결제액의 10% 적립, 마일리지 탭에서 사용
-     한도: 젬 상점 = 무제한(limit null) · 골드 상점 = 일일 05:00 / 주간 월요일 05:00 리셋
-           + 젬 주머니 ×100 = 기본 일일 2회 + 광고 시청 3회 추가 오픈(하루 최대 5회)
-     veldrin.shop.v1: counts · inv · mileage · ends · adKey · adExtraUsed
    • localStorage veldrin.shop.v1 · ko/en/ja/tw 4개 국어
    ═══════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -36,13 +28,16 @@
   const I18n = global.VeldrinI18n;
   const Audio = global.VeldrinAudio;
   const SE = global.VeldrinSkillEnhance;
+  const EQ = global.VeldrinEquip;
 
   const STORE_KEY = 'veldrin.shop.v1';
   const RESET_HOUR = 5;                    // daily reset 05:00 local (매일 05:00 갱신)
   const MILEAGE_RATE = 0.10;               // 젬 결제 10% 마일리지 적립
   const AD_SECONDS = 2;                    // 광고 시뮬레이션 길이 (웹 체험 · SDK 미연결)
+  const BAG_STEP = 10;                     // 가방 확장권 1장 = +10칸
+  const BAG_MAX_BONUS = 100;               // 확장 상한 = 기본 48 + 최대 100 = 148칸
 
-  /* ── asset paths (pack544 + live UI) ─────────────────────────── */
+  /* ── asset paths (pack544 + live UI only) ────────────────────── */
   const A = 'assets/ui/pack544/';
   const ICON = {
     gold: A + 'ico_gold.webp',
@@ -54,14 +49,25 @@
     friend: A + 'ico_friend.webp',
     ranking: A + 'ico_ranking.webp',
     skillstone: A + 'ico_skillstone.webp',
+    equipstone: A + 'equip/eq_468.webp',
     elFire: A + 'el_fire.webp',
-    eq193: A + 'equip/eq_193.webp',
+    buffXp: A + 'equip/eq_440.webp',
+    buffGold: A + 'ico_gold.webp',
+    buffDrop: A + 'equip/eq_470.webp',
     eq485: A + 'equip/eq_485.webp',
     frame: A + 'frames/frame150.webp',
     portraitYukihime: 'assets/heroes/portraits/p_06.webp',
     portraitBlade: 'assets/heroes/portraits/p_03.webp',
     heroYukihime: 'assets/heroes/yukihime.webp'
   };
+
+  /* ── timed buffs (veldrin.shop.v1.buffs[kind] = endMs) ────────── */
+  const BUFFS = {
+    xp2x:   { kind: 'xp2x',   labelKey: 'shopBuffXp2x',   icon: ICON.buffXp },
+    gold2x: { kind: 'gold2x', labelKey: 'shopBuffGold2x', icon: ICON.buffGold },
+    dropUp: { kind: 'dropUp', labelKey: 'shopBuffDropUp', icon: ICON.buffDrop }
+  };
+  const BUFF_GRANT = { buff_xp2x_ms: 'xp2x', buff_gold2x_ms: 'gold2x', buff_dropup_ms: 'dropUp' };
 
   /* ── left rail — grouped: 젬 상점(무제한) / 골드 상점(한정) / 한정·특가 ── */
   const GROUPS = [
@@ -71,69 +77,65 @@
   ];
 
   const TABS = [
-    { id: 'gem_summon', group: 'gem',     icon: ICON.quest,     label: 'shopTabGemSummon' },
-    { id: 'gem_goods',  group: 'gem',     icon: ICON.gem,       label: 'shopTabGemGoods' },
-    { id: 'gold',       group: 'gold',    icon: ICON.gold,      label: 'shopTabGoldGoods' },
-    { id: 'starter',    group: 'limited', icon: ICON.bag,       label: 'shopTabStarter' },
-    { id: 'special',    group: 'limited', icon: ICON.friend,    label: 'shopTabSpecial' },
-    { id: 'mileage',    group: 'limited', icon: ICON.ranking,   label: 'shopTabMileage' }
+    { id: 'gem_buff',   group: 'gem',     icon: ICON.buffXp,   label: 'shopTabGemBuff' },
+    { id: 'gem_goods',  group: 'gem',     icon: ICON.gem,      label: 'shopTabGemGoods' },
+    { id: 'gold',       group: 'gold',    icon: ICON.gold,     label: 'shopTabGoldGoods' },
+    { id: 'starter',    group: 'limited', icon: ICON.bag,      label: 'shopTabStarter' },
+    { id: 'special',    group: 'limited', icon: ICON.friend,   label: 'shopTabSpecial' },
+    { id: 'mileage',    group: 'limited', icon: ICON.ranking,  label: 'shopTabMileage' }
   ];
 
   const SUBS = {
-    gem_summon: 'shopSubGem',
-    gem_goods:  'shopSubGem',
-    gold:       'shopSubGold',
-    starter:    'shopSubStarter',
-    special:    'shopSubSpecial',
-    mileage:    'shopSubMileage'
+    gem_buff:  'shopSubGemBuff',
+    gem_goods: 'shopSubGemGoods',
+    gold:      'shopSubGold',
+    starter:   'shopSubStarter',
+    special:   'shopSubSpecial',
+    mileage:   'shopSubMileage'
   };
 
   const LIM_DAY = ((2 * 24 + 14) * 3600 + 32 * 60) * 1000;        // 2일 14:32:00
 
   /* ── product catalogue ───────────────────────────────────────────
-     price.cur : gold | gem | mile | free
+     price.cur : gold | gem | mile | free | ad(광고 보기 — 버프 물약 3종 전용)
      limit     : null → 구매 제한 없음(무제한, 젬 상점) | number → 구매 한도
      period    : daily(05:00) | weekly(월 05:00) | limited(ends[id]) | none
      adExtra   : 광고 시청으로 추가 오픈되는 구매 횟수 (일일, 05:00 리셋)
      once      : true → 1회 한정 (period none)
-     grant     : gold · gems · energy · skillstones · ticket_hero ·
-                 ticket_gear · ticket_relic · ticket_sr ·
-                 essence_fire · cosmetic_*
+     buff      : 'xp2x' | 'gold2x' | 'dropUp' → 구매 즉시 endMs 누적 (카드에 남은 시간 표시)
+     bag       : true → 가방 슬롯 확장권 (+10칸, 최대 +100칸)
+     grant     : gold · gems · energy · skillstones · essence_fire · equip_stone ·
+                 ticket_sr · cosmetic_* · buff_*_ms · bag_slots
+                 (ticket_hero / ticket_gear / ticket_relic 판매 상품 없음)
      ─────────────────────────────────────────────────────────────── */
   const PRODUCTS = [
-    /* ══ 💎 젬 상점 · 소환권 (gem · 무제한) ══ */
+    /* ══ 💎 젬 상점 · 버프·편의 (gem · 무제한 / 버프 물약 3종은 광고 보기) ══ */
     {
-      id: 'ticket_hero_1', tab: 'gem_summon', qty: '×1',
-      nameKey: 'shopP_ticket_hero_1_n', descKey: 'shopP_ticket_hero_1_d',
-      icon: ICON.quest, price: { cur: 'gem', n: 200 },
-      limit: null, period: 'none', timeFmt: 'none', grant: { ticket_hero: 1 }
+      id: 'buff_xp2x_1h', tab: 'gem_buff', qty: '1H', buff: 'xp2x',
+      nameKey: 'shopP_buff_xp2x_1h_n', descKey: 'shopP_buff_xp2x_1h_d',
+      icon: ICON.buffXp, badge: 'new', price: { cur: 'ad', n: 0 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { buff_xp2x_ms: 3600000 }
     },
     {
-      id: 'ticket_hero_10', tab: 'gem_summon', qty: '×10',
-      nameKey: 'shopP_ticket_hero_10_n', descKey: 'shopP_ticket_hero_10_d',
-      icon: ICON.quest, badge: 'best', price: { cur: 'gem', n: 1800 },
-      limit: null, period: 'none', timeFmt: 'none', grant: { ticket_hero: 10 }
+      id: 'buff_gold2x_1h', tab: 'gem_buff', qty: '1H', buff: 'gold2x',
+      nameKey: 'shopP_buff_gold2x_1h_n', descKey: 'shopP_buff_gold2x_1h_d',
+      icon: ICON.buffGold, price: { cur: 'ad', n: 0 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { buff_gold2x_ms: 3600000 }
     },
     {
-      id: 'ticket_gear_1', tab: 'gem_summon', qty: '×1',
-      nameKey: 'shopP_ticket_gear_1_n', descKey: 'shopP_ticket_gear_1_d',
-      icon: ICON.eq193, price: { cur: 'gem', n: 200 },
-      limit: null, period: 'none', timeFmt: 'none', grant: { ticket_gear: 1 }
+      id: 'buff_dropup_1h', tab: 'gem_buff', qty: '1H', buff: 'dropUp',
+      nameKey: 'shopP_buff_dropup_1h_n', descKey: 'shopP_buff_dropup_1h_d',
+      icon: ICON.buffDrop, price: { cur: 'ad', n: 0 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { buff_dropup_ms: 3600000 }
     },
     {
-      id: 'ticket_gear_10', tab: 'gem_summon', qty: '×10',
-      nameKey: 'shopP_ticket_gear_10_n', descKey: 'shopP_ticket_gear_10_d',
-      icon: ICON.eq193, badge: 'best', price: { cur: 'gem', n: 1800 },
-      limit: null, period: 'none', timeFmt: 'none', grant: { ticket_gear: 10 }
-    },
-    {
-      id: 'gear_ticket_5', tab: 'gem_summon', qty: '×5',
-      nameKey: 'shopP_gear_ticket_5_n', descKey: 'shopP_gear_ticket_5_d',
-      icon: ICON.eq193, badge: 'new', price: { cur: 'gem', n: 950 },
-      limit: null, period: 'none', timeFmt: 'none', grant: { ticket_gear: 5 }
+      id: 'bag_slot_10', tab: 'gem_buff', qty: '+10', bag: true,
+      nameKey: 'shopP_bag_slot_10_n', descKey: 'shopP_bag_slot_10_d',
+      icon: ICON.bag, price: { cur: 'gem', n: 400 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { bag_slots: BAG_STEP }
     },
 
-    /* ══ 💎 젬 상점 · 골드·강화·에너지 (gem · 무제한) ══ */
+    /* ══ 💎 젬 상점 · 성장·재화 (gem · 무제한) ══ */
     {
       id: 'gold_pouch_s', tab: 'gem_goods', qty: '×20K',
       nameKey: 'shopP_gold_pouch_s_n', descKey: 'shopP_gold_pouch_s_d',
@@ -153,9 +155,21 @@
       limit: null, period: 'none', timeFmt: 'none', grant: { gold: 200000 }
     },
     {
+      id: 'equipstone_30', tab: 'gem_goods', qty: '×30',
+      nameKey: 'shopP_equipstone_30_n', descKey: 'shopP_equipstone_30_d',
+      icon: ICON.equipstone, price: { cur: 'gem', n: 300 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { equip_stone: 30 }
+    },
+    {
+      id: 'equipstone_100', tab: 'gem_goods', qty: '×100',
+      nameKey: 'shopP_equipstone_100_n', descKey: 'shopP_equipstone_100_d',
+      icon: ICON.equipstone, badge: 'best', price: { cur: 'gem', n: 900 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { equip_stone: 100 }
+    },
+    {
       id: 'skillstone_30', tab: 'gem_goods', qty: '×30',
       nameKey: 'shopP_skillstone_30_n', descKey: 'shopP_skillstone_30_d',
-      icon: ICON.skillstone, badge: 'hot', price: { cur: 'gem', n: 300 },
+      icon: ICON.skillstone, price: { cur: 'gem', n: 300 },
       limit: null, period: 'none', timeFmt: 'none', grant: { skillstones: 30 }
     },
     {
@@ -163,6 +177,12 @@
       nameKey: 'shopP_skillstone_100_n', descKey: 'shopP_skillstone_100_d',
       icon: ICON.skillstone, badge: 'best', price: { cur: 'gem', n: 900 },
       limit: null, period: 'none', timeFmt: 'none', grant: { skillstones: 100 }
+    },
+    {
+      id: 'gem_essence_fire_10', tab: 'gem_goods', qty: '×10',
+      nameKey: 'shopP_gem_essence_fire_10_n', descKey: 'shopP_gem_essence_fire_10_d',
+      icon: ICON.elFire, price: { cur: 'gem', n: 300 },
+      limit: null, period: 'none', timeFmt: 'none', grant: { essence_fire: 10 }
     },
     {
       id: 'energy_refill_80', tab: 'gem_goods', qty: '+80',
@@ -192,6 +212,12 @@
       limit: 2, period: 'daily', timeFmt: 'hms', grant: { energy: 60 }
     },
     {
+      id: 'equipstone_gold_15', tab: 'gold', qty: '×15',
+      nameKey: 'shopP_equipstone_gold_15_n', descKey: 'shopP_equipstone_gold_15_d',
+      icon: ICON.equipstone, price: { cur: 'gold', n: 5000 },
+      limit: 2, period: 'daily', timeFmt: 'hms', grant: { equip_stone: 15 }
+    },
+    {
       id: 'stone_gold_15', tab: 'gold', qty: '×15',
       nameKey: 'shopP_stone_gold_15_n', descKey: 'shopP_stone_gold_15_d',
       icon: ICON.skillstone, price: { cur: 'gold', n: 6000 },
@@ -202,18 +228,6 @@
       nameKey: 'shopP_stone_gold_30_n', descKey: 'shopP_stone_gold_30_d',
       icon: ICON.skillstone, badge: 'best', price: { cur: 'gold', n: 11000 },
       limit: 2, period: 'weekly', timeFmt: 'weekly', grant: { skillstones: 30 }
-    },
-    {
-      id: 'ticket_relic_5', tab: 'gold', qty: '×5',
-      nameKey: 'shopP_ticket_relic_5_n', descKey: 'shopP_ticket_relic_5_d',
-      icon: ICON.eq485, price: { cur: 'gold', n: 4500 },
-      limit: 3, period: 'weekly', timeFmt: 'weekly', grant: { ticket_relic: 5 }
-    },
-    {
-      id: 'ticket_relic_10', tab: 'gold', qty: '×10',
-      nameKey: 'shopP_ticket_relic_10_n', descKey: 'shopP_ticket_relic_10_d',
-      icon: ICON.eq485, badge: 'best', price: { cur: 'gold', n: 9000 },
-      limit: 2, period: 'weekly', timeFmt: 'weekly', grant: { ticket_relic: 10 }
     },
     {
       id: 'essence_fire_10', tab: 'gold', qty: '×10',
@@ -229,21 +243,21 @@
       art: ICON.heroYukihime, price: { cur: 'gem', n: 1200 }, oldPrice: 3600,
       limit: 1, period: 'none', once: true, timeFmt: 'none',
       ribbon: 'limited', plaque: 'best',
-      grant: { ticket_sr: 1, ticket_hero: 10, gold: 50000, energy: 60, skillstones: 30 }
+      grant: { ticket_sr: 1, gold: 50000, energy: 60, equip_stone: 30, buff_xp2x_ms: 3600000 }
     },
     {
       id: 'starter_growth', tab: 'starter',
       nameKey: 'shopP_starter_growth_n', descKey: 'shopP_starter_growth_d',
-      icon: ICON.bag, badge: 'best', price: { cur: 'gem', n: 900 },
+      icon: ICON.equipstone, badge: 'best', price: { cur: 'gem', n: 900 },
       limit: 1, period: 'none', once: true, timeFmt: 'none',
-      grant: { ticket_gear: 10, skillstones: 40, gold: 30000 }
+      grant: { gold: 30000, skillstones: 40, equip_stone: 20 }
     },
     {
       id: 'starter_first_expedition', tab: 'starter',
       nameKey: 'shopP_starter_first_expedition_n', descKey: 'shopP_starter_first_expedition_d',
       icon: ICON.quest, badge: 'hot', price: { cur: 'gem', n: 300 },
       limit: 1, period: 'none', once: true, timeFmt: 'none',
-      grant: { ticket_hero: 5, gold: 20000, energy: 40 }
+      grant: { gold: 20000, energy: 40, equip_stone: 10, skillstones: 10 }
     },
     {
       id: 'daily_free_supply', tab: 'starter',
@@ -253,17 +267,18 @@
       grant: { gold: 10000, skillstones: 5, energy: 20 }
     },
     {
-      id: 'starter_relic_gift', tab: 'starter',
-      nameKey: 'shopP_starter_relic_gift_n', descKey: 'shopP_starter_relic_gift_d',
-      icon: ICON.eq485, badge: 'new', price: { cur: 'gold', n: 8000 },
+      id: 'starter_awaken_pack', tab: 'starter',
+      nameKey: 'shopP_starter_awaken_pack_n', descKey: 'shopP_starter_awaken_pack_d',
+      icon: ICON.elFire, badge: 'new', price: { cur: 'gold', n: 8000 },
       limit: 1, period: 'none', once: true, timeFmt: 'none',
-      grant: { ticket_relic: 10 }
+      grant: { essence_fire: 20, skillstones: 10 }
     },
     {
       id: 'starter_gear_box', tab: 'starter',
       nameKey: 'shopP_starter_gear_box_n', descKey: 'shopP_starter_gear_box_d',
       icon: ICON.bag, badge: 'best', price: { cur: 'gold', n: 7000 },
-      limit: 1, period: 'daily', timeFmt: 'hms', grant: { ticket_gear: 5, skillstones: 15 }
+      limit: 1, period: 'daily', timeFmt: 'hms',
+      grant: { equip_stone: 20, skillstones: 15 }
     },
 
     /* ══ 🎁 한정·특가 · 스페셜 (special) ══ */
@@ -272,13 +287,14 @@
       nameKey: 'shopP_special_pickup_pack_n', descKey: 'shopP_special_pickup_pack_d',
       icon: ICON.portraitYukihime, badge: 'best', price: { cur: 'gem', n: 4900 },
       limit: 1, period: 'limited', limitedMs: LIM_DAY, timeFmt: 'dhm',
-      grant: { ticket_sr: 1, gems: 1500, skillstones: 50, gold: 100000 }
+      grant: { ticket_sr: 1, gems: 1500, skillstones: 50, essence_fire: 20, gold: 100000 }
     },
     {
-      id: 'special_relic_pack', tab: 'special',
-      nameKey: 'shopP_special_relic_pack_n', descKey: 'shopP_special_relic_pack_d',
-      icon: ICON.eq485, badge: 'best', price: { cur: 'gold', n: 18000 },
-      limit: 1, period: 'weekly', timeFmt: 'weekly', grant: { ticket_relic: 20, skillstones: 20 }
+      id: 'special_luck_pack', tab: 'special',
+      nameKey: 'shopP_special_luck_pack_n', descKey: 'shopP_special_luck_pack_d',
+      icon: ICON.buffDrop, badge: 'best', price: { cur: 'gold', n: 18000 },
+      limit: 1, period: 'weekly', timeFmt: 'weekly',
+      grant: { essence_fire: 30, skillstones: 20, buff_dropup_ms: 3600000 }
     },
     {
       id: 'special_costume_yukihime', tab: 'special',
@@ -301,10 +317,16 @@
       limit: 2, period: 'weekly', timeFmt: 'weekly', grant: { skillstones: 20 }
     },
     {
-      id: 'mile_ticket', tab: 'mileage', qty: '×1',
-      nameKey: 'shopP_mile_ticket_n', descKey: 'shopP_mile_ticket_d',
-      icon: ICON.quest, badge: 'best', price: { cur: 'mile', n: 500 },
-      limit: 1, period: 'weekly', timeFmt: 'weekly', grant: { ticket_hero: 1 }
+      id: 'mile_buff', tab: 'mileage', qty: '1H', buff: 'xp2x',
+      nameKey: 'shopP_mile_buff_n', descKey: 'shopP_mile_buff_d',
+      icon: ICON.buffXp, price: { cur: 'mile', n: 500 },
+      limit: 1, period: 'weekly', timeFmt: 'weekly', grant: { buff_xp2x_ms: 3600000 }
+    },
+    {
+      id: 'mile_essence', tab: 'mileage', qty: '×10',
+      nameKey: 'shopP_mile_essence_n', descKey: 'shopP_mile_essence_d',
+      icon: ICON.elFire, price: { cur: 'mile', n: 400 },
+      limit: 1, period: 'weekly', timeFmt: 'weekly', grant: { essence_fire: 10 }
     },
     {
       id: 'mile_gold', tab: 'mileage', qty: '×30K',
@@ -320,7 +342,7 @@
   let st = null;                 // veldrin.shop.v1 state
   let bound = false;
   let isOpen = false;
-  let tab = 'gem_summon';
+  let tab = 'gem_buff';
   let tickTimer = 0;
   let els = {};
   let adTimer = 0;
@@ -361,8 +383,9 @@
   function hideModal(id) { if (global.__veldrin && global.__veldrin.hideModal) global.__veldrin.hideModal(id); }
 
   /* ── persistence (veldrin.shop.v1) ────────────────────────────── */
-  /* adKey : 오늘의 일일 키('dYYYY-MM-DD', 05:00 리셋) · adExtraUsed : 오늘 광고로 추가 오픈한 횟수 (0~3) */
-  function defaultState() { return { v: 1, counts: {}, inv: {}, mileage: 0, ends: {}, adKey: '', adExtraUsed: 0 }; }
+  /* adKey : 오늘의 일일 키('dYYYY-MM-DD', 05:00 리셋) · adExtraUsed : 오늘 광고로 추가 오픈한 횟수 (0~3)
+     buffs : { xp2x: endMs, gold2x: endMs, dropUp: endMs } — 만료 시각(ms) 누적 저장 */
+  function defaultState() { return { v: 1, counts: {}, inv: {}, mileage: 0, ends: {}, adKey: '', adExtraUsed: 0, buffs: {} }; }
 
   function sanitize(raw) {
     const d = defaultState();
@@ -390,6 +413,13 @@
     }
     if (typeof raw.adKey === 'string') d.adKey = raw.adKey;
     if (typeof raw.adExtraUsed === 'number' && isFinite(raw.adExtraUsed)) d.adExtraUsed = Math.max(0, Math.floor(raw.adExtraUsed));
+    if (raw.buffs && typeof raw.buffs === 'object') {
+      Object.keys(raw.buffs).forEach(function (k) {
+        if (!BUFFS[k]) return;
+        const n = Number(raw.buffs[k]);
+        if (isFinite(n) && n > 0) d.buffs[k] = Math.floor(n);
+      });
+    }
     return d;
   }
 
@@ -398,6 +428,15 @@
   }
 
   function dayKey(now) { return 'd' + localYmd(now - RESET_HOUR * 3600000); }
+
+  function pruneBuffs(now) {
+    if (!st.buffs) { st.buffs = {}; return; }
+    let dirty = false;
+    Object.keys(st.buffs).forEach(function (k) {
+      if (!BUFFS[k] || !(st.buffs[k] > now)) { delete st.buffs[k]; dirty = true; }
+    });
+    if (dirty) save();
+  }
 
   function ensureEnds(now) {
     let dirty = false;
@@ -411,6 +450,7 @@
     const dk = dayKey(now);
     if (st.adKey !== dk) { st.adKey = dk; st.adExtraUsed = 0; dirty = true; }
     if (dirty) save();
+    pruneBuffs(now);
   }
 
   function load() {
@@ -429,7 +469,7 @@
     if (isOpen) paintAll();
   }
 
-  /* ── tickets (summon screen consumes these first) ─────────────── */
+  /* ── tickets (legacy save support — no ticket products are sold any more) ── */
   function ensureState() { if (!st) load(); }
   function getTicket(key) {
     ensureState();
@@ -446,6 +486,52 @@
     try { document.dispatchEvent(new CustomEvent('veldrin:shop', { detail: { ticket: key, used: n } })); } catch (e) { /* ignore */ }
     return true;
   }
+
+  /* ── timed buffs ──────────────────────────────────────────────── */
+  function addBuff(kind, ms) {
+    ensureState();
+    if (!BUFFS[kind]) return 0;
+    ms = Math.max(0, Math.floor(Number(ms) || 0));
+    if (!ms) return 0;
+    const now = Date.now();
+    const cur = (st.buffs[kind] && st.buffs[kind] > now) ? st.buffs[kind] : now;
+    st.buffs[kind] = cur + ms;
+    save();
+    return st.buffs[kind];
+  }
+  /* 남은 ms (없으면 0) */
+  function getBuffs() {
+    ensureState();
+    const now = Date.now();
+    const out = {};
+    Object.keys(BUFFS).forEach(function (k) {
+      const e = st.buffs[k] || 0;
+      out[k] = e > now ? (e - now) : 0;
+    });
+    return out;
+  }
+  /* 만료 시각(ms) — 활성 버프만 */
+  function getBuffEnds() {
+    ensureState();
+    const now = Date.now();
+    const out = {};
+    Object.keys(BUFFS).forEach(function (k) {
+      const e = st.buffs[k] || 0;
+      if (e > now) out[k] = e;
+    });
+    return out;
+  }
+  function buffEndOf(kind) {
+    ensureState();
+    const e = st.buffs[kind] || 0;
+    return e > Date.now() ? e : 0;
+  }
+
+  /* ── bag capacity (VeldrinEquip) ──────────────────────────────── */
+  function bagBonus() { return (EQ && typeof EQ.getBagBonus === 'function') ? EQ.getBagBonus() : 0; }
+  function bagCap() { return (EQ && typeof EQ.getCapacity === 'function') ? EQ.getCapacity() : 48; }
+  function bagMax() { return (EQ && EQ.BAG_MAX_BONUS != null) ? EQ.BAG_MAX_BONUS : BAG_MAX_BONUS; }
+  function bagAtCap() { return bagBonus() + BAG_STEP > bagMax(); }
 
   /* ── time / period maths ──────────────────────────────────────── */
   function localYmd(ts) {
@@ -529,14 +615,17 @@
   }
 
   /* ── purchase ─────────────────────────────────────────────────── */
+  const DIRECT_GRANT = { gold: 1, gems: 1, energy: 1, skillstones: 1, buff_xp2x_ms: 1, buff_gold2x_ms: 1, buff_dropup_ms: 1, bag_slots: 1 };
   function applyGrant(g) {
     if (!g) return;
     if (g.gold) H.addGold(g.gold);
     if (g.gems) H.addGems(g.gems);
     if (g.energy && typeof H.addEnergy === 'function') H.addEnergy(g.energy);
     if (g.skillstones && SE && typeof SE.addStones === 'function') SE.addStones(g.skillstones);
+    Object.keys(BUFF_GRANT).forEach(function (gk) { if (g[gk]) addBuff(BUFF_GRANT[gk], g[gk]); });
+    if (g.bag_slots && EQ && typeof EQ.addBagSlots === 'function') EQ.addBagSlots(g.bag_slots);
     Object.keys(g).forEach(function (k) {
-      if (k === 'gold' || k === 'gems' || k === 'energy' || k === 'skillstones') return;
+      if (DIRECT_GRANT[k]) return;
       st.inv[k] = (st.inv[k] || 0) + g[k];
     });
   }
@@ -548,6 +637,7 @@
     const now = Date.now();
     ensureEnds(now);
     if (isSoldOut(p, now)) { sfxBlocked(); toast(t('shopSoldOut')); return { ok: false, reason: 'ended' }; }
+    if (p.bag && bagAtCap()) { sfxBlocked(); toast(t('shopBagCapMax', { max: bagMax() })); return { ok: false, reason: 'bagcap' }; }
     if (!isUnlimited(p) && ownedCount(p, now) >= allowedCount(p, now)) {
       sfxBlocked();
       if (canWatchAd(p, now)) return { ok: false, reason: 'needAd' };
@@ -567,6 +657,9 @@
     } else if (cur === 'mile') {
       if (st.mileage < p.price.n) { sfxBlocked(); toast(t('shopNoMileage')); return { ok: false, reason: 'mile' }; }
       st.mileage -= p.price.n;
+    } else if (cur === 'ad') {
+      /* 버프 물약 3종 — 광고 보기 전용 (상점 버튼이 startAd로 흐른다) */
+      return { ok: false, reason: 'needAd' };
     }
     /* cur === 'free' → nothing to deduct */
     applyGrant(p.grant);
@@ -583,21 +676,36 @@
 
     if (p.featured || p.oldPrice) sfxUpgrade(); else sfxConfirm();
     const name = t(p.nameKey);
-    toast(earned > 0 ? t('shopBuyDoneMile', { name: name, n: fmtNum(earned) }) : t('shopBuyDone', { name: name }));
+    if (p.bag) {
+      toast(t('shopBagExpanded', { n: p.grant.bag_slots, cap: bagCap() }));
+    } else if (p.buff) {
+      toast(t('shopBuffToast', { name: name, t: fmtRemain(buffEndOf(p.buff) - Date.now(), 'hms') }));
+    } else {
+      toast(earned > 0 ? t('shopBuyDoneMile', { name: name, n: fmtNum(earned) }) : t('shopBuyDone', { name: name }));
+    }
     paintAll();
-    try {
-      document.dispatchEvent(new CustomEvent('veldrin:shop', { detail: { id: id, count: before + 1, earned: earned } }));
-    } catch (e) { /* ignore */ }
-    return { ok: true, id: id, count: before + 1, earned: earned };
+    const detail = { id: id, count: before + 1, earned: earned };
+    if (p.buff) { detail.buff = p.buff; detail.buffEnd = buffEndOf(p.buff); }
+    if (p.bag) { detail.bagCapacity = bagCap(); detail.bagBonus = bagBonus(); }
+    try { document.dispatchEvent(new CustomEvent('veldrin:shop', { detail: detail })); } catch (e) { /* ignore */ }
+    return Object.assign({ ok: true }, detail);
   }
 
-  /* ── 광고 시뮬레이션 (웹 라이브는 광고 SDK 미연결 → 2초 체험 후 +1회 오픈) ── */
+  /* ── 광고 시뮬레이션 (웹 라이브는 광고 SDK 미연결 → 2초 체험 후 보상 지급) ──
+     · gem_pouch_100 : 광고 보기 → 오늘 +1회 구매 오픈 (adExtraUsed)
+     · 버프 물약 3종  : 광고 보기 → 버프 +1시간 즉시 누적 (획수 제한 없음) */
+  function isAdBuff(p) { return !!(p && p.price && p.price.cur === 'ad'); }
   function startAd(id) {
     const p = BY_ID[id];
-    if (!p || !p.adExtra || adTimer) return { ok: false, reason: 'ad' };
+    if (!p || adTimer) return { ok: false, reason: 'ad' };
     const now = Date.now();
     ensureEnds(now);
-    if (!canWatchAd(p, now)) { sfxBlocked(); return { ok: false, reason: 'limit' }; }
+    if (isAdBuff(p)) {
+      if (isSoldOut(p, now)) { sfxBlocked(); return { ok: false, reason: 'ended' }; }
+    } else {
+      if (!p.adExtra) return { ok: false, reason: 'ad' };
+      if (!canWatchAd(p, now)) { sfxBlocked(); return { ok: false, reason: 'limit' }; }
+    }
     if (!els.ad) return { ok: false, reason: 'dom' };
     adProduct = id;
     els.adTitle.textContent = t('shopAdWatching');
@@ -615,7 +723,7 @@
       if (left > 0 && els.adSub) els.adSub.textContent = t('shopAdWait', { n: left });
     }, 1000);
     adTimer = setTimeout(finishAd, AD_SECONDS * 1000);
-    return { ok: true, id: id };
+    return { ok: true, id: id, adBuff: isAdBuff(p) };
   }
   function finishAd() {
     clearTimeout(adTimer); clearInterval(adTick); adTimer = 0; adTick = 0;
@@ -625,6 +733,19 @@
     const p = BY_ID[id];
     const now = Date.now();
     ensureEnds(now);
+    /* 광고 보기 버프 물약 → +1시간 (또는 상품 grant 분량) 즉시 누적 */
+    if (isAdBuff(p)) {
+      applyGrant(p.grant);
+      save();
+      sfxUpgrade();
+      const name = t(p.nameKey);
+      toast(t('shopBuffToast', { name: name, t: fmtRemain(buffEndOf(p.buff) - Date.now(), 'hms') }));
+      paintAll();
+      try {
+        document.dispatchEvent(new CustomEvent('veldrin:shop', { detail: { id: id, ad: id, buff: p.buff, buffEnd: buffEndOf(p.buff) } }));
+      } catch (e) { /* ignore */ }
+      return;
+    }
     const cap = p && p.adExtra ? p.adExtra : 0;
     if (st.adExtraUsed < cap) st.adExtraUsed += 1;
     save();
@@ -679,18 +800,34 @@
     els.cats.innerHTML = html;
   }
 
+  /* active timed-buff chips (상점 상단 배지 · 남은 시간 카운트다운은 tick()이 갱신) */
+  function paintBuffs() {
+    if (!els.buffs) return;
+    const now = Date.now();
+    const active = [];
+    Object.keys(BUFFS).forEach(function (k) {
+      const e = (st.buffs && st.buffs[k]) || 0;
+      if (e > now) active.push({ kind: k, end: e });
+    });
+    if (!active.length) { els.buffs.hidden = true; els.buffs.innerHTML = ''; return; }
+    els.buffs.hidden = false;
+    els.buffs.innerHTML = active.map(function (b) {
+      const d = BUFFS[b.kind];
+      return '<span class="shop-buff-chip is-' + b.kind + '">' +
+        '<img src="' + d.icon + '" alt="" draggable="false" decoding="async">' +
+        '<b>' + esc(t(d.labelKey)) + '</b>' +
+        '<i data-cd="' + b.end + '" data-fmt="hms">' + esc(fmtRemain(b.end - now, 'hms')) + '</i>' +
+      '</span>';
+    }).join('');
+  }
+
   function paintRailNote() {
     if (!els.railNote) return;
     let lines;
     if (tab === 'mileage') {
       lines = [t('shopMileageHeld', { n: fmtNum(st.mileage) }), t('shopMileageRate')];
-    } else if (tab === 'gem_summon') {
-      lines = [
-        t('shopInvHero', { n: fmtNum(inv('ticket_hero')) }),
-        t('shopInvGear', { n: fmtNum(inv('ticket_gear')) }),
-        t('shopInvRelic', { n: fmtNum(inv('ticket_relic')) }),
-        t('shopInvSr', { n: fmtNum(inv('ticket_sr')) })
-      ];
+    } else if (tab === 'gem_buff') {
+      lines = [t('shopRailBuff1'), t('shopRailBuff2')];
     } else if (tab === 'gem_goods') {
       lines = [t('shopUnlimited'), t('shopMileageRate')];
     } else if (tab === 'gold') {
@@ -717,6 +854,14 @@
   }
 
   function limHtml(p, owned, now) {
+    if (p.buff && p.price && p.price.cur === 'ad') {
+      const end = (st.buffs && st.buffs[p.buff]) || 0;
+      if (end > now) return '<span class="c-unlim c-active">' + esc(t('shopBuffRemain')) + ' <b data-cd="' + end + '" data-fmt="hms">' + esc(fmtRemain(end - now, 'hms')) + '</b></span>';
+      return '<span class="c-unlim">' + esc(t('shopAdBuffLimit')) + '</span>';
+    }
+    if (p.bag) {
+      return '<span class="c-unlim">' + esc(t('shopBagLine', { cap: bagCap(), bonus: bagBonus(), max: bagMax() })) + '</span>';
+    }
     if (isUnlimited(p)) return '<span class="c-unlim">' + esc(t('shopUnlimited')) + '</span>';
     let tail;
     if (p.period === 'none') tail = esc(t(p.once ? 'shopOnceOnly' : 'shopAlways'));
@@ -727,6 +872,9 @@
   }
 
   function buyButtonHtml(p, now) {
+    if (p.bag && bagAtCap()) {
+      return '<button class="shop-price-btn is-done" type="button" disabled>' + esc(t('shopBagDone')) + '</button>';
+    }
     const owned = ownedCount(p, now);
     const sold = isSoldOut(p, now);
     const done = isDone(p, now);
@@ -735,6 +883,12 @@
     const curIco = cur === 'gold' ? ICON.gold : (cur === 'gem' ? ICON.gem : (cur === 'mile' ? ICON.ranking : ICON.attend));
     const curCls = cur === 'gem' ? ' ruby' : (cur === 'mile' ? ' mile' : (cur === 'free' ? ' free' : ''));
     if (sold) return '<button class="shop-price-btn is-done" type="button" disabled>' + esc(t('shopEnded')) + '</button>';
+    if (cur === 'ad') {
+      /* 버프 물약 3종 — 보상형 광고 보기 (+1시간) · 횟수 제한 없음 */
+      const lbl = t('shopAdBuffBtn');
+      return '<button class="shop-price-btn is-ad" type="button" data-shop-ad="' + p.id + '" aria-label="' + esc(t(p.nameKey) + ' ' + lbl) + '">' +
+        '<span>' + esc(lbl) + '</span></button>';
+    }
     if (done) {
       if (canWatchAd(p, now)) {
         const left = p.adExtra - adUsed(now);
@@ -849,7 +1003,7 @@
     const tb = TABS.filter(function (x) { return x.id === tab; })[0];
     let cls = '', titleKey = '', badgeKey = '', noteKey = '';
     if (tb && tb.group === 'gem') {
-      cls = 'is-gem'; titleKey = 'shopGroupGem'; badgeKey = 'shopGroupGemBadge'; noteKey = 'shopBandGemNote';
+      cls = 'is-gem'; titleKey = 'shopGroupGem'; badgeKey = 'shopGroupGemBadge'; noteKey = (tab === 'gem_buff') ? 'shopBandBuffNote' : 'shopBandGemNote';
     } else if (tab === 'special' || tab === 'mileage') {
       cls = 'is-limited'; titleKey = 'shopGroupLimited'; badgeKey = 'shopBandLimitedBadge'; noteKey = 'shopBandLimitedNote';
     }
@@ -864,6 +1018,7 @@
   }
 
   function paintMain() {
+    paintBuffs();
     const bp = bannerFor();
     if (els.banner) {
       els.banner.hidden = !bp;
@@ -874,7 +1029,7 @@
     if (!els.grid) return;
     const list = PRODUCTS.filter(function (p) { return p.tab === tab && !p.featured; });
     els.grid.innerHTML = list.map(cardHtml).join('');
-    els.grid.classList.toggle('is-rows-3', list.length > 6);
+    els.grid.classList.toggle('is-dense', list.length > 6);
     els.grid.classList.toggle('is-gold', tab === 'gold');
     els.grid.scrollTop = 0;
   }
@@ -921,7 +1076,7 @@
   function open(whichTab) {
     if (!bound) init();
     ensureEnds(Date.now());
-    tab = TABS.some(function (tb) { return tb.id === whichTab; }) ? whichTab : 'gem_summon';
+    tab = TABS.some(function (tb) { return tb.id === whichTab; }) ? whichTab : 'gem_buff';
     isOpen = true;
     paintAll();
     showModal('modalShop');
@@ -982,6 +1137,7 @@
     els = {
       modal: $('modalShop'), panel: $('shopPanel'),
       cats: $('shopCats'), railNote: $('shopRailNote'),
+      buffs: $('shopBuffs'),
       band: $('shopBand'), banner: $('shopBanner'), grid: $('shopGrid'),
       sub: $('shopSub'),
       ad: $('shopAd'), adTitle: $('shopAdTitle'), adSub: $('shopAdSub'), adBar: $('shopAdBar'),
@@ -997,6 +1153,9 @@
     RESET_HOUR: RESET_HOUR,
     MILEAGE_RATE: MILEAGE_RATE,
     AD_SECONDS: AD_SECONDS,
+    BAG_STEP: BAG_STEP,
+    BAG_MAX_BONUS: BAG_MAX_BONUS,
+    BUFFS: BUFFS,
     GROUPS: GROUPS,
     TABS: TABS,
     PRODUCTS: PRODUCTS,
@@ -1010,6 +1169,9 @@
     refresh: function () { if (isOpen) paintAll(); },
     getTicket: getTicket,
     useTicket: useTicket,
+    getBuffs: getBuffs,
+    getBuffEnds: getBuffEnds,
+    addBuff: addBuff,
     get tab() { return tab; },
     get isOpen() { return isOpen; },
     get isAdPlaying() { return !!adTimer; },

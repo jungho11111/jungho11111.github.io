@@ -208,7 +208,8 @@
     const list = filteredItems();
     if (selectedUid && !list.some(function (it) { return it.uid === selectedUid; })) selectedUid = null;
     let html = '';
-    for (let i = 0; i < eq.CAPACITY; i++) {
+    const cap = Math.max((typeof eq.getCapacity === 'function') ? eq.getCapacity() : eq.CAPACITY, list.length);
+    for (let i = 0; i < cap; i++) {
       html += i < list.length ? cellHtml(list[i]) : emptyCellHtml();
     }
     els.bagGrid.innerHTML = html;
@@ -321,7 +322,7 @@
     const eq = E();
     if (!eq) return;
     const inv = eq.getInventory();
-    if (els.bagCount) els.bagCount.textContent = t('bagOwnedCount', { n: inv.length, m: eq.CAPACITY });
+    if (els.bagCount) els.bagCount.textContent = t('bagOwnedCount', { n: inv.length, m: (typeof eq.getCapacity === 'function') ? eq.getCapacity() : eq.CAPACITY });
     if (els.bagTabs) {
       els.bagTabs.querySelectorAll('.bag-tab').forEach(function (b) {
         const on = b.getAttribute('data-bag-tab') === bagTab;

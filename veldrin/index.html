@@ -223,8 +223,8 @@
   </style>
 
   <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
-  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-shop2" onload="this.onload=null;this.rel='stylesheet';">
-  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-shop2"></noscript>
+  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-shop3" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-shop3"></noscript>
 </head>
 <body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
@@ -1407,6 +1407,7 @@
             <span class="battle-boss-track"><span class="battle-boss-fill" id="battleBossFill"></span></span>
           </div>
         </div>
+        <div class="battle-buffs" id="battleBuffs" hidden></div>
       </header>
 
       <div class="battle-banner" id="battleBanner" aria-hidden="true"><span class="battle-banner-text" id="battleBannerText"></span></div>
@@ -1434,7 +1435,7 @@
             <svg viewBox="0 0 24 24"><path d="M12 2.4l2.9 6.2 6.8.8-5 4.6 1.3 6.8L12 17.5 6 20.8l1.3-6.8-5-4.6 6.8-.8z"/></svg>
           </div>
           <div class="battle-result-rewards" id="battleResultRewards">
-            <span class="battle-reward"><img src="assets/ui/ico_gold.webp" alt="" width="192" height="192" draggable="false" decoding="async"><b id="battleRewardGoldText">+800</b><span data-i18n="battleGold">골드</span></span>
+            <span class="battle-reward"><img src="assets/ui/ico_gold.webp" alt="" width="192" height="192" draggable="false" decoding="async"><b id="battleRewardGoldText">+800</b><span data-i18n="battleGold">골드</span><i class="battle-reward-mul" id="battleRewardGoldMul" hidden>×2</i></span>
             <span class="battle-reward"><img src="assets/ui/ico_gem.webp" alt="" width="192" height="192" draggable="false" decoding="async"><b id="battleRewardGemText">+50</b><span data-i18n="battleGems">젬</span></span>
             <span class="battle-reward battle-reward-stone" id="battleRewardStone" hidden><img src="assets/ui/pack544/ico_skillstone.webp" alt="" width="192" height="192" draggable="false" decoding="async"><b id="battleRewardStoneText">+1</b><span data-i18n="skillStone">스킬 강화석</span></span>
           </div>
@@ -1957,6 +1958,7 @@
             </div>
           </aside>
           <main class="shop-main">
+            <div class="shop-buffs" id="shopBuffs" hidden></div>
             <section class="shop-band" id="shopBand" hidden></section>
             <section class="shop-banner" id="shopBanner" aria-label="특가 패키지" hidden></section>
             <div class="shop-grid" id="shopGrid"></div>
@@ -2530,28 +2532,28 @@
   </div>
 </div>
 
-<script src="js/splash.js?v=20270102-shop2" defer></script>
-<script src="js/i18n.js?v=20270102-shop2" defer></script>
-<script src="js/audio.js?v=20270102-shop2" defer></script>
-<script src="js/fx.js?v=20270102-shop2" defer></script>
-<script src="js/heroes_data.js?v=20270102-shop2" defer></script>
-<script src="js/skills_data.js?v=20270102-shop2" defer></script>
-<script src="js/heroes.js?v=20270102-shop2" defer></script>
-<script src="js/skill-enhance.js?v=20270102-shop2" defer></script>
-<script src="js/equip.js?v=20270102-shop2" defer></script>
-<script src="js/market.js?v=20270102-shop2" defer></script>
-<script src="js/shop.js?v=20270102-shop2" defer></script>
-<script src="js/showcase.js?v=20270102-shop2" defer></script>
-<script src="js/lobby-fx.js?v=20270102-shop2" defer></script>
-<script src="js/lobby.js?v=20270102-shop2" defer></script>
-<script src="js/roster.js?v=20270102-shop2" defer></script>
-<script src="js/codex.js?v=20270102-shop2" defer></script>
-<script src="js/gacha.js?v=20270102-shop2" defer></script>
-<script src="js/fusion.js?v=20270102-shop2" defer></script>
-<script src="js/lobbyextras.js?v=20270102-shop2" defer></script>
-<script src="js/lobbychat.js?v=20270102-shop2" defer></script>
-<script src="js/formation.js?v=20270102-shop2" defer></script>
-<script src="js/battle.js?v=20270102-shop2" defer></script>
-<script src="js/app.js?v=20270102-shop2" defer></script>
+<script src="js/splash.js?v=20270102-shop3" defer></script>
+<script src="js/i18n.js?v=20270102-shop3" defer></script>
+<script src="js/audio.js?v=20270102-shop3" defer></script>
+<script src="js/fx.js?v=20270102-shop3" defer></script>
+<script src="js/heroes_data.js?v=20270102-shop3" defer></script>
+<script src="js/skills_data.js?v=20270102-shop3" defer></script>
+<script src="js/heroes.js?v=20270102-shop3" defer></script>
+<script src="js/skill-enhance.js?v=20270102-shop3" defer></script>
+<script src="js/equip.js?v=20270102-shop3" defer></script>
+<script src="js/market.js?v=20270102-shop3" defer></script>
+<script src="js/shop.js?v=20270102-shop3" defer></script>
+<script src="js/showcase.js?v=20270102-shop3" defer></script>
+<script src="js/lobby-fx.js?v=20270102-shop3" defer></script>
+<script src="js/lobby.js?v=20270102-shop3" defer></script>
+<script src="js/roster.js?v=20270102-shop3" defer></script>
+<script src="js/codex.js?v=20270102-shop3" defer></script>
+<script src="js/gacha.js?v=20270102-shop3" defer></script>
+<script src="js/fusion.js?v=20270102-shop3" defer></script>
+<script src="js/lobbyextras.js?v=20270102-shop3" defer></script>
+<script src="js/lobbychat.js?v=20270102-shop3" defer></script>
+<script src="js/formation.js?v=20270102-shop3" defer></script>
+<script src="js/battle.js?v=20270102-shop3" defer></script>
+<script src="js/app.js?v=20270102-shop3" defer></script>
 </body>
 </html>

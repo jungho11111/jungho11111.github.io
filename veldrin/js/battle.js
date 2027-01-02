@@ -35,6 +35,12 @@
   const Showcase = global.VeldrinShowcase;
   const SD = global.VELDRIN_SKILL_DATA;
   const SE = global.VeldrinSkillEnhance || null;   // 스킬 강화석 · +1~+5 스킬 강화
+  function shop() { return global.VeldrinShop || null; }   // 상점 버프(골드 2배 · 드랍률 UP) — STEP 0.37
+  function shopBuffs() {
+    const S = shop();
+    if (S && typeof S.getBuffs === 'function') { try { return S.getBuffs() || {}; } catch (e) { /* ignore */ } }
+    return {};
+  }
 
   const STAGE_NO = '1-1';
   const REWARD = { gold: 800, gems: 50 };
@@ -191,6 +197,10 @@
   let transitionT = 0;
   let march = { active: false, p: 0, dur: MARCH_DUR, next: 0, pan: 0, zoom: 1, puffs: 0, spawned: false, boss: false, hop: 0, fade: 1, acc: 0 };
   let lastDrop = 0;                 // 스킬 강화석 dropped on the last victory (0 · 1 · 2)
+  let lastGoldGain = REWARD.gold;   // last victory gold (×2 while the shop gold2x buff is active)
+  let lastGoldMul = 1;              // 1 | 2 — gold2x buff applied to the last victory
+  let lastDropMul = 1;              // 1 | 2 — dropUp buff applied to the last victory
+  let buffPaintT = 0;               // throttles the battle HUD buff badge (0.5s)
   let settleTimer = 0;
   let resultDelayT = 0;
   let pendingResult = null;
@@ -449,6 +459,29 @@
   }
 
   /* ── HUD ────────────────────────────────────────────────────── */
+  /* 상점에서 구매한 기간제 버프 남은 시간 배지 (전투 상단) */
+  function paintBattleBuffs() {
+    if (!els.buffs) return;
+    const S = shop();
+    const ends = (S && typeof S.getBuffEnds === 'function') ? (S.getBuffEnds() || {}) : {};
+    const now = Date.now();
+    const defs = (S && S.BUFFS) ? S.BUFFS : null;
+    const keys = Object.keys(ends);
+    if (!keys.length) { els.buffs.hidden = true; els.buffs.innerHTML = ''; return; }
+    els.buffs.hidden = false;
+    els.buffs.innerHTML = keys.map(function (k) {
+      const d = (defs && defs[k]) || null;
+      const rem = Math.max(0, ends[k] - now);
+      const total = Math.ceil(rem / 1000);
+      const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+      const pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      const label = d ? t(d.labelKey) : k;
+      return '<span class="battle-buff-chip is-' + esc(k) + '">' +
+        (d && d.icon ? '<img src="' + esc(d.icon) + '" alt="" draggable="false" decoding="async">' : '') +
+        '<b>' + esc(label) + '</b><i>' + pad(h) + ':' + pad(m) + ':' + pad(s) + '</i></span>';
+    }).join('');
+  }
+
   function updateHud() {
     if (els.speedText) els.speedText.textContent = speed + '×';
     if (els.speed) els.speed.classList.toggle('is-on', speed === 2);
@@ -457,6 +490,7 @@
     if (els.stageNo) els.stageNo.textContent = stageNo;
     if (els.waveLabel) els.waveLabel.textContent = fmt(t('battleWave'), { n: waveIndex + 1, max: MAX_WAVES });
     if (bossUnit && els.bossName) els.bossName.textContent = heroName(bossUnit.heroId);
+    paintBattleBuffs();
   }
 
   function showBanner(text, isBoss, quick) {
@@ -1430,10 +1464,16 @@
     if (victory) {
       if (!rewardsGiven) {
         rewardsGiven = true;
-        try { H.addGold(REWARD.gold); } catch (e) { /* ignore */ }
+        /* 상점 버프 — 골드 2배(골드 보상 ×2) · 드랍률 UP(스킬 강화석 드롭 확률 ×2) */
+        const bf = shopBuffs();
+        lastGoldMul = (bf && bf.gold2x > 0) ? 2 : 1;
+        lastDropMul = (bf && bf.dropUp > 0) ? 2 : 1;
+        lastGoldGain = REWARD.gold * lastGoldMul;
+        try { H.addGold(lastGoldGain); } catch (e) { /* ignore */ }
         try { H.addGems(REWARD.gems); } catch (e) { /* ignore */ }
-        // 스킬 강화석 — NO guaranteed drop (10% → 1 or 2 stones)
-        try { if (SE && typeof SE.grantVictoryDrop === 'function') lastDrop = SE.grantVictoryDrop() || 0; } catch (e) { lastDrop = 0; }
+        // 스킬 강화석 — NO guaranteed drop (10% → 1 or 2 stones · dropUp buff → 20%)
+        try { if (SE && typeof SE.grantVictoryDrop === 'function') lastDrop = SE.grantVictoryDrop(null, lastDropMul) || 0; } catch (e) { lastDrop = 0; }
+        paintBattleBuffs();
       }
     }
   }
@@ -1445,7 +1485,11 @@
     if (els.resultKicker) els.resultKicker.textContent = victory ? t('battleVictorySub') : t('battleDefeatSub');
     if (els.resultTitle) els.resultTitle.textContent = victory ? t('battleVictory') : t('battleDefeat');
     if (els.retryText) els.retryText.textContent = victory ? t('battleRetry') : t('battleRetryDefeat');
-    if (els.rewardGoldText) els.rewardGoldText.textContent = '+' + REWARD.gold;
+    if (els.rewardGoldText) els.rewardGoldText.textContent = '+' + lastGoldGain;
+    if (els.rewardGoldMul) {
+      els.rewardGoldMul.hidden = !(victory && lastGoldMul > 1);
+      els.rewardGoldMul.textContent = '×' + lastGoldMul;
+    }
     if (els.rewardGemText) els.rewardGemText.textContent = '+' + REWARD.gems;
     if (els.rewardStone) {
       const drop = victory ? (lastDrop || 0) : 0;
@@ -1476,6 +1520,7 @@
     els.enemies.innerHTML = '';
     if (els.bossbar) els.bossbar.hidden = true;
     result = null; pendingResult = null; rewardsGiven = false; lastDrop = 0;
+    lastGoldGain = REWARD.gold; lastGoldMul = 1; lastDropMul = 1; buffPaintT = 0;
     march = { active: false, p: 0, dur: MARCH_DUR, next: 0, pan: 0, zoom: 1, puffs: 0, spawned: false, boss: false, hop: 0, fade: 1, acc: 0 };
     clearTimeout(settleTimer);
     if (els.bgPan) { els.bgPan.classList.remove('is-settling'); els.bgPan.style.transform = 'translate3d(0,0,0) scale(1)'; }
@@ -2310,6 +2355,9 @@
     // skill matrix cooldown + unit ATB gauge paint (~15 fps)
     barPaintT += dt;
     if (barPaintT >= 0.066) { barPaintT = 0; paintSkillMatrix(false); paintAtb(); }
+    // battle HUD buff badge countdown (~2 fps)
+    buffPaintT += dt;
+    if (buffPaintT >= 0.5) { buffPaintT = 0; paintBattleBuffs(); }
   }
 
   function paintAtb() {
@@ -2453,6 +2501,7 @@
       bossbar: $('battleBossBar'),
       bossName: $('battleBossName'),
       bossFill: $('battleBossFill'),
+      buffs: $('battleBuffs'),
       bgPan: $('battleBgPan'),
       speed: $('battleSpeed'),
       speedText: $('battleSpeedText'),
@@ -2468,6 +2517,7 @@
       resultKicker: $('battleResultKicker'),
       resultTitle: $('battleResultTitle'),
       rewardGoldText: $('battleRewardGoldText'),
+      rewardGoldMul: $('battleRewardGoldMul'),
       rewardGemText: $('battleRewardGemText'),
       rewardStone: $('battleRewardStone'),
       rewardStoneText: $('battleRewardStoneText'),
@@ -2562,6 +2612,10 @@
         result: result ? { victory: result.victory } : null,
         rewardsGiven: rewardsGiven,
         lastDrop: lastDrop,
+        lastGoldGain: lastGoldGain,
+        lastGoldMul: lastGoldMul,
+        lastDropMul: lastDropMul,
+        buffs: shopBuffs(),
         stones: SE ? SE.getStones() : 0,
         march: {
           active: !!march.active, p: Number(march.p.toFixed(3)), pan: march.pan,

@@ -9226,3 +9226,55 @@ html[data-quality="low"] .unit-pedestal, html[data-quality="low"] .unit-pedestal
 .shop-ad-box .ad-sub { margin: calc(var(--d) * 3px) 0 0; font-size: calc(var(--d) * 9px); font-weight: 700; color: #cfd8f0; }
 .shop-ad-box .ad-bar { height: calc(var(--d) * 6px); margin-top: calc(var(--d) * 10px); border-radius: 99px; background: rgba(255, 255, 255, .14); overflow: hidden; }
 .shop-ad-box .ad-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #ffd98a, #ff9ee0); }
+
+/* ══════════════════════════════════════════════════════════════
+   STEP 0.37 · SHOP3 — 올인원 꿀템 개편 (버프·편의 / 가방 확장 / 소환권 판매 제거)
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── active timed-buff chips (상점 상단 · 남은 시간) ── */
+.shop-buffs { flex: none; display: flex; align-items: center; gap: calc(var(--d) * 5px); height: calc(var(--d) * 20px); overflow: hidden; }
+.shop-buffs[hidden] { display: none; }
+.shop-buff-chip { display: inline-flex; align-items: center; gap: calc(var(--d) * 3px); height: calc(var(--d) * 20px); padding: 0 calc(var(--d) * 7px) 0 calc(var(--d) * 4px); border-radius: 999px;
+  border: 1px solid rgba(150, 235, 190, .62); background: linear-gradient(180deg, rgba(22, 74, 56, .92), rgba(10, 34, 30, .94));
+  font-family: var(--font-rpg); font-size: calc(var(--d) * 8.6px); font-weight: 900; color: #d9ffe9; white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(220, 255, 238, .16), 0 1px 3px rgba(0, 0, 0, .35); }
+.shop-buff-chip img { width: calc(var(--d) * 13px); height: calc(var(--d) * 13px); object-fit: contain; flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.shop-buff-chip b { font-weight: 900; color: #f2fff8; }
+.shop-buff-chip i { font-style: normal; font-variant-numeric: tabular-nums; color: #9ff0c6; letter-spacing: .02em; }
+.shop-buff-chip.is-xp2x { border-color: rgba(190, 160, 255, .65); background: linear-gradient(180deg, rgba(64, 40, 120, .92), rgba(24, 14, 52, .94)); }
+.shop-buff-chip.is-xp2x i { color: #d9c6ff; }
+.shop-buff-chip.is-gold2x { border-color: rgba(255, 214, 130, .66); background: linear-gradient(180deg, rgba(98, 68, 20, .92), rgba(40, 24, 8, .94)); }
+.shop-buff-chip.is-gold2x i { color: #ffe2a0; }
+.shop-card .c-lim .c-unlim { color: #ffb4ea; }
+.shop-card .c-lim .c-active { color: #b9f7d4; }
+.shop-card .c-lim .c-active b { color: #f0fff7; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+/* ── battle HUD buff badge (전투 상단) ── */
+.battle-buffs { margin-left: auto; display: flex; align-items: center; gap: calc(var(--bu) * 5px); flex-wrap: wrap; justify-content: flex-end; max-width: calc(var(--bu) * 460px); pointer-events: none; }
+.battle-buffs[hidden] { display: none; }
+.battle-buff-chip { display: inline-flex; align-items: center; gap: calc(var(--bu) * 3px); height: calc(var(--bu) * 24px); padding: 0 calc(var(--bu) * 8px) 0 calc(var(--bu) * 5px); border-radius: 999px;
+  border: 1px solid rgba(150, 235, 190, .6); background: linear-gradient(180deg, rgba(20, 62, 50, .9), rgba(8, 26, 24, .92));
+  font-family: var(--font-rpg); font-size: calc(var(--bu) * 9.6px); font-weight: 900; color: #e6fff2; white-space: nowrap;
+  box-shadow: 0 calc(var(--bu) * 2px) calc(var(--bu) * 5px) rgba(0, 0, 0, .45), inset 0 1px 0 rgba(220, 255, 238, .18); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
+.battle-buff-chip img { width: calc(var(--bu) * 15px); height: calc(var(--bu) * 15px); object-fit: contain; flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.battle-buff-chip i { font-style: normal; font-variant-numeric: tabular-nums; color: #9ff0c6; }
+.battle-buff-chip.is-xp2x { border-color: rgba(190, 160, 255, .66); background: linear-gradient(180deg, rgba(56, 36, 106, .92), rgba(22, 12, 48, .94)); }
+.battle-buff-chip.is-xp2x i { color: #d9c6ff; }
+.battle-buff-chip.is-gold2x { border-color: rgba(255, 214, 130, .68); background: linear-gradient(180deg, rgba(92, 62, 18, .92), rgba(38, 22, 8, .94)); }
+.battle-buff-chip.is-gold2x i { color: #ffe2a0; }
+
+/* ── battle result: gold reward ×2 badge (골드 2배 버프 적용 시) ── */
+.battle-reward-mul { font-style: normal; display: inline-grid; place-items: center; height: calc(var(--bu) * 18px); padding: 0 calc(var(--bu) * 5px); margin-left: calc(var(--bu) * 1px); border-radius: 999px; font-size: calc(var(--bu) * 9.5px); font-weight: 900;
+  color: #2a1204; background: linear-gradient(180deg, #ffe9a8, #e0a54e); border: 1px solid rgba(255, 246, 214, .8); }
+.battle-reward-mul[hidden] { display: none; }
+
+/* ── dense 3-row grid (성장·재화 9종) — 3행이 스크롤 없이 들어오도록 압축 ── */
+.shop-grid.is-dense { grid-auto-rows: calc(var(--d) * 82px); gap: calc(var(--d) * 5px); }
+.shop-grid.is-dense .shop-card { padding: calc(var(--d) * 3px) calc(var(--d) * 7px) calc(var(--d) * 4px); gap: calc(var(--d) * 2px); }
+.shop-grid.is-dense .shop-card .slot { width: calc(var(--d) * 42px); height: calc(var(--d) * 42px); }
+.shop-grid.is-dense .shop-card .slot .ic { width: calc(var(--d) * 27px); height: calc(var(--d) * 27px); }
+.shop-grid.is-dense .shop-card .c-name { font-size: calc(var(--d) * 10.4px); }
+.shop-grid.is-dense .shop-price-btn { height: calc(var(--d) * 22px); }
+
+/* ── buff potion CTA: 광고 보기 (+1시간) — green ad button, text prominent ── */
+.shop-price-btn.is-ad span { opacity: 1; font-size: calc(var(--d) * 9.4px); font-weight: 900; }

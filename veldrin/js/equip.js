@@ -21,6 +21,7 @@
 
   const STORE_KEY = 'veldrin.equip.v1';
   const CAPACITY = 48;
+  const BAG_MAX_BONUS = 100;          // 가방 확장권(+10칸) 상한 — 기본 48 + 최대 100 = 148칸
   const RARITIES = ['UR', 'SSR', 'SR', 'R', 'N'];
   const RANK = { N: 1, R: 2, SR: 3, SSR: 4, UR: 5 };
   const RELIC_COST = { 1: 1000, 10: 9000 };
@@ -308,7 +309,7 @@
   }
 
   function seedState() {
-    const st = { v: 1, inv: [], market: [], listings: [], history: [], gearHistory: [], heroMarket: seedHeroMarket(), heroListings: [] };
+    const st = { v: 1, bagBonus: 0, inv: [], market: [], listings: [], history: [], gearHistory: [], heroMarket: seedHeroMarket(), heroListings: [] };
     STARTER.forEach(function (sp) { st.inv.push(starterItem(sp)); });
     MARKET_SEED.forEach(function (sp, i) {
       const item = starterItem(sp.slice(0, 7));
@@ -343,7 +344,10 @@
 
   function sanitize(raw) {
     if (!raw || typeof raw !== 'object' || !Array.isArray(raw.inv)) return seedState();
-    const st = { v: 1, inv: [], market: [], listings: [], history: [], gearHistory: [], heroMarket: [], heroListings: [] };
+    const st = { v: 1, bagBonus: 0, inv: [], market: [], listings: [], history: [], gearHistory: [], heroMarket: [], heroListings: [] };
+    if (typeof raw.bagBonus === 'number' && isFinite(raw.bagBonus)) {
+      st.bagBonus = Math.min(BAG_MAX_BONUS, Math.max(0, Math.floor(raw.bagBonus)));
+    }
     const seen = {};
     raw.inv.forEach(function (it) {
       const c = cleanItem(it);
@@ -412,6 +416,21 @@
   }
 
   /* ── queries ─────────────────────────────────────────────────── */
+  /* 가방 용량 = 기본 48 + 확장 보너스(가방 슬롯 확장권 +10칸 · 최대 +100칸 · veldrin.equip.v1 영속) */
+  function getBagBonus() { load(); return Math.max(0, Math.floor(Number(state.bagBonus) || 0)); }
+  function getCapacity() { return CAPACITY + getBagBonus(); }
+  function addBagSlots(n) {
+    load();
+    n = Math.floor(Number(n) || 0);
+    if (n <= 0) return { ok: false, reason: 'n', bonus: getBagBonus(), capacity: getCapacity() };
+    const before = getBagBonus();
+    const next = Math.min(BAG_MAX_BONUS, before + n);
+    const added = next - before;
+    if (added <= 0) return { ok: false, reason: 'cap', bonus: before, capacity: CAPACITY + before };
+    state.bagBonus = next;
+    save(); emit();
+    return { ok: true, added: added, bonus: next, capacity: CAPACITY + next };
+  }
   function getInventory() { load(); return state.inv.slice(); }
   function getItem(uid) { load(); for (let i = 0; i < state.inv.length; i++) if (state.inv[i].uid === uid) return state.inv[i]; return null; }
   function getEquippedByHero(heroId) {
@@ -703,6 +722,10 @@
   global.VeldrinEquip = {
     STORE_KEY: STORE_KEY,
     CAPACITY: CAPACITY,
+    BAG_MAX_BONUS: BAG_MAX_BONUS,
+    getCapacity: getCapacity,
+    getBagBonus: getBagBonus,
+    addBagSlots: addBagSlots,
     SLOTS: SLOTS,
     SLOT_META: SLOT_META,
     RELIC_COST: RELIC_COST,

@@ -100,15 +100,18 @@
     return s.stones;
   }
 
-  /* ── drop rule: NO guaranteed drop · 10% → 1 or 2 stones ─────── */
-  function rollDrop(rng) {
+  /* ── drop rule: NO guaranteed drop · 10% → 1 or 2 stones ───────
+     rateMul (optional) — shop drop-rate UP buff (2 = double the chance: 10% → 20%) */
+  function rollDrop(rng, rateMul) {
     const r = typeof rng === 'function' ? rng : Math.random;
-    if (!(r() < DROP_RATE)) return 0;
+    const mul = Number(rateMul) > 0 ? Number(rateMul) : 1;
+    const rate = Math.min(1, DROP_RATE * mul);
+    if (!(r() < rate)) return 0;
     return (r() < 0.5) ? 1 : 2;
   }
   /* victory hook — rolls and stores the dropped stones (returns 0/1/2) */
-  function grantVictoryDrop(rng) {
-    const n = rollDrop(rng);
+  function grantVictoryDrop(rng, rateMul) {
+    const n = rollDrop(rng, rateMul);
     if (n > 0) addStones(n);
     return n;
   }
