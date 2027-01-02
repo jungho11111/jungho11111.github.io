@@ -3,7 +3,7 @@
    Codex order #01–#51 · 5 tiers: UR 3 · SSR 4 · SR 15 · R 19 · N 10
    5 elements · 7 roles · ALL 51 heroes owned (51/51) · all Lv.1 balanced stats
    • Official Korean names + natural EN / JA / TW localisation
-   • #06 여우귀 무녀 유키히메 = approved full illustration assets/heroes/yukihime.webp
+   • #06 유키히메 · 여우귀 무녀 = approved full illustration assets/heroes/yukihime.webp
      (SD cutout kept as sdSprite), every other hero = real SD cutout
      assets/heroes/sd/char_XX.webp (ZERO silhouette placeholders)
    ═══════════════════════════════════════════════════════════════ */
@@ -29,16 +29,16 @@
     "sdSprite": "assets/heroes/sd/char_01.webp",
     "illust": "assets/heroes/illust_01_farmer.webp",
     "names": {
-      "ko": "농민 소년",
-      "en": "Farmer Boy",
-      "ja": "農家の少年",
-      "tw": "農家少年"
+      "ko": "밀로 · 들녘 소년",
+      "en": "Milo · Meadow Boy",
+      "ja": "ミロ · 麦畑の少年",
+      "tw": "米洛 · 麥田少年"
     },
     "short": {
-      "ko": "농민 소년",
-      "en": "Farmer Boy",
-      "ja": "農家の少年",
-      "tw": "農家少年"
+      "ko": "밀로",
+      "en": "Milo",
+      "ja": "ミロ",
+      "tw": "米洛"
     },
     "bio": {
       "ko": "밀밭을 지키며 자란 씩씩한 소년. 낫 대신 나뭇가지 창을 들고 마을의 들녘을 누빈다.",
@@ -63,6 +63,12 @@
         "這片田就由我來守護！",
         "今天好像也會有好收成。"
       ]
+    },
+    "epithet": {
+      "ko": "들녘 소년",
+      "en": "Meadow Boy",
+      "ja": "麦畑の少年",
+      "tw": "麥田少年"
     }
   },
   {
@@ -82,22 +88,28 @@
     "cardArt": "assets/heroes/sd/char_02.webp",
     "sdSprite": "assets/heroes/sd/char_02.webp",
     "names": {
-      "ko": "마을 소녀",
-      "en": "Village Girl",
-      "ja": "村の少女",
-      "tw": "村莊少女"
+      "ko": "리라 · 꽃집 소녀",
+      "en": "Lira · Flower Girl",
+      "ja": "リラ · 花屋の少女",
+      "tw": "莉拉 · 花店少女"
     },
     "short": {
-      "ko": "마을 소녀",
-      "en": "Village Girl",
-      "ja": "村の少女",
-      "tw": "村莊少女"
+      "ko": "리라",
+      "en": "Lira",
+      "ja": "リラ",
+      "tw": "莉拉"
     },
     "bio": {
       "ko": "꽃바구니를 든 마을의 꽃집 소녀. 지친 여행자에게 향기 가득한 꽃 한 다발을 건넨다.",
       "en": "The village florist with a basket of blossoms. She hands weary travelers a fragrant bouquet to lift their spirits.",
       "ja": "花籠を抱えた村の花屋の少女。疲れた旅人に香り豊かな花束を手渡す。",
       "tw": "提著花籃的村莊花店少女，會送疲憊的旅人一束芬芳的花。"
+    },
+    "epithet": {
+      "ko": "꽃집 소녀",
+      "en": "Flower Girl",
+      "ja": "花屋の少女",
+      "tw": "花店少女"
     }
   },
   {
@@ -118,16 +130,16 @@
     "sdSprite": "assets/heroes/sd/char_03.webp",
     "illust": "assets/heroes/illust_03_wandering_blade.webp",
     "names": {
-      "ko": "떠돌이 검사",
-      "en": "Wandering Swordsman",
-      "ja": "流れの剣士",
-      "tw": "流浪劍士"
+      "ko": "카엘 · 유랑 검사",
+      "en": "Kael · Drifting Blade",
+      "ja": "ケイル · 流浪の剣士",
+      "tw": "凱爾 · 漂泊劍士"
     },
     "short": {
-      "ko": "떠돌이 검사",
-      "en": "Wandering Blade",
-      "ja": "流れの剣士",
-      "tw": "流浪劍士"
+      "ko": "카엘",
+      "en": "Kael",
+      "ja": "ケイル",
+      "tw": "凱爾"
     },
     "bio": {
       "ko": "정처 없이 떠도는 무사. 바람처럼 나타나 검 한 번으로 재앙의 씨앗을 베어 낸다.",
@@ -152,6 +164,12 @@
         "當風停於劍尖，該斬之物便清晰可見。",
         "即使前路無定，有你在旁也不壞。"
       ]
+    },
+    "epithet": {
+      "ko": "유랑 검사",
+      "en": "Drifting Blade",
+      "ja": "流浪の剣士",
+      "tw": "漂泊劍士"
     }
   },
   {
@@ -172,22 +190,22 @@
     "sdSprite": "assets/heroes/sd/char_04.webp",
     "illust": "assets/heroes/illust_04_apprentice_miko.webp",
     "names": {
-      "ko": "견습 무녀",
-      "en": "Apprentice Miko",
-      "ja": "見習い巫女",
-      "tw": "見習巫女"
+      "ko": "아오이 · 수련 무녀",
+      "en": "Aoi · Shrine Novice",
+      "ja": "アオイ · 修練の巫女",
+      "tw": "葵 · 修練巫女"
     },
     "short": {
-      "ko": "견습 무녀",
-      "en": "Apprentice Miko",
-      "ja": "見習い巫女",
-      "tw": "見習巫女"
+      "ko": "아오이",
+      "en": "Aoi",
+      "ja": "アオイ",
+      "tw": "葵"
     },
     "bio": {
-      "ko": "신사의 견습 무녀. 부족한 실력이지만 정성이 담긴 기도로 아군의 상처를 감싼다.",
-      "en": "An apprentice shrine maiden. Still learning, yet her heartfelt prayers gently mend her allies' wounds.",
-      "ja": "神社の見習い巫女。未熟だが真心のこもった祈りで仲間の傷を包み癒やす。",
-      "tw": "神社的見習巫女，雖尚不純熟，仍以誠心的祈禱包覆並治癒同伴的傷口。"
+      "ko": "신사의 수련 무녀 아오이. 아직 배우는 몸이지만 정성 어린 기도로 아군의 상처를 감싼다.",
+      "en": "Aoi, a shrine novice still in training. Her heartfelt prayers gently mend her allies' wounds.",
+      "ja": "神社で修行する巫女アオイ。未熟ながらも真心のこもった祈りで仲間の傷を包み癒やす。",
+      "tw": "在神社修練的巫女葵，雖尚在學習，仍以誠心的祈禱包覆並治癒同伴的傷口。"
     },
     "lines": {
       "ko": [
@@ -206,6 +224,12 @@
         "雖然還在學習…但我會用心祈禱的！",
         "幫我看看這張符畫得好不好？"
       ]
+    },
+    "epithet": {
+      "ko": "수련 무녀",
+      "en": "Shrine Novice",
+      "ja": "修練の巫女",
+      "tw": "修練巫女"
     }
   },
   {
@@ -226,22 +250,22 @@
     "sdSprite": "assets/heroes/sd/char_05.webp",
     "illust": "assets/heroes/illust_05_master_ninja.webp",
     "names": {
-      "ko": "성인 닌자",
-      "en": "Master Ninja",
-      "ja": "熟練の忍",
-      "tw": "資深忍者"
+      "ko": "레이븐 · 그림자 닌자",
+      "en": "Raven · Shadow Ninja",
+      "ja": "レイヴン · 影の忍",
+      "tw": "雷文 · 暗影忍者"
     },
     "short": {
-      "ko": "성인 닌자",
-      "en": "Master Ninja",
-      "ja": "熟練の忍",
-      "tw": "資深忍者"
+      "ko": "레이븐",
+      "en": "Raven",
+      "ja": "レイヴン",
+      "tw": "雷文"
     },
     "bio": {
-      "ko": "그림자 속을 걷는 베테랑 닌자. 소리도 남기지 않고 표적의 숨통을 끊는다.",
-      "en": "A veteran ninja who walks in shadow. He slips past every guard without a sound and ends the target in one breath.",
-      "ja": "影の中を歩く熟練の忍。音も残さず標的に忍び寄り、息の根を止める。",
-      "tw": "行走於暗影中的資深忍者，不留聲息地接近目標，一擊奪走呼吸。"
+      "ko": "그림자 속을 걷는 베테랑 닌자 레이븐. 소리도 남기지 않고 표적의 숨통을 끊는다.",
+      "en": "Raven, a veteran ninja who walks in shadow. He slips past every guard without a sound and ends the target in one breath.",
+      "ja": "影を渡る忍レイヴン。音も残さず標的に忍び寄り、息の根を止める。",
+      "tw": "行走於暗影中的老練忍者雷文，不留聲息地接近目標，一擊奪走呼吸。"
     },
     "lines": {
       "ko": [
@@ -260,6 +284,12 @@
         "無聲的腳步是我的驕傲。",
         "待在暗影之中，心反而平靜。"
       ]
+    },
+    "epithet": {
+      "ko": "그림자 닌자",
+      "en": "Shadow Ninja",
+      "ja": "影の忍",
+      "tw": "暗影忍者"
     }
   },
   {
@@ -280,16 +310,16 @@
     "sdSprite": "assets/heroes/sd/char_06.webp",
     "illust": "assets/heroes/yukihime.webp",
     "names": {
-      "ko": "여우귀 무녀 유키히메",
-      "en": "Yukihime the Fox-Eared Miko",
-      "ja": "狐耳の巫女 ユキヒメ",
-      "tw": "狐耳巫女 雪姬"
+      "ko": "유키히메 · 여우귀 무녀",
+      "en": "Yukihime · Fox-Eared Miko",
+      "ja": "ユキヒメ · 狐耳の巫女",
+      "tw": "雪姬 · 狐耳巫女"
     },
     "short": {
-      "ko": "여우귀 무녀 유키히메",
+      "ko": "유키히메",
       "en": "Yukihime",
-      "ja": "狐耳の巫女 ユキヒメ",
-      "tw": "狐耳巫女 雪姬"
+      "ja": "ユキヒメ",
+      "tw": "雪姬"
     },
     "bio": {
       "ko": "여우의 귀를 지닌 신사의 무녀. 하얀 여우불을 불러 겨울 밤의 사악함을 태워 버린다.",
@@ -314,6 +344,12 @@
         "下雪了呢…今晚的神社格外安靜。",
         "狐火正照亮著道路，要一起來嗎？"
       ]
+    },
+    "epithet": {
+      "ko": "여우귀 무녀",
+      "en": "Fox-Eared Miko",
+      "ja": "狐耳の巫女",
+      "tw": "狐耳巫女"
     }
   },
   {
@@ -333,22 +369,22 @@
     "cardArt": "assets/heroes/sd/char_07.webp",
     "sdSprite": "assets/heroes/sd/char_07.webp",
     "names": {
-      "ko": "시바견 전사",
-      "en": "Shiba Warrior",
-      "ja": "柴犬の戦士",
-      "tw": "柴犬戰士"
+      "ko": "렉스 · 시바 기사",
+      "en": "Rex · Shiba Knight",
+      "ja": "レックス · 柴犬の騎士",
+      "tw": "雷克斯 · 柴犬騎士"
     },
     "short": {
-      "ko": "시바견 전사",
-      "en": "Shiba Warrior",
-      "ja": "柴犬の戦士",
-      "tw": "柴犬戰士"
+      "ko": "렉스",
+      "en": "Rex",
+      "ja": "レックス",
+      "tw": "雷克斯"
     },
     "bio": {
-      "ko": "충직한 시바견 전사. 주인이 어디에 있든 냄새를 따라 달려가 검을 뽑는다.",
-      "en": "A loyal shiba warrior. Wherever his master may be, he catches the scent, dashes to their side, and draws his blade.",
-      "ja": "忠実な柴犬の戦士。主がどこにいようと匂いを辿って駆けつけ、刀を抜く。",
-      "tw": "忠誠的柴犬戰士，無論主人在何方，都會循著氣味奔去並拔劍相助。"
+      "ko": "충직한 시바 기사 렉스. 주인이 어디에 있든 냄새를 따라 달려가 검을 뽑는다.",
+      "en": "Rex, a loyal shiba knight. Wherever his master may be, he catches the scent, dashes to their side, and draws his blade.",
+      "ja": "忠実な柴犬の騎士レックス。主がどこにいようと匂いを辿って駆けつけ、刀を抜く。",
+      "tw": "忠誠的柴犬騎士雷克斯，無論主人在何方，都會循著氣味奔去並拔劍相助。"
     },
     "lines": {
       "ko": [
@@ -367,6 +403,12 @@
         "主人氣味的方向，就是我要去的地方！",
         "汪！…不對，是出戰準備完成。"
       ]
+    },
+    "epithet": {
+      "ko": "시바 기사",
+      "en": "Shiba Knight",
+      "ja": "柴犬の騎士",
+      "tw": "柴犬騎士"
     }
   },
   {
@@ -386,22 +428,28 @@
     "cardArt": "assets/heroes/sd/char_08.webp",
     "sdSprite": "assets/heroes/sd/char_08.webp",
     "names": {
-      "ko": "고양이 도둑",
-      "en": "Cat Thief",
-      "ja": "猫の怪盗",
-      "tw": "貓咪盜賊"
+      "ko": "닉스 · 고양이 도적",
+      "en": "Nyx · Cat Burglar",
+      "ja": "ニックス · 猫の義賊",
+      "tw": "妮克斯 · 貓咪怪盜"
     },
     "short": {
-      "ko": "고양이 도둑",
-      "en": "Cat Thief",
-      "ja": "猫の怪盗",
-      "tw": "貓咪盜賊"
+      "ko": "닉스",
+      "en": "Nyx",
+      "ja": "ニックス",
+      "tw": "妮克斯"
     },
     "bio": {
-      "ko": "살금살금 담을 넘는 고양이 도둑. 발소리 없는 발놀림으로 귀한 보물을 챙긴다.",
-      "en": "A cat thief who slips over walls without a sound. Silent paws carry off precious treasures before anyone notices.",
-      "ja": "音もなく塀を越える猫の盗賊。忍び足で貴重な宝を持ち去る。",
-      "tw": "悄無聲息翻牆的貓咪盜賊，以無聲步伐帶走珍貴寶物。"
+      "ko": "살금살금 담을 넘는 고양이 도적 닉스. 발소리 없는 발놀림으로 귀한 보물을 챙긴다.",
+      "en": "Nyx, a cat burglar who slips over walls without a sound. Silent paws carry off precious treasures before anyone notices.",
+      "ja": "音もなく塀を越える猫の義賊ニックス。忍び足で貴重な宝を持ち去る。",
+      "tw": "悄無聲息翻牆的貓咪怪盜妮克斯，以無聲步伐帶走珍貴寶物。"
+    },
+    "epithet": {
+      "ko": "고양이 도적",
+      "en": "Cat Burglar",
+      "ja": "猫の義賊",
+      "tw": "貓咪怪盜"
     }
   },
   {
@@ -421,22 +469,22 @@
     "cardArt": "assets/heroes/sd/char_09.webp",
     "sdSprite": "assets/heroes/sd/char_09.webp",
     "names": {
-      "ko": "토끼 궁수",
-      "en": "Rabbit Archer",
-      "ja": "兎の弓兵",
-      "tw": "兔子弓手"
+      "ko": "피오나 · 달빛 궁수",
+      "en": "Fiona · Moonlit Archer",
+      "ja": "フィオナ · 月光の弓兵",
+      "tw": "菲歐娜 · 月兔弓手"
     },
     "short": {
-      "ko": "토끼 궁수",
-      "en": "Rabbit Archer",
-      "ja": "兎の弓兵",
-      "tw": "兔子弓手"
+      "ko": "피오나",
+      "en": "Fiona",
+      "ja": "フィオナ",
+      "tw": "菲歐娜"
     },
     "bio": {
-      "ko": "긴 귀를 쫑긋 세운 토끼 궁수. 깃털처럼 가벼운 화살로 멀리 있는 적을 꿰뚫는다.",
-      "en": "A rabbit archer with ears pricked high. Her feather-light arrows pierce distant foes with ease.",
-      "ja": "耳をぴんと立てた兎の弓兵。羽のように軽い矢で遠くの敵を射抜く。",
-      "tw": "豎起長耳的兔子弓手，以輕如羽毛的箭矢射穿遠處的敵人。"
+      "ko": "긴 귀를 쫑긋 세운 달빛 궁수 피오나. 깃털처럼 가벼운 화살로 멀리 있는 적을 꿰뚫는다.",
+      "en": "Fiona, a moonlit archer with ears pricked high. Her feather-light arrows pierce distant foes with ease.",
+      "ja": "耳をぴんと立てた月光の弓兵フィオナ。羽のように軽い矢で遠くの敵を射抜く。",
+      "tw": "豎起長耳的月兔弓手菲歐娜，以輕如羽毛的箭矢射穿遠處的敵人。"
     },
     "lines": {
       "ko": [
@@ -455,6 +503,12 @@
         "耳朵一抖，就代表風向變了。",
         "一箭就足夠了。"
       ]
+    },
+    "epithet": {
+      "ko": "달빛 궁수",
+      "en": "Moonlit Archer",
+      "ja": "月光の弓兵",
+      "tw": "月兔弓手"
     }
   },
   {
@@ -474,22 +528,22 @@
     "cardArt": "assets/heroes/sd/char_10.webp",
     "sdSprite": "assets/heroes/sd/char_10.webp",
     "names": {
-      "ko": "너구리 상인",
-      "en": "Tanuki Merchant",
-      "ja": "狸の商人",
-      "tw": "狸貓商人"
+      "ko": "로빈 · 안개 행상",
+      "en": "Robin · Mist Trader",
+      "ja": "ロビン · 霧の商人",
+      "tw": "羅賓 · 霧中旅商"
     },
     "short": {
-      "ko": "너구리 상인",
-      "en": "Tanuki Merchant",
-      "ja": "狸の商人",
-      "tw": "狸貓商人"
+      "ko": "로빈",
+      "en": "Robin",
+      "ja": "ロビン",
+      "tw": "羅賓"
     },
     "bio": {
-      "ko": "보따리에 온갖 물건을 실은 너구리 상인. 장사 수완으로 아군의 여비를 불려 준다.",
-      "en": "A tanuki merchant with a pack full of wares. His shrewd bargaining swells his allies' travel funds.",
-      "ja": "荷物にありとあらゆる品を積んだ狸の商人。商才で仲間の旅費を増やしてくれる。",
-      "tw": "行囊裡裝滿貨物的狸貓商人，憑著做生意的手腕為同伴增加旅費。"
+      "ko": "보따리에 온갖 물건을 실은 너구리 행상 로빈. 장사 수완으로 아군의 여비를 불려 준다.",
+      "en": "Robin, a tanuki trader with a pack full of wares. His shrewd bargaining swells his allies' travel funds.",
+      "ja": "荷物にありとあらゆる品を積んだ狸の旅商人ロビン。商才で仲間の旅費を増やしてくれる。",
+      "tw": "行囊裡裝滿貨物的狸妖旅商羅賓，憑著做生意的手腕為同伴增加旅費。"
     },
     "lines": {
       "ko": [
@@ -508,6 +562,12 @@
         "講價我最在行！",
         "好貨，公道價！"
       ]
+    },
+    "epithet": {
+      "ko": "안개 행상",
+      "en": "Mist Trader",
+      "ja": "霧の商人",
+      "tw": "霧中旅商"
     }
   },
   {
@@ -527,22 +587,28 @@
     "cardArt": "assets/heroes/sd/char_11.webp",
     "sdSprite": "assets/heroes/sd/char_11.webp",
     "names": {
-      "ko": "여우 새끼",
-      "en": "Fox Cub",
-      "ja": "子狐",
-      "tw": "小狐狸"
+      "ko": "코코 · 아기 여우",
+      "en": "Koko · Little Fox",
+      "ja": "ココ · 仔狐",
+      "tw": "可可 · 幼狐"
     },
     "short": {
-      "ko": "여우 새끼",
-      "en": "Fox Cub",
-      "ja": "子狐",
-      "tw": "小狐狸"
+      "ko": "코코",
+      "en": "Koko",
+      "ja": "ココ",
+      "tw": "可可"
     },
     "bio": {
-      "ko": "꾀가 많은 아기 여우. 작은 입에서 뿜어내는 푸른 불꽃으로 어른을 놀라게 한다.",
-      "en": "A clever little fox cub. The tiny blue flames he puffs out startle even grown warriors.",
-      "ja": "いたずら好きな子狐。小さな口から吹く青い炎で大人も驚かせる。",
-      "tw": "古靈精怪的小狐狸，從小小嘴裡吹出的藍焰令大人也吃驚。"
+      "ko": "꾀가 많은 아기 여우 코코. 작은 입에서 뿜어내는 푸른 불꽃으로 어른을 놀라게 한다.",
+      "en": "Koko, a clever little fox. The tiny blue flames she puffs out startle even grown warriors.",
+      "ja": "いたずら好きな仔狐ココ。小さな口から吹く青い炎で大人も驚かせる。",
+      "tw": "古靈精怪的幼狐可可，從小小嘴裡吹出的藍焰令大人也吃驚。"
+    },
+    "epithet": {
+      "ko": "아기 여우",
+      "en": "Little Fox",
+      "ja": "仔狐",
+      "tw": "幼狐"
     }
   },
   {
@@ -562,22 +628,28 @@
     "cardArt": "assets/heroes/sd/char_12.webp",
     "sdSprite": "assets/heroes/sd/char_12.webp",
     "names": {
-      "ko": "카파",
-      "en": "Kappa",
-      "ja": "河童",
-      "tw": "河童"
+      "ko": "카와 · 강의 요괴",
+      "en": "Kawa · River Yokai",
+      "ja": "カワ · 河の妖怪",
+      "tw": "卡瓦 · 河川妖怪"
     },
     "short": {
-      "ko": "카파",
-      "en": "Kappa",
-      "ja": "河童",
-      "tw": "河童"
+      "ko": "카와",
+      "en": "Kawa",
+      "ja": "カワ",
+      "tw": "卡瓦"
     },
     "bio": {
-      "ko": "연못에 사는 물의 요괴 카파. 머리 위 접시에 물이 마르지만 않으면 누구에게도 지지 않는다.",
-      "en": "A kappa of the pond. As long as the dish on his head stays wet, no foe can push him back.",
-      "ja": "沼に住む水の妖怪河童。頭の皿の水が乾かぬ限り、誰にも負けない。",
-      "tw": "住在池塘的水妖河童，只要頭上的水盤不乾，就絕不會輸給任何人。"
+      "ko": "연못에 사는 물의 요괴 카와. 머리 위 접시에 물이 마르지만 않으면 누구에게도 지지 않는다.",
+      "en": "Kawa, a water yokai of the pond. As long as the dish on his head stays wet, no foe can push him back.",
+      "ja": "沼に住む水の妖怪カワ。頭の皿の水が乾かぬ限り、誰にも負けない。",
+      "tw": "住在池塘的水妖卡瓦，只要頭上的水盤不乾，就絕不會輸給任何人。"
+    },
+    "epithet": {
+      "ko": "강의 요괴",
+      "en": "River Yokai",
+      "ja": "河の妖怪",
+      "tw": "河川妖怪"
     }
   },
   {
@@ -597,22 +669,28 @@
     "cardArt": "assets/heroes/sd/char_13.webp",
     "sdSprite": "assets/heroes/sd/char_13.webp",
     "names": {
-      "ko": "작은 오니",
-      "en": "Little Oni",
-      "ja": "小鬼",
-      "tw": "小鬼"
+      "ko": "아카 · 붉은 오니",
+      "en": "Aka · Red Oni",
+      "ja": "アカ · 赤鬼",
+      "tw": "阿卡 · 赤鬼"
     },
     "short": {
-      "ko": "작은 오니",
-      "en": "Little Oni",
-      "ja": "小鬼",
-      "tw": "小鬼"
+      "ko": "아카",
+      "en": "Aka",
+      "ja": "アカ",
+      "tw": "阿卡"
     },
     "bio": {
-      "ko": "뿔이 자란 작은 오니. 장난기가 많지만 한 번 흥분하면 커다란 봉을 휘두른다.",
-      "en": "A little oni with budding horns. Playful at heart, yet once riled he swings his great iron club.",
-      "ja": "角が生え始めた小鬼。いたずら好きだが、一度熱くなると大きな金棒を振り回す。",
-      "tw": "長出小角的紅鬼，平常愛惡作劇，一旦激動便會揮起大鐵棒。"
+      "ko": "뿔이 자란 붉은 오니 아카. 장난기가 많지만 한 번 흥분하면 커다란 봉을 휘두른다.",
+      "en": "Aka, a red oni with budding horns. Playful at heart, yet once riled he swings his great iron club.",
+      "ja": "角が生え始めた赤鬼アカ。いたずら好きだが、一度熱くなると大きな金棒を振り回す。",
+      "tw": "長出小角的紅鬼阿卡，平常愛惡作劇，一旦激動便會揮起大鐵棒。"
+    },
+    "epithet": {
+      "ko": "붉은 오니",
+      "en": "Red Oni",
+      "ja": "赤鬼",
+      "tw": "赤鬼"
     }
   },
   {
@@ -632,22 +710,28 @@
     "cardArt": "assets/heroes/sd/char_14.webp",
     "sdSprite": "assets/heroes/sd/char_14.webp",
     "names": {
-      "ko": "카라카사",
-      "en": "Karakasa",
-      "ja": "唐傘お化け",
-      "tw": "唐傘妖怪"
+      "ko": "카라카 · 우산 요괴",
+      "en": "Karaka · Umbrella Spirit",
+      "ja": "カラカ · 傘の妖怪",
+      "tw": "卡拉卡 · 傘妖"
     },
     "short": {
-      "ko": "카라카사",
-      "en": "Karakasa",
-      "ja": "唐傘お化け",
-      "tw": "唐傘妖怪"
+      "ko": "카라카",
+      "en": "Karaka",
+      "ja": "カラカ",
+      "tw": "卡拉卡"
     },
     "bio": {
       "ko": "버려진 우산이 깨어난 요괴. 기묘한 바람을 일으켜 적의 발을 묶는다.",
       "en": "A yokai born from an abandoned umbrella. He whips up eerie winds that snare his enemies' feet.",
       "ja": "捨てられた傘が目覚めた妖怪。奇妙な風を起こして敵の足を絡め取る。",
       "tw": "由被丟棄的傘甦醒而成的妖怪，掀起怪異的風絆住敵人雙腳。"
+    },
+    "epithet": {
+      "ko": "우산 요괴",
+      "en": "Umbrella Spirit",
+      "ja": "傘の妖怪",
+      "tw": "傘妖"
     }
   },
   {
@@ -667,22 +751,28 @@
     "cardArt": "assets/heroes/sd/char_15.webp",
     "sdSprite": "assets/heroes/sd/char_15.webp",
     "names": {
-      "ko": "등불 요괴",
-      "en": "Lantern Yokai",
-      "ja": "提灯お化け",
-      "tw": "燈籠妖怪"
+      "ko": "루미 · 등불 정령",
+      "en": "Lumi · Lantern Spirit",
+      "ja": "ルミ · 提灯の精霊",
+      "tw": "露米 · 燈籠精靈"
     },
     "short": {
-      "ko": "등불 요괴",
-      "en": "Lantern Yokai",
-      "ja": "提灯お化け",
-      "tw": "燈籠妖怪"
+      "ko": "루미",
+      "en": "Lumi",
+      "ja": "ルミ",
+      "tw": "露米"
     },
     "bio": {
-      "ko": "빛을 잃지 않는 등불 요괴. 도깨비불을 잔뜩 머금어 어둠 속을 환하게 밝힌다.",
-      "en": "A lantern yokai whose flame never dies. Full of spirit fire, he lights up the dark for his allies.",
-      "ja": "消えない灯を宿した提灯お化け。鬼火をたっぷり蓄え、闇を明るく照らす。",
-      "tw": "燈火永不熄滅的燈籠妖怪，蘊藏滿滿鬼火，照亮黑暗。"
+      "ko": "빛을 잃지 않는 등불 정령 루미. 도깨비불을 잔뜩 머금어 어둠 속을 환하게 밝힌다.",
+      "en": "Lumi, a lantern spirit whose flame never dies. Full of spirit fire, he lights up the dark for his allies.",
+      "ja": "消えない灯を宿した提灯の精霊ルミ。鬼火をたっぷり蓄え、闇を明るく照らす。",
+      "tw": "燈火永不熄滅的燈籠精靈露米，蘊藏滿滿鬼火，照亮黑暗。"
+    },
+    "epithet": {
+      "ko": "등불 정령",
+      "en": "Lantern Spirit",
+      "ja": "提灯の精霊",
+      "tw": "燈籠精靈"
     }
   },
   {
@@ -702,22 +792,28 @@
     "cardArt": "assets/heroes/sd/char_16.webp",
     "sdSprite": "assets/heroes/sd/char_16.webp",
     "names": {
-      "ko": "타누키",
-      "en": "Tanuki",
-      "ja": "狸",
-      "tw": "狸貓"
+      "ko": "폰포 · 너구리 요괴",
+      "en": "Ponpo · Round Trickster",
+      "ja": "ポンポ · 狸の妖怪",
+      "tw": "彭波 · 蓬尾狸妖"
     },
     "short": {
-      "ko": "타누키",
-      "en": "Tanuki",
-      "ja": "狸",
-      "tw": "狸貓"
+      "ko": "폰포",
+      "en": "Ponpo",
+      "ja": "ポンポ",
+      "tw": "彭波"
     },
     "bio": {
-      "ko": "배가 볼록한 타누키. 도톰한 살갗으로 공격을 받아 내며 느긋하게 웃는다.",
-      "en": "A round-bellied tanuki. He takes blows on his thick hide and just laughs it off.",
-      "ja": "ぽっこりお腹の狸。分厚い体で攻撃を受け止め、のんびり笑う。",
-      "tw": "挺著圓滾滾肚子的狸貓，以厚實身軀擋下攻擊，仍慢條斯理地笑。"
+      "ko": "배가 볼록한 너구리 요괴 폰포. 도톰한 살갗으로 공격을 받아 내며 느긋하게 웃는다.",
+      "en": "Ponpo, a round-bellied tanuki spirit. He takes blows on his thick hide and just laughs it off.",
+      "ja": "ぽっこりお腹の狸の妖怪ポンポ。分厚い体で攻撃を受け止め、のんびり笑う。",
+      "tw": "挺著圓滾滾肚子的蓬尾狸妖彭波，以厚實身軀擋下攻擊，仍慢條斯理地笑。"
+    },
+    "epithet": {
+      "ko": "너구리 요괴",
+      "en": "Round Trickster",
+      "ja": "狸の妖怪",
+      "tw": "蓬尾狸妖"
     }
   },
   {
@@ -737,22 +833,28 @@
     "cardArt": "assets/heroes/sd/char_17.webp",
     "sdSprite": "assets/heroes/sd/char_17.webp",
     "names": {
-      "ko": "멧돼지 전사",
-      "en": "Boar Warrior",
-      "ja": "猪の戦士",
-      "tw": "野豬戰士"
+      "ko": "브루스 · 엄니 전사",
+      "en": "Brus · Tusker",
+      "ja": "ブルース · 牙の戦士",
+      "tw": "布魯斯 · 獠牙戰士"
     },
     "short": {
-      "ko": "멧돼지 전사",
-      "en": "Boar Warrior",
-      "ja": "猪の戦士",
-      "tw": "野豬戰士"
+      "ko": "브루스",
+      "en": "Brus",
+      "ja": "ブルース",
+      "tw": "布魯斯"
     },
     "bio": {
-      "ko": "앞만 보고 돌진하는 멧돼지 전사. 뿔처럼 뻗은 창으로 적진을 한 줄로 뚫는다.",
-      "en": "A boar warrior who charges straight ahead. His tusk-like spear punches a clean line through the enemy ranks.",
-      "ja": "ただ真っすぐ突き進む猪の戦士。牙のように伸びた槍で敵陣を一文字に貫く。",
-      "tw": "只顧向前衝鋒的野豬戰士，以如獠牙般伸出的長槍貫穿敵陣。"
+      "ko": "앞만 보고 돌진하는 엄니 전사 브루스. 뿔처럼 뻗은 창으로 적진을 한 줄로 뚫는다.",
+      "en": "Brus, a tusker who charges straight ahead. His tusk-like spear punches a clean line through the enemy ranks.",
+      "ja": "ただ真っすぐ突き進む牙の戦士ブルース。牙のように伸びた槍で敵陣を一文字に貫く。",
+      "tw": "只顧向前衝鋒的獠牙戰士布魯斯，以如獠牙般伸出的長槍貫穿敵陣。"
+    },
+    "epithet": {
+      "ko": "엄니 전사",
+      "en": "Tusker",
+      "ja": "牙の戦士",
+      "tw": "獠牙戰士"
     }
   },
   {
@@ -773,22 +875,22 @@
     "sdSprite": "assets/heroes/sd/char_18.webp",
     "illust": "assets/heroes/illust_18_deer_miko.webp",
     "names": {
-      "ko": "사슴 무녀",
-      "en": "Deer Miko",
-      "ja": "鹿の巫女",
-      "tw": "鹿之巫女"
+      "ko": "엘라라 · 숲의 무녀",
+      "en": "Elara · Forest Miko",
+      "ja": "エララ · 森の巫女",
+      "tw": "艾拉菈 · 森林巫女"
     },
     "short": {
-      "ko": "사슴 무녀",
-      "en": "Deer Miko",
-      "ja": "鹿の巫女",
-      "tw": "鹿之巫女"
+      "ko": "엘라라",
+      "en": "Elara",
+      "ja": "エララ",
+      "tw": "艾拉菈"
     },
     "bio": {
-      "ko": "뿔을 지닌 사슴 무녀. 종을 흔들어 숲의 축복을 불러내고 상처를 치유한다.",
-      "en": "A deer miko crowned with antlers. With a ring of her bells she calls the forest's blessing to heal her allies.",
-      "ja": "角を授かった鹿の巫女。鈴を鳴らして森の祝福を呼び、傷を癒やす。",
-      "tw": "長著鹿角的鹿之巫女，搖響鈴鐺喚來森林的祝福並治癒傷痛。"
+      "ko": "뿔을 지닌 숲의 무녀 엘라라. 종을 흔들어 숲의 축복을 불러내고 상처를 치유한다.",
+      "en": "Elara, a forest miko crowned with antlers. With a ring of her bells she calls the forest's blessing to heal her allies.",
+      "ja": "角を授かった森の巫女エララ。鈴を鳴らして森の祝福を呼び、傷を癒やす。",
+      "tw": "長著鹿角的森林巫女艾拉菈，搖響鈴鐺喚來森林的祝福並治癒傷痛。"
     },
     "lines": {
       "ko": [
@@ -807,6 +909,12 @@
         "聽見森林的鈴聲了嗎？讓我為你祝福。",
         "鹿角是森林賜予的禮物。"
       ]
+    },
+    "epithet": {
+      "ko": "숲의 무녀",
+      "en": "Forest Miko",
+      "ja": "森の巫女",
+      "tw": "森林巫女"
     }
   },
   {
@@ -826,22 +934,28 @@
     "cardArt": "assets/heroes/sd/char_19.webp",
     "sdSprite": "assets/heroes/sd/char_19.webp",
     "names": {
-      "ko": "원숭이 무술가",
-      "en": "Monkey Martial Artist",
-      "ja": "猿の武術家",
-      "tw": "猴子武術家"
+      "ko": "바론 · 원숭이 권법가",
+      "en": "Baron · Monkey Fist",
+      "ja": "バロン · 猿の拳士",
+      "tw": "巴隆 · 猴拳武者"
     },
     "short": {
-      "ko": "원숭이 무술가",
-      "en": "Monkey Martial Artist",
-      "ja": "猿の武術家",
-      "tw": "猴子武術家"
+      "ko": "바론",
+      "en": "Baron",
+      "ja": "バロン",
+      "tw": "巴隆"
     },
     "bio": {
-      "ko": "산을 누비며 익힌 원숭이 무술가. 긴 막대기를 자유자재로 돌려 적을 떨쳐 낸다.",
-      "en": "A monkey martial artist trained on the mountain peaks. He whirls his long staff with dazzling speed.",
-      "ja": "山で腕を磨いた猿の武術家。長い棒を自在に操り敵を払いのける。",
-      "tw": "在山巒間磨練武藝的猴子武術家，隨心所欲地旋轉長棍掃開敵人。"
+      "ko": "산을 누비며 익힌 원숭이 권법가 바론. 긴 막대기를 자유자재로 돌려 적을 떨쳐 낸다.",
+      "en": "Baron, a monkey fist trained on the mountain peaks. He whirls his long staff with dazzling speed.",
+      "ja": "山で腕を磨いた猿の拳士バロン。長い棒を自在に操り敵を払いのける。",
+      "tw": "在山巒間磨練武藝的猴拳武者巴隆，隨心所欲地旋轉長棍掃開敵人。"
+    },
+    "epithet": {
+      "ko": "원숭이 권법가",
+      "en": "Monkey Fist",
+      "ja": "猿の拳士",
+      "tw": "猴拳武者"
     }
   },
   {
@@ -861,22 +975,28 @@
     "cardArt": "assets/heroes/sd/char_20.webp",
     "sdSprite": "assets/heroes/sd/char_20.webp",
     "names": {
-      "ko": "두꺼비 승려",
-      "en": "Toad Monk",
-      "ja": "蛙の僧侶",
-      "tw": "蟾蜍僧人"
+      "ko": "도리 · 연못 승려",
+      "en": "Dori · Pond Monk",
+      "ja": "ドリ · 池の僧侶",
+      "tw": "多利 · 池畔僧人"
     },
     "short": {
-      "ko": "두꺼비 승려",
-      "en": "Toad Monk",
-      "ja": "蛙の僧侶",
-      "tw": "蟾蜍僧人"
+      "ko": "도리",
+      "en": "Dori",
+      "ja": "ドリ",
+      "tw": "多利"
     },
     "bio": {
-      "ko": "느긋한 두꺼비 승려. 묵직한 지팡이와 두꺼운 배로 동료를 지켜 낸다.",
-      "en": "A serene toad monk. His heavy staff and sturdy belly shield his companions from harm.",
-      "ja": "のんびり屋の蛙の僧侶。重たい杖と厚いお腹で仲間を守り抜く。",
-      "tw": "悠閒的蟾蜍僧人，以沉重的錫杖和厚實的肚皮守護同伴。"
+      "ko": "느긋한 연못 승려 도리. 묵직한 지팡이와 두꺼운 배로 동료를 지켜 낸다.",
+      "en": "Dori, a serene pond monk. His heavy staff and sturdy belly shield his companions from harm.",
+      "ja": "のんびり屋の池の僧侶ドリ。重たい杖と厚いお腹で仲間を守り抜く。",
+      "tw": "悠閒的池畔僧人達利，以沉重的錫杖和厚實的肚皮守護同伴。"
+    },
+    "epithet": {
+      "ko": "연못 승려",
+      "en": "Pond Monk",
+      "ja": "池の僧侶",
+      "tw": "池畔僧人"
     }
   },
   {
@@ -896,22 +1016,28 @@
     "cardArt": "assets/heroes/sd/char_21.webp",
     "sdSprite": "assets/heroes/sd/char_21.webp",
     "names": {
-      "ko": "쥐 도둑",
-      "en": "Mouse Thief",
-      "ja": "鼠の盗賊",
-      "tw": "老鼠小偷"
+      "ko": "피핀 · 굴 속 도둑",
+      "en": "Pippin · Burrow Thief",
+      "ja": "ピピン · 穴ぐら泥棒",
+      "tw": "皮平 · 地洞小偷"
     },
     "short": {
-      "ko": "쥐 도둑",
-      "en": "Mouse Thief",
-      "ja": "鼠の盗賊",
-      "tw": "老鼠小偷"
+      "ko": "피핀",
+      "en": "Pippin",
+      "ja": "ピピン",
+      "tw": "皮平"
     },
     "bio": {
-      "ko": "좁은 틈도 숨숨 통과하는 쥐 도둑. 야들야들한 꼬리를 내밀어 열쇠를 훔쳐 온다.",
-      "en": "A mouse thief small enough to squeeze through any crack. His nimble tail fishes out keys and secrets alike.",
-      "ja": "狭い隙間も潜り抜ける鼠の盗賊。しなやかな尾で鍵を盗み出す。",
-      "tw": "能鑽進任何縫隙的老鼠小偷，用靈活的尾巴偷出鑰匙。"
+      "ko": "좁은 틈도 스스럼없이 통과하는 굴 속 도둑 피핀. 야들야들한 꼬리를 내밀어 열쇠를 훔쳐 온다.",
+      "en": "Pippin, a burrow thief small enough to squeeze through any crack. His nimble tail fishes out keys and secrets alike.",
+      "ja": "狭い隙間も潜り抜ける穴ぐら泥棒ピピン。しなやかな尾で鍵を盗み出す。",
+      "tw": "能鑽進任何縫隙的地洞小偷皮平，用靈活的尾巴偷出鑰匙。"
+    },
+    "epithet": {
+      "ko": "굴 속 도둑",
+      "en": "Burrow Thief",
+      "ja": "穴ぐら泥棒",
+      "tw": "地洞小偷"
     }
   },
   {
@@ -931,22 +1057,28 @@
     "cardArt": "assets/heroes/sd/char_22.webp",
     "sdSprite": "assets/heroes/sd/char_22.webp",
     "names": {
-      "ko": "참새 궁수",
-      "en": "Sparrow Archer",
-      "ja": "雀の弓兵",
-      "tw": "麻雀弓手"
+      "ko": "에어로 · 바람 궁수",
+      "en": "Aero · Gale Archer",
+      "ja": "エアロ · 風の弓兵",
+      "tw": "艾洛 · 疾風弓手"
     },
     "short": {
-      "ko": "참새 궁수",
-      "en": "Sparrow Archer",
-      "ja": "雀の弓兵",
-      "tw": "麻雀弓手"
+      "ko": "에어로",
+      "en": "Aero",
+      "ja": "エアロ",
+      "tw": "艾洛"
     },
     "bio": {
-      "ko": "나뭇가지 사이를 자유롭게 오가는 참새 궁수. 가볍게 날아올라 적의 급소를 노린다.",
-      "en": "A sparrow archer who flits freely between branches. She leaps into the air and aims straight for her foe's weak point.",
-      "ja": "枝の間を軽やかに飛び回る雀の弓兵。宙へ舞い上がり敵の急所を狙う。",
-      "tw": "在枝椏間輕快飛躍的麻雀弓手，一躍而起瞄準敵人要害。"
+      "ko": "나뭇가지 사이를 자유롭게 오가는 바람 궁수 에어로. 가볍게 날아올라 적의 급소를 노린다.",
+      "en": "Aero, a gale archer who flits freely between branches. She leaps into the air and aims straight for her foe's weak point.",
+      "ja": "枝の間を軽やかに飛び回る風の弓兵エアロ。宙へ舞い上がり敵の急所を狙う。",
+      "tw": "在枝椏間輕快飛躍的疾風弓手艾洛，一躍而起瞄準敵人要害。"
+    },
+    "epithet": {
+      "ko": "바람 궁수",
+      "en": "Gale Archer",
+      "ja": "風の弓兵",
+      "tw": "疾風弓手"
     }
   },
   {
@@ -966,22 +1098,28 @@
     "cardArt": "assets/heroes/sd/char_23.webp",
     "sdSprite": "assets/heroes/sd/char_23.webp",
     "names": {
-      "ko": "부엉이 현자",
-      "en": "Owl Sage",
-      "ja": "梟の賢者",
-      "tw": "貓頭鷹賢者"
+      "ko": "올리버 · 밤의 현자",
+      "en": "Oliver · Night Sage",
+      "ja": "オリバー · 夜の賢者",
+      "tw": "奧利佛 · 夜之賢者"
     },
     "short": {
-      "ko": "부엉이 현자",
-      "en": "Owl Sage",
-      "ja": "梟の賢者",
-      "tw": "貓頭鷹賢者"
+      "ko": "올리버",
+      "en": "Oliver",
+      "ja": "オリバー",
+      "tw": "奧利佛"
     },
     "bio": {
-      "ko": "밤하늘의 지식을 모은 부엉이 현자. 지팡이 끝에 별빛을 불러 적의 기세를 꺾는다.",
-      "en": "An owl sage who hoards the knowledge of the night sky. Starlight gathers at his staff to break his foes' spirit.",
-      "ja": "夜空の知識を集めた梟の賢者。杖の先に星光を呼び、敵の勢いをくじく。",
-      "tw": "蒐集夜空知識的貓頭鷹賢者，在杖尖喚來星光挫敗敵人氣勢。"
+      "ko": "밤하늘의 지식을 모은 밤의 현자 올리버. 지팡이 끝에 별빛을 불러 적의 기세를 꺾는다.",
+      "en": "Oliver, a night sage who hoards the knowledge of the night sky. Starlight gathers at his staff to break his foes' spirit.",
+      "ja": "夜空の知識を集めた夜の賢者オリバー。杖の先に星光を呼び、敵の勢いをくじく。",
+      "tw": "蒐集夜空知識的夜之賢者奧利佛，在杖尖喚來星光挫敗敵人氣勢。"
+    },
+    "epithet": {
+      "ko": "밤의 현자",
+      "en": "Night Sage",
+      "ja": "夜の賢者",
+      "tw": "夜之賢者"
     }
   },
   {
@@ -1001,22 +1139,28 @@
     "cardArt": "assets/heroes/sd/char_24.webp",
     "sdSprite": "assets/heroes/sd/char_24.webp",
     "names": {
-      "ko": "잉어 전사",
-      "en": "Koi Warrior",
-      "ja": "鯉の戦士",
-      "tw": "鯉魚戰士"
+      "ko": "카이 · 물결 전사",
+      "en": "Kai · Tide Warrior",
+      "ja": "カイ · 波の戦士",
+      "tw": "凱 · 浪濤戰士"
     },
     "short": {
-      "ko": "잉어 전사",
-      "en": "Koi Warrior",
-      "ja": "鯉の戦士",
-      "tw": "鯉魚戰士"
+      "ko": "카이",
+      "en": "Kai",
+      "ja": "カイ",
+      "tw": "凱"
     },
     "bio": {
-      "ko": "물살을 가르며 뛰어오르는 잉어 전사. 유려한 창술로 강물처럼 적을 휘감는다.",
-      "en": "A koi warrior who leaps straight up the current. His flowing spearmanship wraps around enemies like a river.",
-      "ja": "流れを蹴って跳ねる鯉の戦士。流麗な槍さばきで川のように敵を包み込む。",
-      "tw": "逆流躍起的鯉魚戰士，以流暢的槍法如河水般纏住敵人。"
+      "ko": "물살을 가르며 뛰어오르는 물결 전사 카이. 유려한 창술로 강물처럼 적을 휘감는다.",
+      "en": "Kai, a tide warrior who leaps straight up the current. His flowing spearmanship wraps around enemies like a river.",
+      "ja": "流れを蹴って跳ねる波の戦士カイ。流麗な槍さばきで川のように敵を包み込む。",
+      "tw": "逆流躍起的浪濤戰士凱，以流暢的槍法如河水般纏住敵人。"
+    },
+    "epithet": {
+      "ko": "물결 전사",
+      "en": "Tide Warrior",
+      "ja": "波の戦士",
+      "tw": "浪濤戰士"
     }
   },
   {
@@ -1036,22 +1180,22 @@
     "cardArt": "assets/heroes/sd/char_25.webp",
     "sdSprite": "assets/heroes/sd/char_25.webp",
     "names": {
-      "ko": "문어 요리사",
-      "en": "Octopus Chef",
-      "ja": "蛸の料理人",
-      "tw": "章魚廚師"
+      "ko": "옥타 · 심해 요리사",
+      "en": "Octa · Deep-Sea Chef",
+      "ja": "オクタ · 深海の料理人",
+      "tw": "奧克塔 · 深海廚師"
     },
     "short": {
-      "ko": "문어 요리사",
-      "en": "Octopus Chef",
-      "ja": "蛸の料理人",
-      "tw": "章魚廚師"
+      "ko": "옥타",
+      "en": "Octa",
+      "ja": "オクタ",
+      "tw": "奧克塔"
     },
     "bio": {
-      "ko": "여덟 팔을 놀려 요리하는 문어 요리사. 뜨끈한 해물 요리로 아군의 기운을 북돋운다.",
-      "en": "An octopus chef who cooks with all eight arms at once. His piping hot seafood dishes lift his allies' spirits.",
-      "ja": "八本の腕で料理する蛸の料理人。熱々の海鮮料理で仲間の元気を引き出す。",
-      "tw": "用八隻手腕料理的章魚廚師，以熱騰騰的海鮮料理提振同伴精神。"
+      "ko": "여덟 팔을 놀려 요리하는 심해 요리사 옥타. 뜨끈한 해물 요리로 아군의 기운을 북돋운다.",
+      "en": "Octa, a deep-sea chef who cooks with all eight arms at once. His piping hot seafood dishes lift his allies' spirits.",
+      "ja": "八本の腕で料理する深海の料理人オクタ。熱々の海鮮料理で仲間の元気を引き出す。",
+      "tw": "用八隻手腕料理的深海廚師奧克塔，以熱騰騰的海鮮料理提振同伴精神。"
     },
     "lines": {
       "ko": [
@@ -1070,6 +1214,12 @@
         "有八隻手，做菜也快八倍！",
         "要不要嚐一口？"
       ]
+    },
+    "epithet": {
+      "ko": "심해 요리사",
+      "en": "Deep-Sea Chef",
+      "ja": "深海の料理人",
+      "tw": "深海廚師"
     }
   },
   {
@@ -1089,22 +1239,28 @@
     "cardArt": "assets/heroes/sd/char_26.webp",
     "sdSprite": "assets/heroes/sd/char_26.webp",
     "names": {
-      "ko": "게 무사",
-      "en": "Crab Warrior",
-      "ja": "蟹の武者",
-      "tw": "螃蟹武士"
+      "ko": "클로우 · 집게 기사",
+      "en": "Claw · Pincer Knight",
+      "ja": "クロウ · 鋏の武者",
+      "tw": "克勞 · 鉗甲武士"
     },
     "short": {
-      "ko": "게 무사",
-      "en": "Crab Warrior",
-      "ja": "蟹の武者",
-      "tw": "螃蟹武士"
+      "ko": "클로우",
+      "en": "Claw",
+      "ja": "クロウ",
+      "tw": "克勞"
     },
     "bio": {
-      "ko": "단단한 껍질을 두른 게 무사. 양쪽 집게로 적의 무기를 깔끔하게 꺾어 버린다.",
-      "en": "A crab warrior clad in a hard shell. His twin pincers snap enemy weapons clean in two.",
-      "ja": "硬い甲羅をまとった蟹の武者。両の鋏で敵の武器をへし折る。",
-      "tw": "披著堅硬甲殼的螃蟹武士，用雙鉗俐落地折斷敵人的武器。"
+      "ko": "단단한 껍질을 두른 집게 기사 클로우. 양쪽 집게로 적의 무기를 깔끔하게 꺾어 버린다.",
+      "en": "Claw, a pincer knight clad in a hard shell. His twin pincers snap enemy weapons clean in two.",
+      "ja": "硬い甲羅をまとった鋏の武者クロウ。両の鋏で敵の武器をへし折る。",
+      "tw": "披著堅硬甲殼的鉗甲武士克勞，用雙鉗俐落地折斷敵人的武器。"
+    },
+    "epithet": {
+      "ko": "집게 기사",
+      "en": "Pincer Knight",
+      "ja": "鋏の武者",
+      "tw": "鉗甲武士"
     }
   },
   {
@@ -1125,22 +1281,22 @@
     "sdSprite": "assets/heroes/sd/char_27.webp",
     "illust": "assets/heroes/illust_27_sakura_spirit.webp",
     "names": {
-      "ko": "벚꽃 정령",
-      "en": "Cherry Blossom Spirit",
-      "ja": "桜の精霊",
-      "tw": "櫻花精靈"
+      "ko": "세레나 · 벚꽃 정령",
+      "en": "Serena · Blossom Spirit",
+      "ja": "セレナ · 紅桜の妖精",
+      "tw": "瑟蕾娜 · 緋櫻精靈"
     },
     "short": {
-      "ko": "벚꽃 정령",
-      "en": "Sakura Spirit",
-      "ja": "桜の精霊",
-      "tw": "櫻花精靈"
+      "ko": "세레나",
+      "en": "Serena",
+      "ja": "セレナ",
+      "tw": "瑟蕾娜"
     },
     "bio": {
-      "ko": "봄바람과 함께 피어나는 벚꽃 정령. 흩날리는 꽃잎이 적의 시야를 가리고 아군을 감싼다.",
-      "en": "A cherry blossom spirit who blooms with the spring breeze. Her swirling petals blind foes and shelter allies.",
-      "ja": "春風とともに咲く桜の精霊。舞い散る花びらで敵の視界を遮り、仲間を包む。",
-      "tw": "隨春風綻放的櫻花精靈，紛飛的花瓣遮蔽敵人視線並庇護同伴。"
+      "ko": "봄바람과 함께 피어나는 세레나. 흩날리는 꽃잎이 적의 시야를 가리고 아군을 감싼다.",
+      "en": "Serena, a blossom spirit who blooms with the spring breeze. Her swirling petals blind foes and shelter allies.",
+      "ja": "春風とともに咲く精霊セレナ。舞い散る花びらで敵の視界を遮り、仲間を包む。",
+      "tw": "隨春風綻放的精靈瑟蕾娜，紛飛的花瓣遮蔽敵人視線並庇護同伴。"
     },
     "lines": {
       "ko": [
@@ -1159,6 +1315,12 @@
         "花瓣紛飛時，就是春天來了。",
         "越是短暫綻放的花，越顯得耀眼。"
       ]
+    },
+    "epithet": {
+      "ko": "벚꽃 정령",
+      "en": "Blossom Spirit",
+      "ja": "紅桜の妖精",
+      "tw": "緋櫻精靈"
     }
   },
   {
@@ -1178,22 +1340,22 @@
     "cardArt": "assets/heroes/sd/char_28.webp",
     "sdSprite": "assets/heroes/sd/char_28.webp",
     "names": {
-      "ko": "대나무 정령",
-      "en": "Bamboo Spirit",
-      "ja": "竹の精霊",
-      "tw": "竹子精靈"
+      "ko": "시온 · 대숲 정령",
+      "en": "Sion · Bamboo Warden",
+      "ja": "シオン · 竹林の精霊",
+      "tw": "西恩 · 竹林精靈"
     },
     "short": {
-      "ko": "대나무 정령",
-      "en": "Bamboo Spirit",
-      "ja": "竹の精霊",
-      "tw": "竹子精靈"
+      "ko": "시온",
+      "en": "Sion",
+      "ja": "シオン",
+      "tw": "西恩"
     },
     "bio": {
-      "ko": "대숲의 기운으로 태어난 대나무 정령. 싱그러운 바람을 불러 상처를 씻고 마음을 맑게 한다.",
-      "en": "A bamboo spirit born from the breath of the bamboo grove. She calls a crisp breeze that cleanses wounds and calms the heart.",
-      "ja": "竹薮の息吹から生まれた竹の精霊。爽やかな風を呼び、傷を洗い心を清める。",
-      "tw": "由竹林氣息誕生的竹子精靈，喚來清爽微風洗淨傷口、澄澈心靈。"
+      "ko": "대숲의 기운으로 태어난 대숲 정령 시온. 싱그러운 바람을 불러 상처를 씻고 마음을 맑게 한다.",
+      "en": "Sion, a bamboo warden born from the breath of the grove. He calls a crisp breeze that cleanses wounds and calms the heart.",
+      "ja": "竹薮の息吹から生まれた竹林の精霊シオン。爽やかな風を呼び、傷を洗い心を清める。",
+      "tw": "由竹林氣息誕生的竹林精靈西恩，喚來清爽微風洗淨傷口、澄澈心靈。"
     },
     "lines": {
       "ko": [
@@ -1212,6 +1374,12 @@
         "竹林裡的風很清爽吧？",
         "這小傢伙是住在竹子裡的小小朋友。"
       ]
+    },
+    "epithet": {
+      "ko": "대숲 정령",
+      "en": "Bamboo Warden",
+      "ja": "竹林の精霊",
+      "tw": "竹林精靈"
     }
   },
   {
@@ -1231,22 +1399,28 @@
     "cardArt": "assets/heroes/sd/char_29.webp",
     "sdSprite": "assets/heroes/sd/char_29.webp",
     "names": {
-      "ko": "돌 정령",
-      "en": "Stone Spirit",
-      "ja": "石の精霊",
-      "tw": "石頭精靈"
+      "ko": "테라 · 바위 정령",
+      "en": "Terra · Stone Warden",
+      "ja": "テラ · 岩の精霊",
+      "tw": "泰拉 · 岩石精靈"
     },
     "short": {
-      "ko": "돌 정령",
-      "en": "Stone Spirit",
-      "ja": "石の精霊",
-      "tw": "石頭精靈"
+      "ko": "테라",
+      "en": "Terra",
+      "ja": "テラ",
+      "tw": "泰拉"
     },
     "bio": {
-      "ko": "오랜 세월 이끼를 뒤집어쓴 돌 정령. 굳은 몸으로 길을 막아 아군을 지켜 낸다.",
-      "en": "A stone spirit cloaked in moss after long ages. His unyielding body blocks the path to shield his allies.",
-      "ja": "長い歳月を経て苔をまとった石の精霊。固い体で道を塞ぎ仲間を守る。",
-      "tw": "歷經漫長歲月覆上青苔的石頭精靈，以堅硬身軀擋路守護同伴。"
+      "ko": "오랜 세월 이끼를 뒤집어쓴 바위 정령 테라. 굳은 몸으로 길을 막아 아군을 지켜 낸다.",
+      "en": "Terra, a stone warden cloaked in moss after long ages. His unyielding body blocks the path to shield his allies.",
+      "ja": "長い歳月を経て苔をまとった岩の精霊テラ。固い体で道を塞ぎ仲間を守る。",
+      "tw": "歷經漫長歲月覆上青苔的岩石精靈泰拉，以堅硬身軀擋路守護同伴。"
+    },
+    "epithet": {
+      "ko": "바위 정령",
+      "en": "Stone Warden",
+      "ja": "岩の精霊",
+      "tw": "岩石精靈"
     }
   },
   {
@@ -1266,16 +1440,16 @@
     "cardArt": "assets/heroes/sd/char_30.webp",
     "sdSprite": "assets/heroes/sd/char_30.webp",
     "names": {
-      "ko": "불꽃 정령",
-      "en": "Flame Spirit",
-      "ja": "炎の精霊",
-      "tw": "火焰精靈"
+      "ko": "이그니스 · 불의 정령",
+      "en": "Ignis · Pyre Spirit",
+      "ja": "イグニス · 焔の精霊",
+      "tw": "伊格尼斯 · 烈焰精靈"
     },
     "short": {
-      "ko": "불꽃 정령",
-      "en": "Flame Spirit",
-      "ja": "炎の精霊",
-      "tw": "火焰精靈"
+      "ko": "이그니스",
+      "en": "Ignis",
+      "ja": "イグニス",
+      "tw": "伊格尼斯"
     },
     "bio": {
       "ko": "이글거리는 불꽃에서 태어난 정령. 붉은 불길을 휘둘러 전장을 단숨에 후끈 달군다.",
@@ -1300,6 +1474,12 @@
         "火焰啊，燒得更旺些！",
         "越是寒冷的夜，火就越顯溫暖。"
       ]
+    },
+    "epithet": {
+      "ko": "불의 정령",
+      "en": "Pyre Spirit",
+      "ja": "焔の精霊",
+      "tw": "烈焰精靈"
     }
   },
   {
@@ -1319,16 +1499,16 @@
     "cardArt": "assets/heroes/sd/char_31.webp",
     "sdSprite": "assets/heroes/sd/char_31.webp",
     "names": {
-      "ko": "물방울 정령",
-      "en": "Water Drop Spirit",
-      "ja": "雫の精霊",
-      "tw": "水珠精靈"
+      "ko": "리나 · 이슬 정령",
+      "en": "Rina · Dewdrop Spirit",
+      "ja": "リナ · 露の精霊",
+      "tw": "莉娜 · 露珠精靈"
     },
     "short": {
-      "ko": "물방울 정령",
-      "en": "Water Drop Spirit",
-      "ja": "雫の精霊",
-      "tw": "水珠精靈"
+      "ko": "리나",
+      "en": "Rina",
+      "ja": "リナ",
+      "tw": "莉娜"
     },
     "bio": {
       "ko": "맑은 물방울에서 태어난 정령. 보드라운 물의 장막으로 아군의 상처를 감싼다.",
@@ -1353,6 +1533,12 @@
         "一滴水珠也能成為大江。",
         "咕嘟咕嘟…很舒服的聲音吧？"
       ]
+    },
+    "epithet": {
+      "ko": "이슬 정령",
+      "en": "Dewdrop Spirit",
+      "ja": "露の精霊",
+      "tw": "露珠精靈"
     }
   },
   {
@@ -1372,22 +1558,28 @@
     "cardArt": "assets/heroes/sd/char_32.webp",
     "sdSprite": "assets/heroes/sd/char_32.webp",
     "names": {
-      "ko": "대장장이 소년",
-      "en": "Blacksmith Boy",
-      "ja": "鍛冶屋の少年",
-      "tw": "鐵匠少年"
+      "ko": "핀 · 불꽃 대장장이",
+      "en": "Finn · Spark Smith",
+      "ja": "フィン · 炎の鍛冶師",
+      "tw": "芬恩 · 火花鐵匠"
     },
     "short": {
-      "ko": "대장장이 소년",
-      "en": "Blacksmith Boy",
-      "ja": "鍛冶屋の少年",
-      "tw": "鐵匠少年"
+      "ko": "핀",
+      "en": "Finn",
+      "ja": "フィン",
+      "tw": "芬恩"
     },
     "bio": {
-      "ko": "작은 대장간의 대장장이 소년. 벼려 낸 망치를 들고 불티처럼 빠르게 달려든다.",
-      "en": "A blacksmith boy from a small forge. Hammer in hand, he charges in swift as a flying spark.",
-      "ja": "小さな鍛冶屋の少年。打ち鍛えた槌を手に、火の粉のように素早く駆け込む。",
-      "tw": "小鐵匠鋪裡的鐵匠少年，手握鍛打過的鐵鎚，如火星般迅捷衝上前。"
+      "ko": "작은 대장간의 불꽃 대장장이 핀. 벼려 낸 망치를 들고 불티처럼 빠르게 달려든다.",
+      "en": "Finn, a spark smith from a small forge. Hammer in hand, he charges in swift as a flying spark.",
+      "ja": "小さな鍛冶屋の炎の鍛冶師フィン。打ち鍛えた槌を手に、火の粉のように素早く駆け込む。",
+      "tw": "小鐵匠鋪裡的火花鐵匠芬恩，手握鍛打過的鐵鎚，如火星般迅捷衝上前。"
+    },
+    "epithet": {
+      "ko": "불꽃 대장장이",
+      "en": "Spark Smith",
+      "ja": "炎の鍛冶師",
+      "tw": "火花鐵匠"
     }
   },
   {
@@ -1407,16 +1599,16 @@
     "cardArt": "assets/heroes/sd/char_33.webp",
     "sdSprite": "assets/heroes/sd/char_33.webp",
     "names": {
-      "ko": "약초꾼 소녀",
-      "en": "Herbalist Girl",
-      "ja": "薬草採りの少女",
-      "tw": "藥草少女"
+      "ko": "클로버 · 약초 소녀",
+      "en": "Clover · Herb Gatherer",
+      "ja": "クローバー · 薬草の少女",
+      "tw": "克蘿薇 · 藥草採集者"
     },
     "short": {
-      "ko": "약초꾼 소녀",
-      "en": "Herbalist Girl",
-      "ja": "薬草採りの少女",
-      "tw": "藥草少女"
+      "ko": "클로버",
+      "en": "Clover",
+      "ja": "クローバー",
+      "tw": "克蘿薇"
     },
     "bio": {
       "ko": "산과 들의 약초를 꿰고 있는 소녀. 직접 달인 약초로 아군의 상처를 말끔히 낫게 한다.",
@@ -1441,6 +1633,12 @@
         "這種藥草對傷口很有效。",
         "上山的話還有更好的藥草。"
       ]
+    },
+    "epithet": {
+      "ko": "약초 소녀",
+      "en": "Herb Gatherer",
+      "ja": "薬草の少女",
+      "tw": "藥草採集者"
     }
   },
   {
@@ -1460,22 +1658,28 @@
     "cardArt": "assets/heroes/sd/char_34.webp",
     "sdSprite": "assets/heroes/sd/char_34.webp",
     "names": {
-      "ko": "어부 청년",
-      "en": "Fisherman Youth",
-      "ja": "漁師の青年",
-      "tw": "漁夫青年"
+      "ko": "노아 · 바다 어부",
+      "en": "Noah · Sea Angler",
+      "ja": "ノア · 海の漁師",
+      "tw": "諾亞 · 大海漁夫"
     },
     "short": {
-      "ko": "어부 청년",
-      "en": "Fisherman Youth",
-      "ja": "漁師の青年",
-      "tw": "漁夫青年"
+      "ko": "노아",
+      "en": "Noah",
+      "ja": "ノア",
+      "tw": "諾亞"
     },
     "bio": {
-      "ko": "큰 물고기와 맞서며 자란 어부 청년. 물고기 창으로 파도처럼 밀려드는 적을 낚아챈다.",
-      "en": "A fisherman youth raised wrestling giant fish. His fish spear hooks enemies the way waves sweep the shore.",
-      "ja": "大物の魚と向き合って育った漁師の青年。魚槍で波のように押し寄せる敵を捉える。",
-      "tw": "與大魚搏鬥長大的漁夫青年，以魚叉如浪潮般捕捉敵人。"
+      "ko": "큰 물고기와 맞서며 자란 바다 어부 노아. 물고기 창으로 파도처럼 밀려드는 적을 낚아챈다.",
+      "en": "Noah, a sea angler raised wrestling giant fish. His fish spear hooks enemies the way waves sweep the shore.",
+      "ja": "大物の魚と向き合って育った海の漁師ノア。魚槍で波のように押し寄せる敵を捉える。",
+      "tw": "與大魚搏鬥長大的大海漁夫諾亞，以魚叉如浪潮般捕捉敵人。"
+    },
+    "epithet": {
+      "ko": "바다 어부",
+      "en": "Sea Angler",
+      "ja": "海の漁師",
+      "tw": "大海漁夫"
     }
   },
   {
@@ -1495,22 +1699,28 @@
     "cardArt": "assets/heroes/sd/char_35.webp",
     "sdSprite": "assets/heroes/sd/char_35.webp",
     "names": {
-      "ko": "목수 노인",
-      "en": "Old Carpenter",
-      "ja": "大工の老人",
-      "tw": "木匠老人"
+      "ko": "아서 · 명장 목수",
+      "en": "Arthur · Master Carpenter",
+      "ja": "アーサー · 名匠大工",
+      "tw": "亞瑟 · 名匠木工"
     },
     "short": {
-      "ko": "목수 노인",
-      "en": "Old Carpenter",
-      "ja": "大工の老人",
-      "tw": "木匠老人"
+      "ko": "아서",
+      "en": "Arthur",
+      "ja": "アーサー",
+      "tw": "亞瑟"
     },
     "bio": {
-      "ko": "평생 톱과 대패를 벗 삼은 목수 노인. 능숙한 손놀림으로 아군의 무기와 갑옷을 손봐 준다.",
-      "en": "An old carpenter who has spent a lifetime with saw and plane. His deft hands patch up his allies' gear mid-battle.",
-      "ja": "一生を鋸と鉋とともに過ごした大工の老人。巧みな手さばきで仲間の武具を直す。",
-      "tw": "一生與鋸子、刨刀為伴的木匠老人，以靈巧雙手為同伴修整武器與防具。"
+      "ko": "평생 톱과 대패를 벗 삼은 명장 목수 아서. 능숙한 손놀림으로 아군의 무기와 갑옷을 손봐 준다.",
+      "en": "Arthur, a master carpenter who has spent a lifetime with saw and plane. His deft hands patch up his allies' gear mid-battle.",
+      "ja": "一生を鋸と鉋とともに過ごした名匠大工アーサー。巧みな手さばきで仲間の武具を直す。",
+      "tw": "一生與鋸子、刨刀為伴的名匠木工亞瑟，以靈巧雙手為同伴修整武器與防具。"
+    },
+    "epithet": {
+      "ko": "명장 목수",
+      "en": "Master Carpenter",
+      "ja": "名匠大工",
+      "tw": "名匠木工"
     }
   },
   {
@@ -1530,22 +1740,28 @@
     "cardArt": "assets/heroes/sd/char_36.webp",
     "sdSprite": "assets/heroes/sd/char_36.webp",
     "names": {
-      "ko": "행상인",
-      "en": "Peddler",
-      "ja": "行商人",
-      "tw": "行商"
+      "ko": "마르코 · 유랑 장사꾼",
+      "en": "Marco · Wandering Trader",
+      "ja": "マルコ · 旅の商人",
+      "tw": "馬可 · 旅商"
     },
     "short": {
-      "ko": "행상인",
-      "en": "Peddler",
-      "ja": "行商人",
-      "tw": "行商"
+      "ko": "마르코",
+      "en": "Marco",
+      "ja": "マルコ",
+      "tw": "馬可"
     },
     "bio": {
-      "ko": "온 마을을 돌며 물건을 파는 행상인. 지도와 물건을 나눠 주며 길을 안내한다.",
-      "en": "A peddler who roams every village. He shares out maps and wares and shows his allies the way.",
-      "ja": "あちこちの村を巡る行商人。地図と品物を分け与え、道を案内する。",
-      "tw": "走遍各村的行商，分送地圖與貨品，為同伴指路。"
+      "ko": "온 마을을 돌며 물건을 파는 유랑 장사꾼 마르코. 지도와 물건을 나눠 주며 길을 안내한다.",
+      "en": "Marco, a wandering trader who roams every village. He shares out maps and wares and shows his allies the way.",
+      "ja": "あちこちの村を巡る旅の商人マルコ。地図と品物を分け与え、道を案内する。",
+      "tw": "走遍各村的旅商馬可，分送地圖與貨品，為同伴指路。"
+    },
+    "epithet": {
+      "ko": "유랑 장사꾼",
+      "en": "Wandering Trader",
+      "ja": "旅の商人",
+      "tw": "旅商"
     }
   },
   {
@@ -1565,22 +1781,22 @@
     "cardArt": "assets/heroes/sd/char_37.webp",
     "sdSprite": "assets/heroes/sd/char_37.webp",
     "names": {
-      "ko": "슬라임",
-      "en": "Slime",
-      "ja": "スライム",
-      "tw": "史萊姆"
+      "ko": "젤리 · 말랑 정령",
+      "en": "Jelli · Jiggly Spirit",
+      "ja": "ジェリ · ぷるぷる精霊",
+      "tw": "潔莉 · 軟Q精靈"
     },
     "short": {
-      "ko": "슬라임",
-      "en": "Slime",
-      "ja": "スライム",
-      "tw": "史萊姆"
+      "ko": "젤리",
+      "en": "Jelli",
+      "ja": "ジェリ",
+      "tw": "潔莉"
     },
     "bio": {
-      "ko": "말랑말랑한 물의 슬라임. 차가운 몸으로 공격을 미끄러뜨려 그냥 웃고 만다.",
-      "en": "A bouncy water slime. Blows slide right off his chilly body, and he just beams with a happy grin.",
-      "ja": "ぷるぷるの水のスライム。冷たい体で攻撃を滑らせ、にこにこ笑って受け流す。",
-      "tw": "彈嫩的水屬性史萊姆，攻擊打在身上就像滑開一樣，只顧開心地笑。"
+      "ko": "말랑말랑한 물의 정령 젤리. 차가운 몸으로 공격을 미끄러뜨려 그냥 웃고 만다.",
+      "en": "Jelli, a bouncy water spirit. Blows slide right off his chilly body, and he just beams with a happy grin.",
+      "ja": "ぷるぷるの水の精霊ジェリ。冷たい体で攻撃を滑らせ、にこにこ笑って受け流す。",
+      "tw": "彈嫩的水屬性精靈潔莉，攻擊打在身上就像滑開一樣，只顧開心地笑。"
     },
     "lines": {
       "ko": [
@@ -1599,6 +1815,12 @@
         "軟綿綿…哪裡都能流過去。",
         "被打了也不會難過！"
       ]
+    },
+    "epithet": {
+      "ko": "말랑 정령",
+      "en": "Jiggly Spirit",
+      "ja": "ぷるぷる精霊",
+      "tw": "軟Q精靈"
     }
   },
   {
@@ -1618,22 +1840,28 @@
     "cardArt": "assets/heroes/sd/char_38.webp",
     "sdSprite": "assets/heroes/sd/char_38.webp",
     "names": {
-      "ko": "고블린",
-      "en": "Goblin",
-      "ja": "ゴブリン",
-      "tw": "哥布林"
+      "ko": "그릭 · 동굴 도깨비",
+      "en": "Grik · Cave Imp",
+      "ja": "グリク · 洞窟の妖",
+      "tw": "格里克 · 洞穴小妖"
     },
     "short": {
-      "ko": "고블린",
-      "en": "Goblin",
-      "ja": "ゴブリン",
-      "tw": "哥布林"
+      "ko": "그릭",
+      "en": "Grik",
+      "ja": "グリク",
+      "tw": "格里克"
     },
     "bio": {
-      "ko": "투박한 돌망치를 든 고블린. 탐욕스럽지만 힘 하나는 제법인 전투꾼이다.",
-      "en": "A goblin hefting a crude stone hammer. Greedy, sure, but a brawler with surprising strength.",
-      "ja": "ぶっきらぼうな石槌を構えるゴブリン。欲深いが、力だけはなかなかの戦士だ。",
-      "tw": "扛著粗糙石鎚的哥布林，雖貪心，力氣倒是不容小覷。"
+      "ko": "투박한 돌망치를 든 동굴 도깨비 그릭. 탐욕스럽지만 힘 하나는 제법인 전투꾼이다.",
+      "en": "Grik, a cave imp hefting a crude stone hammer. Greedy, sure, but a brawler with surprising strength.",
+      "ja": "ぶっきらぼうな石槌を構える洞窟の妖グリク。欲深いが、力だけはなかなかの戦士だ。",
+      "tw": "扛著粗糙石鎚的洞穴小妖格里克，雖貪心，力氣倒是不容小覷。"
+    },
+    "epithet": {
+      "ko": "동굴 도깨비",
+      "en": "Cave Imp",
+      "ja": "洞窟の妖",
+      "tw": "洞穴小妖"
     }
   },
   {
@@ -1653,22 +1881,28 @@
     "cardArt": "assets/heroes/sd/char_39.webp",
     "sdSprite": "assets/heroes/sd/char_39.webp",
     "names": {
-      "ko": "해골 병사",
-      "en": "Skeleton Soldier",
-      "ja": "骸骨の兵士",
-      "tw": "骷髏士兵"
+      "ko": "모르트 · 뼈의 병사",
+      "en": "Mort · Bone Knight",
+      "ja": "モルト · 骸の騎士",
+      "tw": "莫特 · 骸骨騎士"
     },
     "short": {
-      "ko": "해골 병사",
-      "en": "Skeleton Soldier",
-      "ja": "骸骨の兵士",
-      "tw": "骷髏士兵"
+      "ko": "모르트",
+      "en": "Mort",
+      "ja": "モルト",
+      "tw": "莫特"
     },
     "bio": {
-      "ko": "명령을 기다리는 해골 병사. 뼈만 남았어도 검을 놓지 않고 묵묵히 싸운다.",
-      "en": "A skeleton soldier awaiting orders. Though only bones remain, he never drops his sword and fights on in silence.",
-      "ja": "命令を待つ骸骨の兵士。骨だけになっても剣を離さず、黙々と戦う。",
-      "tw": "靜候命令的骷髏士兵，即使只剩白骨也不放下劍，默默戰鬥。"
+      "ko": "명령을 기다리는 뼈의 병사 모르트. 뼈만 남았어도 검을 놓지 않고 묵묵히 싸운다.",
+      "en": "Mort, a bone knight awaiting orders. Though only bones remain, he never drops his sword and fights on in silence.",
+      "ja": "命令を待つ骸の騎士モルト。骨だけになっても剣を離さず、黙々と戦う。",
+      "tw": "靜候命令的骸骨騎士莫特，即使只剩白骨也不放下劍，默默戰鬥。"
+    },
+    "epithet": {
+      "ko": "뼈의 병사",
+      "en": "Bone Knight",
+      "ja": "骸の騎士",
+      "tw": "骸骨騎士"
     }
   },
   {
@@ -1688,22 +1922,28 @@
     "cardArt": "assets/heroes/sd/char_40.webp",
     "sdSprite": "assets/heroes/sd/char_40.webp",
     "names": {
-      "ko": "박쥐",
-      "en": "Bat",
-      "ja": "蝙蝠",
-      "tw": "蝙蝠"
+      "ko": "베스 · 밤의 날개",
+      "en": "Vess · Night Wing",
+      "ja": "ヴェス · 夜の翼",
+      "tw": "薇絲 · 夜翼妖"
     },
     "short": {
-      "ko": "박쥐",
-      "en": "Bat",
-      "ja": "蝙蝠",
-      "tw": "蝙蝠"
+      "ko": "베스",
+      "en": "Vess",
+      "ja": "ヴェス",
+      "tw": "薇絲"
     },
     "bio": {
-      "ko": "동굴 속을 노니는 보랏빛 박쥐. 초음파로 사각지대를 읽으며 날카롭게 내려꽂는다.",
-      "en": "A violet bat that darts through caves. It reads blind spots by echolocation and dives in with sharp fangs.",
-      "ja": "洞窟を飛び回る紫の蝙蝠。超音波で死角を読み、鋭く急降下する。",
-      "tw": "在洞窟中穿梭的紫色蝙蝠，以超音波掌握死角，銳利俯衝而下。"
+      "ko": "동굴 속을 노니는 보랏빛 밤의 날개 베스. 초음파로 사각지대를 읽으며 날카롭게 내려꽂는다.",
+      "en": "Vess, a violet night wing that darts through caves. She reads blind spots by echolocation and dives in with sharp fangs.",
+      "ja": "洞窟を飛び回る紫の夜の翼ヴェス。超音波で死角を読み、鋭く急降下する。",
+      "tw": "在洞窟中穿梭的紫色夜翼妖薇絲，以超音波掌握死角，銳利俯衝而下。"
+    },
+    "epithet": {
+      "ko": "밤의 날개",
+      "en": "Night Wing",
+      "ja": "夜の翼",
+      "tw": "夜翼妖"
     }
   },
   {
@@ -1723,22 +1963,28 @@
     "cardArt": "assets/heroes/sd/char_41.webp",
     "sdSprite": "assets/heroes/sd/char_41.webp",
     "names": {
-      "ko": "거미",
-      "en": "Spider",
-      "ja": "蜘蛛",
-      "tw": "蜘蛛"
+      "ko": "실크 · 실타래 요괴",
+      "en": "Silk · Silk Weaver",
+      "ja": "シルク · 糸紡ぎの妖",
+      "tw": "希爾克 · 織絲妖"
     },
     "short": {
-      "ko": "거미",
-      "en": "Spider",
-      "ja": "蜘蛛",
-      "tw": "蜘蛛"
+      "ko": "실크",
+      "en": "Silk",
+      "ja": "シルク",
+      "tw": "希爾克"
     },
     "bio": {
-      "ko": "여덟 다리를 능숙하게 놀리는 거미. 끈적한 거미줄로 적을 묶고 틈을 노린다.",
-      "en": "A spider that works all eight legs with ease. Sticky threads bind her prey before she strikes the opening.",
-      "ja": "八本足を器用に動かす蜘蛛。粘つく糸で敵を縛り、隙を突く。",
-      "tw": "靈活運用八足的蜘蛛，以黏絲纏住敵人再伺機出手。"
+      "ko": "여덟 다리를 능숙하게 놀리는 실타래 요괴 실크. 끈적한 실로 적을 묶고 틈을 노린다.",
+      "en": "Silk, a silk weaver who works all eight legs with ease. Sticky threads bind her prey before she strikes the opening.",
+      "ja": "八本足を器用に動かす糸紡ぎの妖シルク。粘つく糸で敵を縛り、隙を突く。",
+      "tw": "靈活運用八足的織絲妖希爾克，以黏絲纏住敵人再伺機出手。"
+    },
+    "epithet": {
+      "ko": "실타래 요괴",
+      "en": "Silk Weaver",
+      "ja": "糸紡ぎの妖",
+      "tw": "織絲妖"
     }
   },
   {
@@ -1758,22 +2004,28 @@
     "cardArt": "assets/heroes/sd/char_42.webp",
     "sdSprite": "assets/heroes/sd/char_42.webp",
     "names": {
-      "ko": "눈알 요괴",
-      "en": "Eyeball Yokai",
-      "ja": "目玉お化け",
-      "tw": "眼球妖怪"
+      "ko": "오큘 · 천리안 요괴",
+      "en": "Ocul · All-Seeing Orb",
+      "ja": "オキュル · 千里眼の妖",
+      "tw": "歐克爾 · 千里眼妖"
     },
     "short": {
-      "ko": "눈알 요괴",
-      "en": "Eyeball Yokai",
-      "ja": "目玉お化け",
-      "tw": "眼球妖怪"
+      "ko": "오큘",
+      "en": "Ocul",
+      "ja": "オキュル",
+      "tw": "歐克爾"
     },
     "bio": {
-      "ko": "빙글빙글 도는 눈알 요괴. 상대를 뚫어지게 바라보며 기를 빼앗는다.",
-      "en": "An eyeball yokai that rolls about wildly. Staring unblinking, it drains the spirit right out of its foes.",
-      "ja": "くるくる回る目玉お化け。じっと見つめて相手の気力を吸い取る。",
-      "tw": "滴溜溜轉的眼球妖怪，目不轉睛地盯著人，吸走對方的氣力。"
+      "ko": "빙글빙글 도는 천리안 요괴 오큘. 상대를 뚫어지게 바라보며 기를 빼앗는다.",
+      "en": "Ocul, an all-seeing orb that rolls about wildly. Staring unblinking, it drains the spirit right out of its foes.",
+      "ja": "くるくる回る千里眼の妖オキュル。じっと見つめて相手の気力を吸い取る。",
+      "tw": "滴溜溜轉的千里眼妖歐克爾，目不轉睛地盯著人，吸走對方的氣力。"
+    },
+    "epithet": {
+      "ko": "천리안 요괴",
+      "en": "All-Seeing Orb",
+      "ja": "千里眼の妖",
+      "tw": "千里眼妖"
     }
   },
   {
@@ -1793,22 +2045,28 @@
     "cardArt": "assets/heroes/sd/char_43.webp",
     "sdSprite": "assets/heroes/sd/char_43.webp",
     "names": {
-      "ko": "벽 요괴",
-      "en": "Wall Yokai",
-      "ja": "壁お化け",
-      "tw": "牆壁妖怪"
+      "ko": "브릭 · 성벽 수호자",
+      "en": "Brick · Wall Warden",
+      "ja": "ブリック · 壁の番人",
+      "tw": "布里克 · 城牆守衛"
     },
     "short": {
-      "ko": "벽 요괴",
-      "en": "Wall Yokai",
-      "ja": "壁お化け",
-      "tw": "牆壁妖怪"
+      "ko": "브릭",
+      "en": "Brick",
+      "ja": "ブリック",
+      "tw": "布里克"
     },
     "bio": {
-      "ko": "오래된 벽에서 깨어난 벽 요괴. 묵직한 벽면으로 적의 길을 막아 세운다.",
-      "en": "A wall yokai awakened from an old plaster wall. Its heavy frame stands firm and blocks the enemy's path.",
-      "ja": "古い壁から目覚めた壁お化け。重い壁面で敵の行く手を遮る。",
-      "tw": "從古老牆壁甦醒的牆壁妖怪，以厚重牆面擋住敵人去路。"
+      "ko": "오래된 벽에서 깨어난 성벽 수호자 브릭. 묵직한 벽면으로 적의 길을 막아 세운다.",
+      "en": "Brick, a wall warden awakened from an old plaster wall. Its heavy frame stands firm and blocks the enemy's path.",
+      "ja": "古い壁から目覚めた壁の番人ブリック。重い壁面で敵の行く手を遮る。",
+      "tw": "從古老牆壁甦醒的城牆守衛布里克，以厚重牆面擋住敵人去路。"
+    },
+    "epithet": {
+      "ko": "성벽 수호자",
+      "en": "Wall Warden",
+      "ja": "壁の番人",
+      "tw": "城牆守衛"
     }
   },
   {
@@ -1828,22 +2086,28 @@
     "cardArt": "assets/heroes/sd/char_44.webp",
     "sdSprite": "assets/heroes/sd/char_44.webp",
     "names": {
-      "ko": "짚신 요괴",
-      "en": "Straw Sandal Yokai",
-      "ja": "草鞋お化け",
-      "tw": "草鞋妖怪"
+      "ko": "타비 · 길 위의 짚신",
+      "en": "Tabi · Roadside Sandal",
+      "ja": "タビ · 道の草鞋",
+      "tw": "塔比 · 路邊草鞋"
     },
     "short": {
-      "ko": "짚신 요괴",
-      "en": "Straw Sandal Yokai",
-      "ja": "草鞋お化け",
-      "tw": "草鞋妖怪"
+      "ko": "타비",
+      "en": "Tabi",
+      "ja": "タビ",
+      "tw": "塔比"
     },
     "bio": {
-      "ko": "신발 한 짝이 깨어난 짚신 요괴. 날쌔게 달려가 필요한 곳에 쏙 나타난다.",
-      "en": "A straw sandal yokai come to life. It dashes about so fast it pops up wherever it is needed most.",
-      "ja": "片方の草鞋が目覚めた草鞋お化け。素早く駆け回り、必要な場所にひょっこり現れる。",
-      "tw": "由一隻草鞋甦醒而成的草鞋妖怪，跑得飛快，總在需要的地方冒出來。"
+      "ko": "신발 한 짝이 깨어난 길 위의 짚신 타비. 날쌔게 달려가 필요한 곳에 쏙 나타난다.",
+      "en": "Tabi, a roadside sandal come to life. It dashes about so fast it pops up wherever it is needed most.",
+      "ja": "片方の草鞋が目覚めた道の草鞋タビ。素早く駆け回り、必要な場所にひょっこり現れる。",
+      "tw": "由一隻草鞋甦醒而成的路邊草鞋塔比，跑得飛快，總在需要的地方冒出來。"
+    },
+    "epithet": {
+      "ko": "길 위의 짚신",
+      "en": "Roadside Sandal",
+      "ja": "道の草鞋",
+      "tw": "路邊草鞋"
     }
   },
   {
@@ -1863,22 +2127,28 @@
     "cardArt": "assets/heroes/sd/char_45.webp",
     "sdSprite": "assets/heroes/sd/char_45.webp",
     "names": {
-      "ko": "거울 요괴",
-      "en": "Mirror Yokai",
-      "ja": "鏡お化け",
-      "tw": "鏡子妖怪"
+      "ko": "미라 · 비추는 거울",
+      "en": "Mira · Mirror Spirit",
+      "ja": "ミラ · 映し鏡の精",
+      "tw": "米拉 · 鏡影精靈"
     },
     "short": {
-      "ko": "거울 요괴",
-      "en": "Mirror Yokai",
-      "ja": "鏡お化け",
-      "tw": "鏡子妖怪"
+      "ko": "미라",
+      "en": "Mira",
+      "ja": "ミラ",
+      "tw": "米拉"
     },
     "bio": {
-      "ko": "보는 이를 비추는 거울 요괴. 상대의 모습을 거울 속에 비춰 혼란을 일으킨다.",
-      "en": "A mirror yokai who reflects whoever gazes into it. Catching a foe's image in her glass leaves them dazed.",
-      "ja": "見る者を映す鏡お化け。相手の姿を鏡に映し、戸惑わせる。",
-      "tw": "映照觀看者的鏡子妖怪，將對方身影映入鏡中使其困惑。"
+      "ko": "보는 이를 비추는 거울 정령 미라. 상대의 모습을 거울 속에 비춰 혼란을 일으킨다.",
+      "en": "Mira, a mirror spirit who reflects whoever gazes into her. Catching a foe's image in her glass leaves them dazed.",
+      "ja": "見る者を映す映し鏡の精ミラ。相手の姿を鏡に映し、戸惑わせる。",
+      "tw": "映照觀看者的鏡影精靈米拉，將對方身影映入鏡中使其困惑。"
+    },
+    "epithet": {
+      "ko": "비추는 거울",
+      "en": "Mirror Spirit",
+      "ja": "映し鏡の精",
+      "tw": "鏡影精靈"
     }
   },
   {
@@ -1898,22 +2168,28 @@
     "cardArt": "assets/heroes/sd/char_46.webp",
     "sdSprite": "assets/heroes/sd/char_46.webp",
     "names": {
-      "ko": "북 요괴",
-      "en": "Drum Yokai",
-      "ja": "太鼓お化け",
-      "tw": "鼓妖怪"
+      "ko": "타이코 · 울리는 북",
+      "en": "Taiko · Thunder Drum",
+      "ja": "タイコ · 鳴り響く太鼓",
+      "tw": "泰可 · 雷鳴之鼓"
     },
     "short": {
-      "ko": "북 요괴",
-      "en": "Drum Yokai",
-      "ja": "太鼓お化け",
-      "tw": "鼓妖怪"
+      "ko": "타이코",
+      "en": "Taiko",
+      "ja": "タイコ",
+      "tw": "泰可"
     },
     "bio": {
-      "ko": "둥둥 울리는 북 요괴. 힘찬 북소리로 아군의 사기를 한껏 끌어올린다.",
-      "en": "A drum yokai that booms with every beat. Its thunderous rhythm lifts his allies' fighting spirit sky-high.",
-      "ja": "どんどん響く太鼓お化け。力強い太鼓の音で仲間の士気を大いに高める。",
-      "tw": "咚咚作響的鼓妖怪，以有力的鼓聲大大提振同伴士氣。"
+      "ko": "둥둥 울리는 북 정령 타이코. 힘찬 북소리로 아군의 사기를 한껏 끌어올린다.",
+      "en": "Taiko, a thunder drum that booms with every beat. Its thunderous rhythm lifts his allies' fighting spirit sky-high.",
+      "ja": "どんどん響く太鼓の精タイコ。力強い太鼓の音で仲間の士気を大いに高める。",
+      "tw": "咚咚作響的雷鳴之鼓泰可，以有力的鼓聲大大提振同伴士氣。"
+    },
+    "epithet": {
+      "ko": "울리는 북",
+      "en": "Thunder Drum",
+      "ja": "鳴り響く太鼓",
+      "tw": "雷鳴之鼓"
     }
   },
   {
@@ -1933,22 +2209,22 @@
     "cardArt": "assets/heroes/sd/char_47.webp",
     "sdSprite": "assets/heroes/sd/char_47.webp",
     "names": {
-      "ko": "곰 전사",
-      "en": "Bear Warrior",
-      "ja": "熊の戦士",
-      "tw": "熊戰士"
+      "ko": "비욘 · 강골 곰",
+      "en": "Bjorn · Might Bear",
+      "ja": "ビョルン · 剛力の熊",
+      "tw": "比約恩 · 巨力熊武者"
     },
     "short": {
-      "ko": "곰 전사",
-      "en": "Bear Warrior",
-      "ja": "熊の戦士",
-      "tw": "熊戰士"
+      "ko": "비욘",
+      "en": "Bjorn",
+      "ja": "ビョルン",
+      "tw": "比約恩"
     },
     "bio": {
-      "ko": "묵직한 곰 전사. 커다란 몸집으로 앞장서서 아군을 가리고 묵직하게 내려친다.",
-      "en": "A hefty bear warrior. His massive frame takes the front line, shielding his allies and crashing down hard.",
-      "ja": "どっしり構えた熊の戦士。大きな体で先頭に立ち仲間をかばい、重く叩きつける。",
-      "tw": "壯碩的熊戰士，以龐大身軀站在最前線掩護同伴，重重一擊。"
+      "ko": "묵직한 강골 곰 비욘. 커다란 몸집으로 앞장서서 아군을 가리고 묵직하게 내려친다.",
+      "en": "Bjorn, a might bear. His massive frame takes the front line, shielding his allies and crashing down hard.",
+      "ja": "どっしり構えた剛力の熊ビョルン。大きな体で先頭に立ち仲間をかばい、重く叩きつける。",
+      "tw": "壯碩的巨力熊武者比約恩，以龐大身軀站在最前線掩護同伴，重重一擊。"
     },
     "lines": {
       "ko": [
@@ -1967,6 +2243,12 @@
         "躲在我身後，我來擋住他們。",
         "再大的力氣也有用武之地。"
       ]
+    },
+    "epithet": {
+      "ko": "강골 곰",
+      "en": "Might Bear",
+      "ja": "剛力の熊",
+      "tw": "巨力熊武者"
     }
   },
   {
@@ -1986,22 +2268,28 @@
     "cardArt": "assets/heroes/sd/char_48.webp",
     "sdSprite": "assets/heroes/sd/char_48.webp",
     "names": {
-      "ko": "늑대 사냥꾼",
-      "en": "Wolf Hunter",
-      "ja": "狼の狩人",
-      "tw": "狼獵人"
+      "ko": "울프 · 달빛 사냥꾼",
+      "en": "Ulf · Moonlit Hunter",
+      "ja": "ウルフ · 月影の狩人",
+      "tw": "烏爾夫 · 月影獵人"
     },
     "short": {
-      "ko": "늑대 사냥꾼",
-      "en": "Wolf Hunter",
-      "ja": "狼の狩人",
-      "tw": "狼獵人"
+      "ko": "울프",
+      "en": "Ulf",
+      "ja": "ウルフ",
+      "tw": "烏爾夫"
     },
     "bio": {
       "ko": "달빛 아래 늑대와 함께 달리는 사냥꾼. 바람을 가로지르는 화살로 멀리서 적을 노린다.",
       "en": "A hunter who runs with wolves under the moonlight. His wind-splitting arrows strike from far away.",
       "ja": "月明かりの下、狼と駆ける狩人。風を切る矢で遠くから敵を狙う。",
       "tw": "在月光下與狼同奔的獵人，以破風之箭自遠處狙擊敵人。"
+    },
+    "epithet": {
+      "ko": "달빛 사냥꾼",
+      "en": "Moonlit Hunter",
+      "ja": "月影の狩人",
+      "tw": "月影獵人"
     }
   },
   {
@@ -2021,22 +2309,28 @@
     "cardArt": "assets/heroes/sd/char_49.webp",
     "sdSprite": "assets/heroes/sd/char_49.webp",
     "names": {
-      "ko": "호랑이 무술가",
-      "en": "Tiger Martial Artist",
-      "ja": "虎の武術家",
-      "tw": "老虎武術家"
+      "ko": "라온 · 호랑이 권법가",
+      "en": "Raon · Tiger Fist",
+      "ja": "ラオン · 虎の拳士",
+      "tw": "拉翁 · 虎拳武者"
     },
     "short": {
-      "ko": "호랑이 무술가",
-      "en": "Tiger Martial Artist",
-      "ja": "虎の武術家",
-      "tw": "老虎武術家"
+      "ko": "라온",
+      "en": "Raon",
+      "ja": "ラオン",
+      "tw": "拉翁"
     },
     "bio": {
       "ko": "호랑이의 발톱을 닮은 권법가. 묵직한 주먹과 민첩한 발놀림으로 상대를 몰아붙인다.",
       "en": "A tiger-like martial artist. Heavy fists and nimble footwork press his opponent relentlessly.",
       "ja": "虎の爪を思わせる拳法家。重い拳と素早い足さばきで相手を追い詰める。",
       "tw": "如虎爪般的拳法家，以沉重拳頭和敏捷步法逼退對手。"
+    },
+    "epithet": {
+      "ko": "호랑이 권법가",
+      "en": "Tiger Fist",
+      "ja": "虎の拳士",
+      "tw": "虎拳武者"
     }
   },
   {
@@ -2056,22 +2350,22 @@
     "cardArt": "assets/heroes/sd/char_50.webp",
     "sdSprite": "assets/heroes/sd/char_50.webp",
     "names": {
-      "ko": "판다 승려",
-      "en": "Panda Monk",
-      "ja": "パンダの僧侶",
-      "tw": "熊貓僧人"
+      "ko": "바오 · 대나무 승려",
+      "en": "Bao · Bamboo Monk",
+      "ja": "バオ · 竹の僧侶",
+      "tw": "巴奧 · 竹林僧人"
     },
     "short": {
-      "ko": "판다 승려",
-      "en": "Panda Monk",
-      "ja": "パンダの僧侶",
-      "tw": "熊貓僧人"
+      "ko": "바오",
+      "en": "Bao",
+      "ja": "バオ",
+      "tw": "巴奧"
     },
     "bio": {
-      "ko": "느긋한 판다 승려. 둥글둥글한 미소로 아군의 마음을 편안하게 하고 상처를 어루만진다.",
-      "en": "A laid-back panda monk. His round smile puts allies at ease and soothes their pain.",
-      "ja": "のんびりしたパンダの僧侶。丸い笑顔で仲間の心を和ませ、傷をいたわる。",
-      "tw": "悠閒的熊貓僧人，以圓滾滾的笑容安撫同伴心情、照料傷口。"
+      "ko": "느긋한 대나무 승려 바오. 둥글둥글한 미소로 아군의 마음을 편안하게 하고 상처를 어루만진다.",
+      "en": "Bao, a laid-back bamboo monk. His round smile puts allies at ease and soothes their pain.",
+      "ja": "のんびりした竹の僧侶バオ。丸い笑顔で仲間の心を和ませ、傷をいたわる。",
+      "tw": "悠閒的竹林僧人巴奧，以圓滾滾的笑容安撫同伴心情、照料傷口。"
     },
     "lines": {
       "ko": [
@@ -2090,6 +2384,12 @@
         "慢慢來也沒關係，先喘口氣吧。",
         "要來一杯竹筍茶嗎？"
       ]
+    },
+    "epithet": {
+      "ko": "대나무 승려",
+      "en": "Bamboo Monk",
+      "ja": "竹の僧侶",
+      "tw": "竹林僧人"
     }
   },
   {
@@ -2109,22 +2409,28 @@
     "cardArt": "assets/heroes/sd/char_51.webp",
     "sdSprite": "assets/heroes/sd/char_51.webp",
     "names": {
-      "ko": "코끼리 상인",
-      "en": "Elephant Merchant",
-      "ja": "象の商人",
-      "tw": "大象商人"
+      "ko": "탄고 · 대지의 상단주",
+      "en": "Tango · Caravan Master",
+      "ja": "タンゴ · 隊商の主",
+      "tw": "坦戈 · 商隊首領"
     },
     "short": {
-      "ko": "코끼리 상인",
-      "en": "Elephant Merchant",
-      "ja": "象の商人",
-      "tw": "大象商人"
+      "ko": "탄고",
+      "en": "Tango",
+      "ja": "タンゴ",
+      "tw": "坦戈"
     },
     "bio": {
-      "ko": "큰 등짐을 진 코끼리 상인. 코끼리 특유의 힘과 넉넉한 마음으로 짐을 나눠 든다.",
-      "en": "An elephant merchant hauling a great pack. His mighty trunk and generous heart carry more than his share of the load.",
-      "ja": "大きな荷を背負う象の商人。象の力と広い心で、仲間の荷物まで持ち上げる。",
-      "tw": "背著大行囊的大象商人，以大象的力量與寬厚心胸替同伴分擔負重。"
+      "ko": "큰 등짐을 진 대지의 상단주 탄고. 코끼리 특유의 힘과 넉넉한 마음으로 짐을 나눠 든다.",
+      "en": "Tango, a caravan master hauling a great pack. His mighty trunk and generous heart carry more than his share of the load.",
+      "ja": "大きな荷を背負う隊商の主タンゴ。象の力と広い心で、仲間の荷物まで持ち上げる。",
+      "tw": "背著大行囊的商隊首領坦戈，以大象的力量與寬厚心胸替同伴分擔負重。"
+    },
+    "epithet": {
+      "ko": "대지의 상단주",
+      "en": "Caravan Master",
+      "ja": "隊商の主",
+      "tw": "商隊首領"
     }
   }
 ];

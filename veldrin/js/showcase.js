@@ -25,9 +25,9 @@
   const I18n = global.VeldrinI18n;
 
   /* Approved high-res illustrations (ready today).
-     • char_01 농민 소년 : assets/heroes/illust_01_farmer.webp (720×960 · 3:4)
-     • char_03 떠돌이 검사 / char_04 견습 무녀 / char_05 성인 닌자 /
-       char_18 사슴 무녀 / char_27 벚꽃 정령 : UI 544 UR·SSR 고퀄 일러스트 (900×719) */
+     • char_01 Milo : assets/heroes/illust_01_farmer.webp (720×960 · 3:4)
+     • char_03 Kael / char_04 Aoi / char_05 Raven /
+       char_18 Elara / char_27 Serena : UI 544 UR·SSR art (900×719) */
   const ILUST = {
     char_01: 'assets/heroes/illust_01_farmer.webp',
     char_03: 'assets/heroes/illust_03_wandering_blade.webp',
@@ -236,24 +236,29 @@
     el.innerHTML = parts.join('');
   }
 
-  /* ── stats (deterministic from power · element · stars · level) ── */
+  /* ── stats (deterministic from power · element · stars · level + 9-slot equipment) ── */
   function stats(hero) {
     const p = hero.power || 0;
     const spdMul = { wind: 1.18, fire: 1.05, water: 1.0, light: 0.96, dark: 0.98 }[hero.element] || 1;
+    const gs = (H && typeof H.getHeroStats === 'function') ? H.getHeroStats(hero.id) : null;
+    const hp = gs ? gs.hp : Math.round(p * 2.35);
+    const atk = gs ? gs.atk : Math.round(p * 0.52);
+    const def = gs ? gs.def : Math.round(p * 0.315);
     const rows = [
-      { key: 'rosterStatHp', val: Math.round(p * 2.35), max: 70000 },
-      { key: 'rosterStatAtk', val: Math.round(p * 0.52), max: 15000 },
-      { key: 'rosterStatDef', val: Math.round(p * 0.315), max: 9500 },
-      { key: 'rosterStatSpd', val: Math.round((96 + hero.stars * 5 + hero.level * 0.55) * spdMul), max: 200 }
+      { key: 'rosterStatHp', val: hp, bonus: gs ? gs.hpBonus : 0, max: 70000 },
+      { key: 'rosterStatAtk', val: atk, bonus: gs ? gs.atkBonus : 0, max: 15000 },
+      { key: 'rosterStatDef', val: def, bonus: gs ? gs.defBonus : 0, max: 9500 },
+      { key: 'rosterStatSpd', val: Math.round((96 + hero.stars * 5 + hero.level * 0.55) * spdMul), bonus: 0, max: 200 }
     ];
     return rows.map(function (r) {
-      return { label: t(r.key), val: r.val, pct: Math.max(10, Math.min(100, Math.round(r.val / r.max * 100))) };
+      return { label: t(r.key), val: r.val, bonus: r.bonus, pct: Math.max(10, Math.min(100, Math.round(r.val / r.max * 100))) };
     });
   }
   function statsHtml(hero) {
     return stats(hero).map(function (s) {
+      const bonus = s.bonus > 0 ? '<i class="sstat-b">+' + Number(s.bonus).toLocaleString('en-US') + '</i>' : '';
       return '<div class="sstat"><span class="sstat-k">' + esc(s.label) + '</span>' +
-        '<span class="sstat-v">' + Number(s.val).toLocaleString('en-US') + '</span>' +
+        '<span class="sstat-v">' + Number(s.val).toLocaleString('en-US') + bonus + '</span>' +
         '<i class="sstat-bar" aria-hidden="true"><b style="width:' + s.pct + '%"></b></i></div>';
     }).join('');
   }

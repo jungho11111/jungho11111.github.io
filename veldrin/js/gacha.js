@@ -19,6 +19,8 @@
 
   const STORE_KEY = 'veldrin.gacha.v1';
   const COST = { 1: 200, 10: 1800 };
+  const RELIC_COST = { 1: 1000, 10: 9000 };
+  const RELIC_RATES = { UR: 0.005, SSR: 0.045, SR: 0.20, R: 0.35, N: 0.40 };
   const REFILL = 1800;
   const RATES = { UR: 0.0005, SSR: 0.0195, SR: 0.15, R: 0.35, N: 0.48 };
   const RARITY_ORDER = ['UR', 'SSR', 'SR', 'R', 'N'];
@@ -30,7 +32,8 @@
   const UR_POOL = ['yukihime', 'char_03', 'char_27'];
   const BANNERS = {
     pickup: { key: 'pickup', urPool: UR_POOL, featured: PICKUP_HERO },
-    standard: { key: 'standard', urPool: UR_POOL, featured: null }
+    standard: { key: 'standard', urPool: UR_POOL, featured: null },
+    relic: { key: 'relic', relic: true }
   };
   const EL_ART = {
     fire: 'assets/ui/pack544/el_fire.webp',
@@ -277,10 +280,13 @@
   /* ── painting: gems · pity · banner tabs ──────────────────────── */
   function paintGems() {
     if (!els.gems) return;
-    const gems = H.getResources().gems;
+    const r = H.getResources();
+    const gems = r.gems, gold = r.gold;
     els.gems.textContent = fmtNum(gems);
-    if (els.pull1) els.pull1.classList.toggle('is-short', gems < COST[1]);
-    if (els.pull10) els.pull10.classList.toggle('is-short', gems < COST[10]);
+    if (els.relicGold) els.relicGold.textContent = fmtNum(gold);
+    const relic = active === 'relic';
+    if (els.pull1) els.pull1.classList.toggle('is-short', relic ? gold < RELIC_COST[1] : gems < COST[1]);
+    if (els.pull10) els.pull10.classList.toggle('is-short', relic ? gold < RELIC_COST[10] : gems < COST[10]);
   }
   function paintPity() {
     ['pickup', 'standard'].forEach(function (k) {
@@ -306,8 +312,14 @@
       els.tabStandard.classList.toggle('is-active', on);
       els.tabStandard.setAttribute('aria-selected', on ? 'true' : 'false');
     }
+    if (els.tabGear) {
+      const on = active === 'relic';
+      els.tabGear.classList.toggle('is-active', on);
+      els.tabGear.setAttribute('aria-selected', on ? 'true' : 'false');
+    }
     if (els.showPickup) els.showPickup.classList.toggle('is-active', active === 'pickup');
     if (els.showStandard) els.showStandard.classList.toggle('is-active', active === 'standard');
+    if (els.showRelic) els.showRelic.classList.toggle('is-active', active === 'relic');
   }
   function fitText(el, maxPx, minPx) {
     if (!el || !el.clientWidth) return;
@@ -346,8 +358,15 @@
     }).join('');
   }
   function paintCosts() {
-    if (els.cost1) els.cost1.textContent = fmtNum(COST[1]);
-    if (els.cost10) els.cost10.textContent = fmtNum(COST[10]);
+    const relic = active === 'relic';
+    if (els.cost1) els.cost1.textContent = fmtNum(relic ? RELIC_COST[1] : COST[1]);
+    if (els.cost10) els.cost10.textContent = fmtNum(relic ? RELIC_COST[10] : COST[10]);
+    const ico = relic ? 'assets/ui/pack544/ico_gold.webp' : 'assets/ui/pack544/ico_gem.webp';
+    if (els.costIco1) els.costIco1.src = ico;
+    if (els.costIco10) els.costIco10.src = ico;
+    if (els.bottom) els.bottom.classList.toggle('is-relic', relic);
+    if (els.noteText) els.noteText.textContent = t(relic ? 'gachaRelicNote' : 'gachaNote');
+    if (els.ratesBtn) els.ratesBtn.querySelector('span').textContent = t('gachaRates');
   }
   function paintAll() {
     paintCopyLine();
@@ -441,6 +460,8 @@
     active = key;
     paintBanner();
     paintTitles();
+    paintCosts();
+    paintGems();
   }
 
   /* ── toast shake on short gems ────────────────────────────────── */
@@ -459,7 +480,7 @@
     for (let i = 0; i < results.length; i++) if (RANK[results[i].rarity] > RANK[best]) best = results[i].rarity;
     return best;
   }
-  function bannerName(key) { return t(key === 'standard' ? 'gachaStandard' : 'gachaPickup'); }
+  function bannerName(key) { return t(key === 'relic' ? 'gachaRelic' : (key === 'standard' ? 'gachaStandard' : 'gachaPickup')); }
   function starsHtml(n) {
     const D = 'M12 2.4l2.9 6.2 6.8.8-5 4.6 1.3 6.8L12 17.5 6 20.8l1.3-6.8-5-4.6 6.8-.8z';
     let s = '';
@@ -478,6 +499,7 @@
   function startPull(count) {
     if (!isOpen || seq) return;
     count = (count === 10) ? 10 : 1;
+    if (active === 'relic') { startRelicPull(count); return; }
     const cost = COST[count];
     if (H.getResources().gems < cost) {
       try { Audio.blocked(); } catch (e) { /* ignore */ }
@@ -823,7 +845,99 @@
   }
 
   /* ── 3D flip result grid ──────────────────────────────────────── */
+  /* ── RELIC SUMMON (Gold) — 1회 1,000 / 10회 9,000 ────────────────
+     Relics are drawn by VeldrinEquip.pullRelics() (UR 0.5 / SSR 4.5 /
+     SR 20 / R 35 / N 40, all tradeable) and land straight in Bag 유물. */
+  function startRelicPull(count) {
+    if (!isOpen || seq) return;
+    count = (count === 10) ? 10 : 1;
+    const cost = RELIC_COST[count];
+    const E = global.VeldrinEquip;
+    if (!E || typeof E.pullRelics !== 'function') return;
+    if (H.getResources().gold < cost) {
+      try { Audio.blocked(); } catch (e) { /* ignore */ }
+      buzz(30);
+      toast(t('gachaRelicNoGold'));
+      shakeAction(count);
+      return;
+    }
+    const res = E.pullRelics(count);
+    if (!res.ok) {
+      toast(t('gachaRelicNoGold'));
+      shakeAction(count);
+      return;
+    }
+    paintGems();
+    paintPity();
+    beginRelicSequence(res);
+  }
+  function relicCardHtml(it, i) {
+    const E = global.VeldrinEquip;
+    const nm = E && E.itemName ? E.itemName(it, lang()) : ((it.name && (it.name[lang()] || it.name.en)) || '');
+    return '<div class="grcard grcard-relic" data-rarity="' + it.rarity + '" data-idx="' + i + '" style="--i:' + i + '">' +
+      '<div class="grcard-in">' +
+        '<div class="grcard-back" aria-hidden="true"><span class="grcb-crest"></span></div>' +
+        '<div class="grcard-front">' +
+          '<span class="grc-relic-glow" aria-hidden="true"></span>' +
+          '<img class="grc-relic-art" src="' + esc(it.icon) + '" alt="" draggable="false" decoding="async">' +
+          '<img class="grc-tier" src="assets/ui/pack544/tier_' + it.rarity.toLowerCase() + '.webp" alt="" draggable="false">' +
+          '<span class="grc-relic-tag">' + esc(t('equipTradeable')) + '</span>' +
+          '<span class="grc-relic-stats">' + esc(t('rosterStatAtk')) + ' +' + it.atk + ' · ' + esc(t('rosterStatDef')) + ' +' + it.def + ' · ' + esc(t('rosterStatHp')) + ' +' + it.hp + '</span>' +
+          '<span class="grc-name">' + esc(nm) + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  function showRelicResult() {
+    if (!seq) return;
+    els.beamMeta.hidden = true;
+    els.splash.hidden = true;
+    els.result.hidden = false;
+    els.skip.hidden = true;
+    els.seq.classList.remove('phase-beam', 'phase-splash');
+    els.seq.classList.add('phase-result');
+    els.seq.setAttribute('data-phase', 'result');
+    els.resultSub.textContent = t('gachaResultSub', { banner: t('gachaRelic'), n: seq.count });
+    els.grid.className = 'gres-grid gr-relic-grid' + (seq.count === 1 ? ' is-single' : '');
+    els.grid.innerHTML = seq.results.map(relicCardHtml).join('');
+    els.againLabel.textContent = t(seq.count === 10 ? 'gachaAgain10' : 'gachaAgain1');
+    const cards = els.grid.querySelectorAll('.grcard');
+    const step = seq.count === 1 ? 0 : 80;
+    for (let i = 0; i < cards.length; i++) {
+      (function (card, idx) {
+        addTimer(function () {
+          if (!seq || seq.phase !== 'result') return;
+          card.classList.add('is-flipped');
+          try { if (Audio.cardFlip) Audio.cardFlip(); } catch (e) { /* ignore */ }
+        }, 120 + idx * step);
+      })(cards[i], i);
+    }
+    seq.flipCount = cards.length;
+    try { if (Audio.reveal) Audio.reveal(highestRarity(seq.results)); } catch (e) { /* ignore */ }
+    buzz(seq.count === 10 ? 24 : 18);
+  }
+  function beginRelicSequence(res) {
+    clearTimers();
+    cancelBeam();
+    const highest = highestRarity(res.results);
+    const style = SEQ_STYLE[highest] || SEQ_STYLE.N;
+    seq = {
+      relic: true, res: res, count: res.count, banner: 'relic', results: res.results,
+      phase: 'result', highest: highest, splashes: [], splashIdx: 0, raf: 0, flipCount: 0
+    };
+    els.seq.hidden = false;
+    els.seq.classList.remove('phase-beam', 'phase-splash');
+    els.seq.style.setProperty('--seq-main', style.main);
+    els.seq.style.setProperty('--seq-glow', style.glow);
+    els.seq.style.setProperty('--seq-core', style.core);
+    els.seq.setAttribute('data-rarity', highest);
+    els.seq.setAttribute('data-phase', 'result');
+    els.beamMeta.hidden = true;
+    els.skip.hidden = true;
+    showRelicResult();
+  }
   function resultCardHtml(r, i) {
+    if (r && r.icon && r.name) return relicCardHtml(r, i);
     const hero = H.getHero(r.heroId);
     const art = (H.fullPortraitSrc && H.fullPortraitSrc(r.heroId)) || (hero && hero.cardArtSrc) || '';
     const elArt = EL_ART[hero ? hero.element : 'light'] || EL_ART.light;
@@ -904,8 +1018,10 @@
   function onAgain() {
     if (!seq || seq.phase !== 'result') return;
     const count = seq.count;
+    const relic = !!seq.relic;
     sfxClick();
     endSequence();
+    if (relic) { startRelicPull(count); return; }
     startPull(count);
   }
   function onConfirm() {
@@ -916,6 +1032,10 @@
   }
   function refreshSeqTexts() {
     if (!seq) return;
+    if (seq.relic) {
+      if (seq.phase === 'result') showRelicResult();
+      return;
+    }
     if (seq.phase === 'splash' && seq.activeSplash) {
       const entry = seq.activeSplash;
       els.splashKicker.textContent = bannerName(entry.banner).toUpperCase() + ' · ' + entry.rarity + (entry.pity ? ' · ' + t('gachaHistoryPity') : '');
@@ -940,6 +1060,41 @@
   function paintRates() {
     if (!els.ratesSub) return;
     const banner = active;
+    if (banner === 'relic') {
+      const E = global.VeldrinEquip;
+      els.ratesSub.textContent = t('gachaRelicRatesTitle');
+      els.ratesTotal.textContent = '100.00%';
+      els.ratesList.innerHTML = RARITY_ORDER.map(function (r) {
+        const maxRate = RELIC_RATES.N;
+        const w = Math.max(6, Math.round(Math.sqrt(RELIC_RATES[r] / maxRate) * 100));
+        return '<li class="gr-rate-row" data-rarity="' + r + '">' +
+          '<img class="gr-rate-tier" src="assets/ui/pack544/tier_' + r.toLowerCase() + '.webp" alt="" draggable="false">' +
+          '<span class="gr-rate-name">' + r + '</span>' +
+          '<span class="gr-rate-bar"><i style="width:' + w + '%"></i></span>' +
+          '<b class="gr-rate-pct">' + fmtRatePct(RELIC_RATES[r]) + '</b>' +
+        '</li>';
+      }).join('');
+      els.ratesPity.textContent = t('gachaRelicRatesNote');
+      els.ratesPickupNote.hidden = true;
+      els.ratesPickupNote.textContent = '';
+      let html = '';
+      let count = 0;
+      RARITY_ORDER.forEach(function (r) {
+        const pool = (E && E.RELIC_POOL && E.RELIC_POOL[r]) || [];
+        count += pool.length;
+        html += '<div class="gr-group" data-rarity="' + r + '"><div class="gr-group-head"><span class="gr-group-name">' + r + '</span><span class="gr-group-rate">' + fmtRatePct(RELIC_RATES[r]) + '</span></div>';
+        pool.forEach(function (tpl) {
+          const per = pool.length ? RELIC_RATES[r] / pool.length : 0;
+          const nm = E && E.itemName ? E.itemName({ name: tpl.name }, lang()) : (tpl.name.en || tpl.name.ko || '');
+          html += '<div class="gr-hero-row" data-hero="' + esc(nm) + '"><span class="gr-hero-name">' + esc(nm) + '</span><b class="gr-hero-pct">' + fmtRate(per) + '</b></div>';
+        });
+        html += '</div>';
+      });
+      els.ratesHeroes.innerHTML = html;
+      els.ratesHeroes.scrollTop = 0;
+      if (els.ratesCount) els.ratesCount.textContent = String(count);
+      return;
+    }
     els.ratesSub.textContent = t(banner === 'pickup' ? 'gachaRatesPickupSub' : 'gachaRatesStandardSub');
     els.ratesTotal.textContent = (Math.round(ratesSum() * 10000) / 100).toFixed(2) + '%';
     els.ratesList.innerHTML = RARITY_ORDER.map(function (r) {
@@ -987,6 +1142,27 @@
   }
   function paintHistory() {
     if (!els.histList) return;
+    const relic = active === 'relic';
+    const hist = relic ? ((global.VeldrinEquip && global.VeldrinEquip.getRelicHistory()) || []) : st.history;
+    if (relic) {
+      els.histTotal.textContent = t('gachaHistoryTotal', { n: hist.length });
+      els.histRecent.textContent = t('gachaHistoryRecent', { n: hist.length });
+      const empty = hist.length === 0;
+      els.histEmpty.hidden = !empty;
+      els.histList.hidden = empty;
+      els.histList.innerHTML = hist.map(function (h) {
+        const E = global.VeldrinEquip;
+        const nm = E && E.itemName ? E.itemName(h, lang()) : ((h.name && (h.name[lang()] || h.name.en)) || '');
+        return '<li class="gh-row" data-rarity="' + h.rarity + '">' +
+          '<span class="gh-rar">' + h.rarity + '</span>' +
+          '<span class="gh-hero"><b>' + esc(nm) + '</b></span>' +
+          '<span class="gh-banner">' + esc(t('gachaRelic')) + '</span>' +
+          '<time class="gh-time">' + esc(fmtTime(h.t)) + '</time>' +
+        '</li>';
+      }).join('');
+      els.histList.scrollTop = 0;
+      return;
+    }
     els.histTotal.textContent = t('gachaHistoryTotal', { n: st.totalPulls });
     els.histRecent.textContent = t('gachaHistoryRecent', { n: st.history.length });
     const empty = st.history.length === 0;
@@ -1023,13 +1199,13 @@
 
     els.tabPickup.addEventListener('click', function () { sfxClick(); setBanner('pickup'); });
     els.tabStandard.addEventListener('click', function () { sfxClick(); setBanner('standard'); });
-    els.tabGear.addEventListener('click', function () {
-      try { Audio.blocked(); } catch (e) { /* ignore */ }
-      buzz(28);
-      els.tabGear.classList.remove('is-shake');
-      void els.tabGear.offsetWidth;
-      els.tabGear.classList.add('is-shake');
-      toast(t('gachaGearToast'));
+    els.tabGear.addEventListener('click', function () { sfxClick(); setBanner('relic'); });
+    if (els.relicGoldAdd) els.relicGoldAdd.addEventListener('click', function () {
+      sfxClick();
+      if (global.VeldrinEquip && typeof global.VeldrinEquip.refillGold === 'function') global.VeldrinEquip.refillGold();
+      paintGems();
+      sfxChime();
+      toast(t('gachaRelicRefillDone'));
     });
 
     els.pull1.addEventListener('click', function () { startPull(1); });
@@ -1086,7 +1262,10 @@
       back: $('gachaBack'), ratesBtn: $('gachaRatesBtn'), historyBtn: $('gachaHistoryBtn'),
       gems: $('gachaGems'), refill: $('gachaRefill'), gemsPill: $('gachaGemsPill'),
       tabPickup: $('gachaTabPickup'), tabStandard: $('gachaTabStandard'), tabGear: $('gachaTabGear'),
-      showPickup: $('gachaShowPickup'), showStandard: $('gachaShowStandard'),
+      showPickup: $('gachaShowPickup'), showStandard: $('gachaShowStandard'), showRelic: $('gachaShowRelic'),
+      relicGold: $('gachaRelicGold'), relicGoldAdd: $('gachaRelicGoldAdd'),
+      bottom: document.querySelector('.gacha-bottom'), noteText: $('gachaNoteText'),
+      costIco1: $('gachaCostIco1'), costIco10: $('gachaCostIco10'),
       pickupName: $('gachaPickupName'), pickupLine: $('gachaPickupLine'), standardName: $('gachaStandardName'),
       pull1: $('gachaPull1'), pull10: $('gachaPull10'), cost1: $('gachaCost1'), cost10: $('gachaCost10'),
       petals: $('gachaPetals'), sparks: $('gachaSparks'), sparksStd: $('gachaSparksStd'), trio: $('gachaTrio'),
@@ -1116,6 +1295,7 @@
     paintCopyLine();
     paintTrio();
     paintCosts();
+    paintBanner();
   }
 
   function reset() {
@@ -1131,12 +1311,16 @@
     if (!els.view) return;
     paintGems();
     paintPity();
+    paintCosts();
   }
 
   global.VeldrinGacha = {
     STORE_KEY: STORE_KEY,
     RATES: RATES,
     COST: COST,
+    RELIC_COST: RELIC_COST,
+    RELIC_RATES: RELIC_RATES,
+    startRelicPull: startRelicPull,
     REFILL: REFILL,
     PITY_MAX: PITY_MAX,
     REFILL_AMOUNT: REFILL,

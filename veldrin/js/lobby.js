@@ -414,7 +414,11 @@
       if (global.VeldrinGacha && typeof global.VeldrinGacha.open === 'function') global.VeldrinGacha.open();
       else openNotice('summon');
     });
-    els.navShop.addEventListener('click', function () { sfxClick(); openNotice('shop'); });
+    els.navShop.addEventListener('click', function () {
+      sfxClick();
+      if (global.VeldrinMarket && typeof global.VeldrinMarket.open === 'function') global.VeldrinMarket.open('buy');
+      else openNotice('shop');
+    });
     els.navGuild.addEventListener('click', function () { sfxClick(); openNotice('guild'); });
 
     // bottom-left circles
@@ -483,6 +487,8 @@
       } else if (ev.type === 'resources') {
         paintResources();
       } else if (ev.type === 'formation') {
+        paintPower();
+      } else if (ev.type === 'equip') {
         paintPower();
       } else if (ev.type === 'nickname') {
         paintNickname();

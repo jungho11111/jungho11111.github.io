@@ -223,8 +223,8 @@
   </style>
 
   <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
-  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-fusion1" onload="this.onload=null;this.rel='stylesheet';">
-  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-fusion1"></noscript>
+  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-global9" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-global9"></noscript>
 </head>
 <body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
@@ -745,8 +745,12 @@
         </span>
       </button>
 
-      <!-- Bottom-right: 2 circular medal buttons -->
+      <!-- Bottom-right: 3 circular medal buttons (가방 · 랭킹 · 채팅) -->
       <div class="lobby-bottom-right">
+        <button class="round-btn round-btn-bag" id="btnBag" type="button" aria-label="가방 열기" data-i18n-aria="lobbyBagAria" title="가방" data-i18n-title="lobbyBag">
+          <img class="round-ico" src="assets/ui/pack544/ico_bag.webp" alt="" width="192" height="192" decoding="async" draggable="false">
+          <span class="round-label" data-i18n="lobbyBag">가방</span>
+        </button>
         <button class="round-btn" id="btnRanking" type="button">
           <img class="round-ico" src="assets/ui/pack544/ico_ranking.webp" alt="" width="192" height="192" decoding="async" draggable="false">
           <span class="round-label" data-i18n="lobbyRanking">랭킹</span>
@@ -754,10 +758,6 @@
         <button class="round-btn" id="btnChat" type="button">
           <img class="round-ico" src="assets/ui/pack544/ico_chat.webp" alt="" width="192" height="192" decoding="async" draggable="false">
           <span class="round-label" data-i18n="lobbyChat">채팅</span>
-        </button>
-        <button class="round-btn round-btn-bag" id="btnBag" type="button" aria-label="가방 열기" data-i18n-aria="lobbyBagAria" title="가방" data-i18n-title="lobbyBag">
-          <span class="round-ico round-ico-bag" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7.4 8.4V7a4.6 4.6 0 0 1 9.2 0v1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5 8.6h14l1.1 10.2a1.6 1.6 0 0 1-1.6 1.8H5.5a1.6 1.6 0 0 1-1.6-1.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.8 12.4c.9.9 2 1.4 3.2 1.4s2.3-.5 3.2-1.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-          <span class="round-label" data-i18n="lobbyBag">가방</span>
         </button>
       </div>
     </div>
@@ -962,6 +962,14 @@
                 <span class="fusion-progress" id="fusionProgress" aria-hidden="true"><i></i></span>
               </div>
             </div>
+            <div class="fusion-pity" id="fusionPity" hidden data-rarity="SR">
+              <div class="fpy-head">
+                <span class="fpy-label" data-i18n="fusionPityLabel">천장</span>
+                <b class="fpy-count" id="fusionPityCount">0/30</b>
+                <span class="fpy-left" id="fusionPityLeft">확정까지 30회</span>
+              </div>
+              <div class="fpy-bar" id="fusionPityBar" role="progressbar" aria-label="합성 천장 게이지" data-i18n-aria="fusionPityAria" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><i id="fusionPityFill"></i></div>
+            </div>
             <p class="fusion-fail-note" data-i18n="fusionFailNote">실패 시 같은 등급 1명 반환 (추후 조정 가능)</p>
             <p class="fusion-rule-note" data-i18n="fusionSpareRule">보유 ×N 중 여유 사본 N-1개만 사용 · 본체 1장은 항상 보존</p>
             <div class="fusion-cta-row">
@@ -1113,14 +1121,15 @@
               <span class="gb-sub gb-sub-plain" data-i18n="gachaStandardSub">51명 전체</span>
             </span>
           </button>
-          <button class="gb-tab gb-tab-gear" id="gachaTabGear" type="button" aria-label="유물 소환 · 준비 중" data-i18n-aria="gachaGearAria">
+          <button class="gb-tab gb-tab-gear" id="gachaTabGear" type="button" role="tab" aria-selected="false" data-banner="relic" aria-label="유물 소환" data-i18n-aria="gachaGearAria">
             <span class="gb-crest" aria-hidden="true"></span>
             <span class="gb-emblem gb-emblem-gear" aria-hidden="true">
-              <svg viewBox="0 0 24 24" focusable="false"><path d="M19.2 4.8 20 7.8l-8.6 8.6-2.8-2.8 8.6-8.6zM8.8 13.8l2.6 2.6M7.2 15.6l2.4 2.4-3.8 1.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="15.2" y="15.4" width="5.2" height="4" rx="0.9" fill="currentColor"/><path d="M16.2 15.4v-1.2a1.6 1.6 0 0 1 3.2 0v1.2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+              <img class="gb-relic-emblem" src="assets/ui/pack544/equip/eq_485.webp" alt="" width="128" height="128" draggable="false" decoding="async">
             </span>
             <span class="gb-text">
+              <span class="gb-kicker">RELIC</span>
               <span class="gb-name gb-name-gear" data-i18n="gachaGear">유물 소환</span>
-              <span class="gb-badge" data-i18n="gachaGearBadge">준비 중</span>
+              <span class="gb-sub" data-i18n="gachaRelicSub">골드 · UR 0.5%</span>
             </span>
           </button>
         </nav>
@@ -1138,7 +1147,7 @@
               <img class="gs-tier" src="assets/ui/pack544/tier_ur.webp" alt="" width="200" height="200" draggable="false" decoding="async">
               <span class="gs-pill gs-pill-pickup" data-i18n="gachaPickupBadge">PICK UP · UR 0.05%</span>
             </div>
-            <h2 class="gs-title" id="gachaPickupName">여우귀 무녀 유키히메</h2>
+            <h2 class="gs-title" id="gachaPickupName">유키히메 · 여우귀 무녀</h2>
             <p class="gs-line" id="gachaPickupLine">천장 100회 도달 시 유키히메 100% 확정</p>
             <div class="gs-pity">
               <div class="gs-pity-head">
@@ -1186,17 +1195,45 @@
           </div>
         </section>
 
+        <!-- Relic banner showcase: Gold relic summon (UR 0.5% / SSR 4.5% / SR 20% / R 35% / N 40%) -->
+        <section class="gacha-show gacha-show-relic" id="gachaShowRelic" data-banner="relic">
+          <div class="gs-art gs-art-relic" aria-hidden="true">
+            <span class="gs-floor gs-floor-std"></span>
+            <div class="gr-art-grid">
+              <span class="gr-art-icon gr-a1"><img src="assets/ui/pack544/equip/eq_485.webp" alt="" draggable="false" decoding="async"></span>
+              <span class="gr-art-icon gr-a2"><img src="assets/ui/pack544/equip/eq_440.webp" alt="" draggable="false" decoding="async"></span>
+              <span class="gr-art-icon gr-a3"><img src="assets/ui/pack544/equip/eq_468.webp" alt="" draggable="false" decoding="async"></span>
+              <span class="gr-art-icon gr-a4"><img src="assets/ui/pack544/equip/eq_214.webp" alt="" draggable="false" decoding="async"></span>
+            </div>
+            <span class="gs-sparks" id="gachaSparksRelic"></span>
+          </div>
+          <div class="gs-info">
+            <div class="gs-badge-row">
+              <img class="gs-tier" src="assets/ui/pack544/tier_ur.webp" alt="" width="200" height="200" draggable="false" decoding="async">
+              <span class="gs-pill gs-pill-relic" data-i18n="gachaRelicBadge">유물 · UR 0.5%</span>
+            </div>
+            <h2 class="gs-title" id="gachaRelicTitle" data-i18n="gachaRelicTitle">유물 소환</h2>
+            <p class="gs-line" data-i18n="gachaRelicLine">골드로 유물을 소환합니다 · 모든 유물 거래 가능</p>
+            <div class="relic-gold-row">
+              <span class="relic-gold-pill"><img src="assets/ui/pack544/ico_gold.webp" alt="" draggable="false" decoding="async"><em data-i18n="gachaRelicGold">보유 골드</em><b id="gachaRelicGold">12,500</b></span>
+              <button class="relic-gold-add" id="gachaRelicGoldAdd" type="button" aria-label="테스트용 골드 10,000 충전" data-i18n-aria="formationRefillAria">+10,000</button>
+            </div>
+            <p class="relic-cost-note" data-i18n="gachaRelicCostNote">1회 1,000 골드 · 10회 9,000 골드</p>
+            <div class="gs-ribbon"><span class="gr-ur">UR 0.5%</span><span class="gr-dot">·</span><span class="gr-ssr">SSR 4.5%</span><span class="gr-dot">·</span><span class="gr-sr">SR 20%</span><span class="gr-dot">·</span><span class="gr-r">R 35%</span><span class="gr-dot">·</span><span class="gr-n">N 40%</span></div>
+          </div>
+        </section>
+
         <!-- Bottom CTA bar -->
         <footer class="gacha-bottom">
-          <p class="gacha-note"><span class="gn-diamond" aria-hidden="true"></span><span data-i18n="gachaNote">10회 시 SR 이상 1명 확정 · 중복 시 보유 수량(×N) 누적</span></p>
+          <p class="gacha-note"><span class="gn-diamond" aria-hidden="true"></span><span id="gachaNoteText" data-i18n="gachaNote">10회 시 SR 이상 1명 확정 · 중복 시 보유 수량(×N) 누적</span></p>
           <div class="gacha-actions">
             <button class="gacha-btn gacha-btn-one" id="gachaPull1" type="button">
               <span class="gab-label" data-i18n="gachaPull1">1회 소환</span>
-              <span class="gab-cost"><img src="assets/ui/pack544/ico_gem.webp" alt="" width="197" height="197" draggable="false" decoding="async"><b id="gachaCost1">200</b></span>
+              <span class="gab-cost"><img id="gachaCostIco1" src="assets/ui/pack544/ico_gem.webp" alt="" width="197" height="197" draggable="false" decoding="async"><b id="gachaCost1">200</b></span>
             </button>
             <button class="gacha-btn gacha-btn-ten" id="gachaPull10" type="button">
               <span class="gab-label" data-i18n="gachaPull10">10회 소환</span>
-              <span class="gab-cost"><img src="assets/ui/pack544/ico_gem.webp" alt="" width="197" height="197" draggable="false" decoding="async"><b id="gachaCost10">1,800</b></span>
+              <span class="gab-cost"><img id="gachaCostIco10" src="assets/ui/pack544/ico_gem.webp" alt="" width="197" height="197" draggable="false" decoding="async"><b id="gachaCost10">1,800</b></span>
             </button>
           </div>
         </footer>
@@ -1362,6 +1399,21 @@
         </div>
         <div class="ds-hero" id="heroDetailArt" data-kind="standing" data-hero="yukihime"></div>
         <div class="ds-weather" id="heroDetailWeather" aria-hidden="true"></div>
+        <aside class="detail-equip" id="heroDetailEquip" aria-label="장비 9칸" data-i18n-aria="equipGridCaption">
+          <div class="de-head">
+            <span class="de-cap" data-i18n="equipGridCaption">장비 9칸</span>
+            <span class="de-power" id="heroDetailEquipPower"></span>
+          </div>
+          <div class="de-grid" id="heroDetailEquipGrid"></div>
+          <span class="de-hint" data-i18n="equipPickHint">슬롯을 탭해 장착·교체하세요</span>
+        </aside>
+        <div class="equip-pick" id="heroDetailEquipPick" hidden>
+          <header class="ep-head">
+            <b class="ep-title" id="heroDetailEquipPickTitle">장비 선택</b>
+            <button class="ep-close" id="heroDetailEquipPickClose" type="button" aria-label="닫기" data-i18n-aria="close">×</button>
+          </header>
+          <div class="ep-list" id="heroDetailEquipPickList"></div>
+        </div>
         <section class="detail-panel" id="heroDetailPanel" data-rarity="UR" role="document">
           <header class="dp-head">
             <img class="dp-tier" id="heroDetailTier" src="assets/ui/pack544/tier_ur.webp" alt="" width="200" height="200" decoding="async" draggable="false">
@@ -1514,54 +1566,58 @@
       </div>
     </div>
 
-    <!-- ══════════ STEP 0.17 · LOBBY BAG (가방 · 장비 · 재료 · 재화) ══════════ -->
-    <div class="modal-layer gm-style" id="modalBag" role="dialog" aria-modal="true" aria-labelledby="bagTitle" hidden>
-      <div class="scrim-blur" data-close-scrim></div>
-      <div class="gmodal-panel bag-panel" role="document">
-        <header class="gmodal-head">
-          <div class="gmodal-heading">
-            <span class="gmodal-kicker">INVENTORY</span>
-            <h2 class="gmodal-title" id="bagTitle" data-i18n="bagTitle">가방</h2>
-            <p class="gmodal-sub" data-i18n="bagSub">보유 중인 장비와 유물, 재료, 재화를 확인하세요</p>
+    <!-- ══════════ STEP 0.18 · LOBBY BAG — ② 3단 장착 통합형
+         좌 34%: 팀 편성 5인 전신 + 9칸 장착 슬롯 (< >로 팀 영웅 전환)
+         중 40%: 4×4 정사각형 가방 그리드 + 필터 탭 + 보유 N / 48
+         우 26%: 실시간 스탯 비교 (현재 → 장착 후) + 장착/해제 + 거래소 등록 ══════════ -->
+    <div class="modal-layer bag-layer" id="modalBag" role="dialog" aria-modal="true" aria-labelledby="bagTitle" hidden>
+      <div class="bag-screen" id="bagScreen">
+        <header class="bag-topbar">
+          <button class="bag-back" id="bagBackBtn" type="button" data-close><img src="assets/ui/pack544/ico_back.webp" alt="" draggable="false"><span data-i18n="rosterBack">로비</span></button>
+          <i class="bag-vdiv" aria-hidden="true"></i>
+          <h2 class="bag-title" id="bagTitle" data-i18n="bagTitle">가방</h2>
+          <span class="bag-tsub">INVENTORY</span>
+          <div class="bag-topright">
+            <span class="bag-cur-pill gold"><img src="assets/ui/pack544/ico_gold.webp" alt="" draggable="false" decoding="async"><b id="bagGold">12,500</b></span>
+            <span class="bag-cur-pill gem"><img src="assets/ui/pack544/ico_gem.webp" alt="" draggable="false" decoding="async"><b id="bagGems">18,000</b></span>
+            <button class="bag-market-btn" id="bagMarketBtn" type="button"><img src="assets/ui/pack544/ico_bag.webp" alt="" draggable="false"><span data-i18n="bagTradeBtn">거래소</span></button>
+            <button class="bag-close" type="button" data-close aria-label="닫기" data-i18n-aria="close"><img src="assets/ui/pack544/frames/close178.webp" alt="" draggable="false"></button>
           </div>
-          <button class="gmodal-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
-            <img src="assets/ui/pack544/frames/close178.webp" alt="" width="195" height="196" draggable="false" decoding="async">
-          </button>
         </header>
-        <div class="bag-currency-strip">
-          <div class="bag-cur">
-            <img src="assets/ui/pack544/ico_gold.webp" alt="" draggable="false" decoding="async">
-            <span><em data-i18n="lobbyGold">골드</em><b id="bagGold">12,500</b></span>
+
+        <aside class="bag-hero-panel" id="bagHeroPanel" aria-label="영웅 장착" data-i18n-aria="bagHeroPanelAria">
+          <span class="panel-crest bag-crest" aria-hidden="true"></span>
+          <div class="bg-halo" aria-hidden="true"></div>
+          <div class="bg-ped" aria-hidden="true"></div>
+          <div class="bg-head">
+            <img class="bg-tier" id="bagHeroTier" src="assets/ui/pack544/tier_ur.webp" alt="" draggable="false" decoding="async">
+            <button class="bg-arrow" id="bagHeroPrev" type="button" aria-label="이전 영웅" data-i18n-aria="bagHeroPrev">‹</button>
+            <b class="bg-hname" id="bagHeroName">유키히메</b>
+            <button class="bg-arrow" id="bagHeroNext" type="button" aria-label="다음 영웅" data-i18n-aria="bagHeroNext">›</button>
+            <img class="bg-el" id="bagHeroEl" src="assets/ui/pack544/el_fire.webp" alt="" draggable="false" decoding="async">
+            <span class="bg-pw"><em id="bagHeroLv">Lv.1</em><i></i><span data-i18n="rosterPower">전투력</span><b id="bagHeroPower">2,150</b></span>
           </div>
-          <div class="bag-cur">
-            <img src="assets/ui/pack544/ico_gem.webp" alt="" draggable="false" decoding="async">
-            <span><em data-i18n="lobbyGems">젬</em><b id="bagGems">18,000</b></span>
+          <img class="bg-char" id="bagHeroChar" src="assets/heroes/standing/yukihime_v2.webp" alt="" draggable="false" decoding="async">
+          <div class="bag-slots" id="bagHeroSlots" aria-label="장착 슬롯" data-i18n-aria="bagSlotTitle"></div>
+        </aside>
+
+        <section class="bag-mid-panel" id="bagMidPanel" aria-label="가방 슬롯" data-i18n-aria="bagMidPanelAria">
+          <span class="panel-crest bag-crest" aria-hidden="true"></span>
+          <div class="bag-toolbar">
+            <div class="bag-tabs" id="bagTabs" role="tablist" aria-label="가방 분류" data-i18n-aria="bagTabsAria">
+              <button class="bag-tab is-active" type="button" role="tab" data-bag-tab="all" aria-selected="true"><span data-i18n="bagTabAll">전체</span></button>
+              <button class="bag-tab" type="button" role="tab" data-bag-tab="gear" aria-selected="false"><span data-i18n="bagTabGear">장비</span></button>
+              <button class="bag-tab" type="button" role="tab" data-bag-tab="relic" aria-selected="false"><span data-i18n="bagTabRelic">유물</span></button>
+              <button class="bag-tab" type="button" role="tab" data-bag-tab="mats" aria-selected="false"><span data-i18n="bagTabMats">재료</span></button>
+              <button class="bag-tab" type="button" role="tab" data-bag-tab="currency" aria-selected="false"><span data-i18n="bagTabCurrency">재화</span></button>
+            </div>
+            <span class="bag-count-pill" id="bagCount">보유 0 / 48</span>
           </div>
-          <div class="bag-cur">
-            <img src="assets/ui/ico_energy.webp" alt="" draggable="false" decoding="async">
-            <span><em data-i18n="lobbyEnergy">에너지</em><b id="bagEnergy">120/120</b></span>
+          <div class="bag-grid-wrap" id="bagGridWrap">
+            <div class="bag-grid" id="bagGrid" role="list"></div>
+            <p class="bag-mats-note" id="bagMatsNote" hidden data-i18n="bagMatsPreparing">재료는 다음 업데이트에서 추가됩니다</p>
           </div>
-        </div>
-        <div class="bag-tabs" id="bagTabs" role="tablist" aria-label="가방 분류" data-i18n-aria="bagTabsAria">
-          <button class="bag-tab is-active" type="button" role="tab" data-bag-tab="gear" aria-selected="true"><span data-i18n="bagTabGear">장비</span></button>
-          <button class="bag-tab" type="button" role="tab" data-bag-tab="relic" aria-selected="false"><span data-i18n="bagTabRelic">유물</span></button>
-          <button class="bag-tab" type="button" role="tab" data-bag-tab="mats" aria-selected="false"><span data-i18n="bagTabMats">재료</span></button>
-          <button class="bag-tab" type="button" role="tab" data-bag-tab="currency" aria-selected="false"><span data-i18n="bagTabCurrency">재화</span></button>
-        </div>
-        <div class="bag-body">
-          <div class="bag-pane is-active" data-bag-pane="gear">
-            <div class="bag-grid bag-grid-gear" id="bagGearGrid"></div>
-            <p class="bag-note"><span data-i18n="bagPreparing">준비 중 (추후 장비·유물·드랍템 업데이트 예정)</span></p>
-          </div>
-          <div class="bag-pane" data-bag-pane="relic" hidden>
-            <div class="bag-grid bag-grid-relic" id="bagRelicGrid"></div>
-            <p class="bag-note"><span data-i18n="bagPreparing">준비 중 (추후 장비·유물·드랍템 업데이트 예정)</span></p>
-          </div>
-          <div class="bag-pane" data-bag-pane="mats" hidden>
-            <div class="bag-grid" id="bagMatsGrid"></div>
-            <p class="bag-note"><span data-i18n="bagPreparing">준비 중 (추후 장비·유물·드랍템 업데이트 예정)</span></p>
-          </div>
-          <div class="bag-pane" data-bag-pane="currency" hidden>
+          <div class="bag-currency-pane" id="bagCurrencyPane" hidden>
             <p class="bag-cur-sub" data-i18n="bagCurrencySub">현재 보유 중인 재화</p>
             <div class="bag-cur-cards">
               <div class="bag-cur-card" data-cur="gold">
@@ -1582,6 +1638,62 @@
               </div>
             </div>
           </div>
+        </section>
+
+        <aside class="bag-cmp-panel" id="bagCmpPanel" aria-label="능력치 비교" data-i18n-aria="bagCmpPanelAria">
+          <span class="panel-crest bag-crest" aria-hidden="true"></span>
+          <div class="bag-cmp-body" id="bagCmpBody"></div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ══════════ STEP 0.18 · GOLD MARKET (골드 거래소 · 자유 가격 · 골드 전용) ══════════ -->
+    <div class="modal-layer gm-style" id="modalMarket" role="dialog" aria-modal="true" aria-labelledby="marketTitle" hidden>
+      <div class="scrim-blur" data-close-scrim></div>
+      <div class="gmodal-panel market-panel" role="document">
+        <header class="gmodal-head market-head">
+          <div class="gmodal-heading">
+            <span class="gmodal-kicker" data-i18n="marketKicker">GOLD MARKET</span>
+            <h2 class="gmodal-title" id="marketTitle" data-i18n="marketTitle">골드 거래소</h2>
+            <p class="gmodal-sub" data-i18n="marketSub">골드 전용 · 시세 상한·하한 없음 · 자유 가격</p>
+          </div>
+          <div class="market-head-res">
+            <span class="market-gold-pill"><img src="assets/ui/pack544/ico_gold.webp" alt="" draggable="false" decoding="async"><em data-i18n="lobbyGold">골드</em><b id="marketGold">12,500</b></span>
+            <button class="market-refill" id="marketGoldAdd" type="button" aria-label="테스트용 골드 10,000 충전" data-i18n-aria="formationRefillAria">+10,000</button>
+          </div>
+          <button class="gmodal-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
+            <img src="assets/ui/pack544/frames/close178.webp" alt="" width="195" height="196" draggable="false" decoding="async">
+          </button>
+        </header>
+        <div class="market-tabs" id="marketTabs" role="tablist">
+          <button class="market-tab is-active" type="button" role="tab" data-mtab="buy" aria-selected="true"><span data-i18n="marketTabBuy">구매</span><i class="market-tab-badge" id="marketBuyCount">0</i></button>
+          <button class="market-tab" type="button" role="tab" data-mtab="sell" aria-selected="false"><span data-i18n="marketTabSell">판매 · 내 등록</span><i class="market-tab-badge" id="marketSellCount">0</i></button>
+          <span class="market-free-pill"><span data-i18n="marketGoldOnly">골드 전용 · 젬 거래 불가</span><i>·</i><span data-i18n="marketFreeBadge">시세 상·하한 없음</span></span>
+        </div>
+        <div class="market-body">
+          <section class="market-pane is-active" data-mpane="buy">
+            <div class="market-grid" id="marketBuyGrid"></div>
+            <p class="market-empty" id="marketBuyEmpty" hidden data-i18n="marketEmpty">구매 가능한 상품이 없습니다</p>
+          </section>
+          <section class="market-pane" data-mpane="sell" hidden>
+            <div class="market-sell-cols">
+              <div class="market-sell-left">
+                <p class="market-cap" data-i18n="marketPickItem">판매할 아이템 선택 (미장착)</p>
+                <div class="market-pick-grid" id="marketSellItems"></div>
+              </div>
+              <aside class="market-sell-right">
+                <div class="market-picked" id="marketSellPick"></div>
+                <div class="market-price-row">
+                  <input class="market-price" id="marketPriceInput" type="number" min="1" step="1" inputmode="numeric" placeholder="골드 입력 (자유 가격)" data-i18n-placeholder="marketPricePlaceholder" aria-label="희망 가격" data-i18n-aria="marketPriceLabel" disabled>
+                  <button class="market-list-btn" id="marketListBtn" type="button" disabled><span data-i18n="marketListBtn">판매 등록</span></button>
+                </div>
+                <p class="market-escrow" data-i18n="marketEscrowNote">등록한 아이템은 취소할 때까지 보관됩니다</p>
+                <p class="market-result" id="marketResult" aria-live="polite"></p>
+                <p class="market-cap market-cap-my" data-i18n="marketMyListings">내 등록 아이템</p>
+                <div class="market-my" id="marketMyList"></div>
+              </aside>
+            </div>
+          </section>
         </div>
       </div>
     </div>
@@ -2049,7 +2161,7 @@
         </header>
         <div class="slot-banner">
           <span class="slot-chip" data-i18n="lobbySlot1">1번 슬롯 · 대표</span>
-          <span class="slot-current" id="heroModalCurrent">백면의 무녀 · 유키히메</span>
+          <span class="slot-current" id="heroModalCurrent">유키히메 · 여우귀 무녀</span>
         </div>
         <div class="hero-cards" id="heroCards" role="listbox" aria-labelledby="heroesTitle"></div>
         <p class="hero-modal-hint" data-i18n="lobbyHeroModalHint">선택하면 로비의 대표 영웅이 바로 바뀝니다</p>
@@ -2142,22 +2254,24 @@
   </div>
 </div>
 
-<script src="js/splash.js?v=20270102-fusion1" defer></script>
-<script src="js/i18n.js?v=20270102-fusion1" defer></script>
-<script src="js/audio.js?v=20270102-fusion1" defer></script>
-<script src="js/fx.js?v=20270102-fusion1" defer></script>
-<script src="js/heroes_data.js?v=20270102-fusion1" defer></script>
-<script src="js/skills_data.js?v=20270102-fusion1" defer></script>
-<script src="js/heroes.js?v=20270102-fusion1" defer></script>
-<script src="js/showcase.js?v=20270102-fusion1" defer></script>
-<script src="js/lobby-fx.js?v=20270102-fusion1" defer></script>
-<script src="js/lobby.js?v=20270102-fusion1" defer></script>
-<script src="js/roster.js?v=20270102-fusion1" defer></script>
-<script src="js/codex.js?v=20270102-fusion1" defer></script>
-<script src="js/gacha.js?v=20270102-fusion1" defer></script>
-<script src="js/fusion.js?v=20270102-fusion1" defer></script>
-<script src="js/lobbyextras.js?v=20270102-fusion1" defer></script>
-<script src="js/formation.js?v=20270102-fusion1" defer></script>
-<script src="js/app.js?v=20270102-fusion1" defer></script>
+<script src="js/splash.js?v=20270102-global9" defer></script>
+<script src="js/i18n.js?v=20270102-global9" defer></script>
+<script src="js/audio.js?v=20270102-global9" defer></script>
+<script src="js/fx.js?v=20270102-global9" defer></script>
+<script src="js/heroes_data.js?v=20270102-global9" defer></script>
+<script src="js/skills_data.js?v=20270102-global9" defer></script>
+<script src="js/heroes.js?v=20270102-global9" defer></script>
+<script src="js/equip.js?v=20270102-global9" defer></script>
+<script src="js/market.js?v=20270102-global9" defer></script>
+<script src="js/showcase.js?v=20270102-global9" defer></script>
+<script src="js/lobby-fx.js?v=20270102-global9" defer></script>
+<script src="js/lobby.js?v=20270102-global9" defer></script>
+<script src="js/roster.js?v=20270102-global9" defer></script>
+<script src="js/codex.js?v=20270102-global9" defer></script>
+<script src="js/gacha.js?v=20270102-global9" defer></script>
+<script src="js/fusion.js?v=20270102-global9" defer></script>
+<script src="js/lobbyextras.js?v=20270102-global9" defer></script>
+<script src="js/formation.js?v=20270102-global9" defer></script>
+<script src="js/app.js?v=20270102-global9" defer></script>
 </body>
 </html>

@@ -55,6 +55,7 @@
       artMode: d.artMode || 'illustration',
       names: d.names,
       short: d.short,
+      epithet: d.epithet || null,
       bio: d.bio,
       lines: d.lines || null,
       portraitSrc: d.portrait || null,
@@ -240,11 +241,41 @@
   function getTeamSlotOf(heroId) {
     return state.teamSlots.indexOf(heroId); // -1 when not deployed, 0..4 otherwise
   }
+  /* ── Equipment bonuses (js/equip.js · 9 slots per hero) ─────────
+     ATK / DEF / HP from equipped gear + relic feed live into Hero Detail,
+     Roster card power sorting, Formation power and Lobby power. */
+  function equipBonus(heroId) {
+    const E = global.VeldrinEquip;
+    if (E && typeof E.getHeroStats === 'function') {
+      try { return E.getHeroStats(heroId) || { atk: 0, def: 0, hp: 0, power: 0 }; } catch (e) { /* ignore */ }
+    }
+    return { atk: 0, def: 0, hp: 0, power: 0 };
+  }
+  function getHeroPower(heroId) {
+    const h = HERO_ROSTER[heroId];
+    if (!h) return 0;
+    const b = equipBonus(heroId);
+    return Math.round((h.power || 0) + (b.power || 0));
+  }
+  function getHeroStats(heroId) {
+    const h = HERO_ROSTER[heroId];
+    if (!h) return null;
+    const p = h.power || 0;
+    const b = equipBonus(heroId);
+    const hpBase = Math.round(p * 2.35), atkBase = Math.round(p * 0.52), defBase = Math.round(p * 0.315);
+    return {
+      hpBase: hpBase, atkBase: atkBase, defBase: defBase,
+      hpBonus: b.hp || 0, atkBonus: b.atk || 0, defBonus: b.def || 0,
+      hp: hpBase + (b.hp || 0), atk: atkBase + (b.atk || 0), def: defBase + (b.def || 0),
+      power: getHeroPower(heroId)
+    };
+  }
+  function notifyEquip() { emit('equip', {}); }
   function getTeamPowerBase() {
     let total = 0;
     for (let i = 0; i < state.teamSlots.length; i++) {
-      const h = HERO_ROSTER[state.teamSlots[i]];
-      if (h && typeof h.power === 'number') total += h.power;
+      const id = state.teamSlots[i];
+      if (HERO_ROSTER[id]) total += getHeroPower(id);
     }
     return total;
   }
@@ -1299,7 +1330,10 @@
     getTeamSlotOf: getTeamSlotOf,
     getTeamPower: getTeamPower,
     getTeamPowerBase: getTeamPowerBase,
+    getHeroPower: getHeroPower,
+    getHeroStats: getHeroStats,
     notifyFormation: notifyFormation,
+    notifyEquip: notifyEquip,
     silhouetteSvg: silhouetteSvg,
     artHtml: artHtml,
     cardArtHtml: cardArtHtml,

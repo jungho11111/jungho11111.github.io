@@ -428,6 +428,8 @@
         if (isOpen && !localBusy) renderAll();
       } else if (ev.type === 'formation') {
         if (isOpen) renderUpgrades();
+      } else if (ev.type === 'equip') {
+        if (isOpen) renderUpgrades();
       } else if (ev.type === 'reset') {
         state = defaultState();
         saveState();

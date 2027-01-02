@@ -28,6 +28,13 @@
   };
   const FUSE_RARITIES = ['N', 'R', 'SR', 'SSR'];
   const SLOT_COUNT = 4;
+  /* ── Fusion Pity (천장) — 2027-01-02 confirmed ─────────────────
+     SR ×4 (5%)  : 30 attempts → SSR 100% guaranteed
+     SSR ×4 (1%) : 10 attempts → UR 100% guaranteed
+     Natural success or guaranteed hit resets the counter to 0.
+     Persisted in localStorage veldrin.fusion.pity.v1            */
+  const PITY_KEY = 'veldrin.fusion.pity.v1';
+  const PITY_MAX = { SR: 30, SSR: 10 };
 
   let bound = false;
   let els = {};
@@ -35,6 +42,28 @@
   let selected = [];        // hero ids in slot order (max 4)
   let rng = Math.random;
   let lastResult = null;
+  let pity = loadPity();
+
+  function defaultPity() { return { v: 1, SR: 0, SSR: 0 }; }
+  function loadPity() {
+    const d = defaultPity();
+    try {
+      const raw = JSON.parse(global.localStorage.getItem(PITY_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        d.SR = Math.max(0, Math.min(PITY_MAX.SR - 1, Math.round(Number(raw.SR) || 0)));
+        d.SSR = Math.max(0, Math.min(PITY_MAX.SSR - 1, Math.round(Number(raw.SSR) || 0)));
+      }
+    } catch (e) { /* ignore */ }
+    return d;
+  }
+  function savePity() {
+    try { global.localStorage.setItem(PITY_KEY, JSON.stringify(pity)); } catch (e) { /* ignore */ }
+  }
+  function getPity(r) {
+    const k = r || rarity;
+    if (!PITY_MAX[k]) return { count: 0, max: 0 };
+    return { count: pity[k] || 0, max: PITY_MAX[k] };
+  }
 
   function $(id) { return document.getElementById(id); }
   function G() { return global.VeldrinGacha; }
@@ -145,6 +174,23 @@
     }
     if (els.selectedLabel) els.selectedLabel.textContent = t('fusionSelected', { n: selected.length });
     if (els.btn) els.btn.disabled = selected.length !== SLOT_COUNT;
+    paintPity();
+  }
+
+  function paintPity() {
+    if (!els.pityBox) return;
+    const max = PITY_MAX[rarity] || 0;
+    if (!max) { els.pityBox.hidden = true; return; }
+    els.pityBox.hidden = false;
+    const count = Math.min(max, pity[rarity] || 0);
+    els.pityBox.setAttribute('data-rarity', rarity);
+    if (els.pityCount) els.pityCount.textContent = count + '/' + max;
+    if (els.pityLeft) els.pityLeft.textContent = t('fusionPityLeft', { n: Math.max(0, max - count) });
+    if (els.pityFill) els.pityFill.style.width = Math.round(count / max * 100) + '%';
+    if (els.pityBar) {
+      els.pityBar.setAttribute('aria-valuemax', String(max));
+      els.pityBar.setAttribute('aria-valuenow', String(count));
+    }
   }
 
   function paintTabs() {
@@ -239,14 +285,30 @@
     // consume 1 spare copy from each selected hero (base copy is never touched)
     for (let i = 0; i < selected.length; i++) g.spendSpare(selected[i], 1);
     const rolled = rng();
-    const success = rolled < cfg.rate;
+    let success = rolled < cfg.rate;
+    let pityHit = false;
+    let pityBefore = 0;
+    const cap = PITY_MAX[usedRarity];
+    if (cap) {
+      pityBefore = pity[usedRarity] || 0;
+      const next = Math.min(cap, pityBefore + 1);
+      if (next >= cap) {
+        success = true; pityHit = true; pity[usedRarity] = 0;
+      } else if (success) {
+        pity[usedRarity] = 0;
+      } else {
+        pity[usedRarity] = next;
+      }
+      savePity();
+    }
     const targetRarity = success ? cfg.next : usedRarity;
     const targetPool = poolOf(targetRarity);
     const targetId = pickOne(targetPool);
     if (targetId) g.addCopies(targetId, 1);
     lastResult = {
       success: success, from: usedRarity, to: targetRarity,
-      rate: cfg.rate, rolled: rolled, heroId: targetId
+      rate: cfg.rate, rolled: rolled, heroId: targetId,
+      pityHit: pityHit, pityBefore: pityBefore, pityCap: cap || 0
     };
     selected = [];
     repaint();
@@ -283,7 +345,11 @@
       note.textContent = t(res.success ? 'fusionResultSuccessNote' : 'fusionResultFailNote', { rarity: res.to });
     }
     const rateEl = $('fusionResultRate');
-    if (rateEl) rateEl.textContent = t('fusionRateLine', { pct: Math.round(res.rate * 100) });
+    if (rateEl) {
+      rateEl.textContent = res.pityHit
+        ? t('fusionPityResult', { rarity: res.to })
+        : t('fusionRateLine', { pct: Math.round(res.rate * 100) });
+    }
     const art = $('fusionResultArt');
     if (art && SC && typeof SC.paintStage === 'function') {
       SC.paintStage(art, res.heroId);
@@ -334,6 +400,11 @@
       repaint();
       if (lastResult && global.__veldrin && global.__veldrin.modal === 'modalFusionResult') paintResult(lastResult);
     });
+    if (H && typeof H.subscribe === 'function') {
+      H.subscribe(function (ev) {
+        if (ev.type === 'reset') { pity = defaultPity(); savePity(); repaint(); }
+      });
+    }
   }
 
   function init() {
@@ -348,7 +419,12 @@
       progress: $('fusionProgress'),
       selectedLabel: $('fusionSelectedLabel'),
       btn: $('fusionBtn'),
-      dupe: $('fusionDupeBtn')
+      dupe: $('fusionDupeBtn'),
+      pityBox: $('fusionPity'),
+      pityCount: $('fusionPityCount'),
+      pityLeft: $('fusionPityLeft'),
+      pityBar: $('fusionPityBar'),
+      pityFill: $('fusionPityFill')
     };
     if (!els.view) return;
     bind();
@@ -368,6 +444,14 @@
     setRng: function (fn) { rng = (typeof fn === 'function') ? fn : Math.random; },
     getRarity: function () { return rarity; },
     getSelected: function () { return selected.slice(); },
+    getPity: getPity,
+    getPityAll: function () { return { SR: pity.SR, SSR: pity.SSR }; },
+    setPity: function (r, n) {
+      if (!PITY_MAX[r]) return;
+      pity[r] = Math.max(0, Math.min(PITY_MAX[r] - 1, Math.round(Number(n) || 0)));
+      savePity();
+      repaint();
+    },
     getLastResult: function () { return lastResult ? Object.assign({}, lastResult) : null; }
   };
 

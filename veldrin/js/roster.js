@@ -166,7 +166,7 @@
         d = ha.level - hb.level;
         if (d === 0) d = ha.power - hb.power;
       } else if (state.sortBy === 'power') {
-        d = ha.power - hb.power;
+        d = H.getHeroPower(a) - H.getHeroPower(b);
       } else if (state.sortBy === 'name') {
         d = cmp.compare(H.shortName(a, lang()), H.shortName(b, lang()));
       }
@@ -348,10 +348,12 @@
       }
     }
     if (els.detailLevel) els.detailLevel.textContent = String(hero.level);
-    if (els.detailPower) els.detailPower.textContent = Number(hero.power).toLocaleString('en-US');
+    if (els.detailPower) els.detailPower.textContent = Number(H.getHeroPower ? H.getHeroPower(heroId) : hero.power).toLocaleString('en-US');
     els.detailStats.innerHTML = SC.statsHtml(hero);
     if (els.detailSkills) els.detailSkills.innerHTML = SC.skillsHtml(heroId);
     fitSkillText(els.detailSkills);
+    closeEquipPick();
+    renderDetailEquip(heroId);
     sfxClick();
     try {
       if (global.__veldrin && typeof global.__veldrin.showModal === 'function') global.__veldrin.showModal('modalHeroDetail');
@@ -374,6 +376,96 @@
   function refreshHeroDetail() {
     if (!detailHeroId || !els.detailModal) return;
     if (global.__veldrin && global.__veldrin.modal === 'modalHeroDetail') openHeroDetail(detailHeroId, true);
+  }
+
+  /* ── 9-slot equipment mini-grid inside Hero Detail (STEP 0.18) ──
+     Tap any slot → picker lists fitting unequipped items from the Bag;
+     equip / swap / unequip updates stats, power, Roster, Formation & Lobby live. */
+  let pickSlot = null;
+  function renderDetailEquip(heroId) {
+    const E = global.VeldrinEquip;
+    if (!els.equipGrid || !E) return;
+    const eq = E.getEquippedByHero(heroId);
+    const bonus = E.getHeroStats(heroId);
+    let html = '';
+    E.SLOTS.forEach(function (slot) {
+      const it = eq[slot];
+      const meta = E.SLOT_META[slot];
+      const label = t(meta.tile);
+      if (it) {
+        const nm = E.itemName(it, lang());
+        html += '<button class="de-slot is-filled" type="button" data-eqslot="' + slot + '" data-rarity="' + it.rarity + '" aria-label="' + esc(label + ' · ' + nm) + '" title="' + esc(nm) + '">' +
+          '<img class="de-ico" src="' + esc(it.icon) + '" alt="" draggable="false" decoding="async">' +
+          '<span class="de-slot-lbl">' + esc(label) + '</span>' +
+        '</button>';
+      } else {
+        html += '<button class="de-slot is-empty" type="button" data-eqslot="' + slot + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
+          '<span class="de-plus" aria-hidden="true">+</span>' +
+          '<span class="de-slot-lbl">' + esc(label) + '</span>' +
+        '</button>';
+      }
+    });
+    els.equipGrid.innerHTML = html;
+    if (els.equipPower) {
+      els.equipPower.textContent = bonus.power > 0
+        ? fmt(t('equipPowerBonus'), { n: Number(bonus.power).toLocaleString('en-US') }) : '';
+    }
+  }
+  function closeEquipPick() {
+    pickSlot = null;
+    if (els.equipPick) els.equipPick.hidden = true;
+  }
+  function openEquipPick(slot) {
+    const E = global.VeldrinEquip;
+    if (!detailHeroId || !E || !els.equipPick) return;
+    pickSlot = slot;
+    const cur = E.getSlotItem(detailHeroId, slot);
+    const meta = E.SLOT_META[slot];
+    if (els.equipPickTitle) els.equipPickTitle.textContent = t('equipPickTitle') + ' · ' + t(meta.label);
+    const inv = E.getInventory().filter(function (it) { return !it.equippedBy && E.fitsSlot(it, slot); });
+    inv.sort(function (a, b) { return E.rarityRank(b.rarity) - E.rarityRank(a.rarity) || b.power - a.power; });
+    let html = '';
+    if (cur) {
+      html += '<div class="ep-cur" data-rarity="' + cur.rarity + '">' +
+        '<img class="ep-ico" src="' + esc(cur.icon) + '" alt="" draggable="false" decoding="async">' +
+        '<span class="ep-info"><b>' + esc(E.itemName(cur, lang())) + '</b><span class="ep-stats">' + E.statRowHtml(cur) + '</span></span>' +
+        '<button class="ep-unequip" type="button" data-eq-unequip="' + esc(cur.uid) + '">' + esc(t('equipBtnUnequip')) + '</button>' +
+      '</div>';
+    }
+    if (!inv.length) {
+      html += '<p class="ep-empty">' + esc(t('equipPickEmpty')) + '</p>';
+    } else {
+      html += inv.map(function (it) {
+        return '<button class="ep-item" type="button" data-eq-equip="' + esc(it.uid) + '" data-rarity="' + it.rarity + '">' +
+          '<img class="ep-ico" src="' + esc(it.icon) + '" alt="" draggable="false" decoding="async">' +
+          '<span class="ep-info"><b>' + esc(E.itemName(it, lang())) + '</b><span class="ep-stats">' + E.statRowHtml(it) + '</span></span>' +
+          '<span class="ep-go">' + esc(t('equipBtnEquip')) + '</span>' +
+        '</button>';
+      }).join('');
+    }
+    els.equipPickList.innerHTML = html;
+    els.equipPick.hidden = false;
+    sfxClick();
+  }
+  function onEquipPickClick(e) {
+    const E = global.VeldrinEquip;
+    if (!E) return;
+    const uneq = e.target.closest ? e.target.closest('[data-eq-unequip]') : null;
+    if (uneq) {
+      const uid = uneq.getAttribute('data-eq-unequip');
+      const item = E.getItem(uid);
+      const res = E.unequip(uid);
+      closeEquipPick();
+      if (res.ok && item) { sfxClick(); toast(fmt(t('equipUnequipDone'), { name: E.itemName(item, lang()) })); }
+      return;
+    }
+    const eqb = e.target.closest ? e.target.closest('[data-eq-equip]') : null;
+    if (eqb && detailHeroId && pickSlot) {
+      const uid = eqb.getAttribute('data-eq-equip');
+      const item = E.getItem(uid);
+      const res = E.equip(uid, detailHeroId, pickSlot);
+      if (res.ok && item) { closeEquipPick(); sfxClick(); toast(fmt(t('equipEquipDone'), { name: E.itemName(item, lang()) })); }
+    }
   }
   function updateI18nFields() {
     if (els.search) {
@@ -555,6 +647,12 @@
       detailStats: $('heroDetailStats'),
       detailSkills: $('heroDetailSkills'),
       detailTeamBtn: $('heroDetailTeamBtn'),
+      equipGrid: $('heroDetailEquipGrid'),
+      equipPower: $('heroDetailEquipPower'),
+      equipPick: $('heroDetailEquipPick'),
+      equipPickTitle: $('heroDetailEquipPickTitle'),
+      equipPickList: $('heroDetailEquipPickList'),
+      equipPickClose: $('heroDetailEquipPickClose'),
       tabList: $('rosterTabList'),
       tabFusion: $('rosterTabFusion')
     };
@@ -686,6 +784,15 @@
         try { if (global.__veldrin && typeof global.__veldrin.hideModal === 'function') global.__veldrin.hideModal('modalHeroDetail'); } catch (err) { /* ignore */ }
       });
     }
+    if (els.equipGrid) {
+      els.equipGrid.addEventListener('click', function (e) {
+        const slot = e.target.closest ? e.target.closest('[data-eqslot]') : null;
+        if (!slot) return;
+        openEquipPick(slot.getAttribute('data-eqslot'));
+      });
+    }
+    if (els.equipPickList) els.equipPickList.addEventListener('click', onEquipPickClick);
+    if (els.equipPickClose) els.equipPickClose.addEventListener('click', function () { sfxClick(); closeEquipPick(); });
     // 팀 편성 CTA inside the detail modal → close modal, select hero, enter team edit mode
     if (els.detailTeamBtn) {
       els.detailTeamBtn.addEventListener('click', function () {
@@ -718,6 +825,9 @@
         renderAll();
       } else if (ev.type === 'formation') {
         if (els.dockPower) els.dockPower.textContent = Number(H.getTeamPower()).toLocaleString('en-US');
+      } else if (ev.type === 'equip') {
+        renderAll();
+        refreshHeroDetail();
       }
     });
 
