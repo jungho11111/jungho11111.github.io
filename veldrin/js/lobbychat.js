@@ -51,6 +51,49 @@
     try { if (global.__veldrin && typeof global.__veldrin.toast === 'function') global.__veldrin.toast(msg); } catch (e) { /* ignore */ }
   }
   function isOpen() { const m = $('modalChat'); return !!m && !m.hidden; }
+
+  /* ── landscape soft-keyboard fit (visualViewport) ───────────
+     Android Chrome keeps the layout viewport at full height when the soft
+     keyboard opens and simply covers the bottom. Resize #modalChat to the
+     VISUAL viewport so the input + 전송 button stay above the keyboard.
+     With no keyboard (desktop / normal mobile) this resets to CSS. */
+  let vvRaf = 0;
+  let vvTimer = 0;
+  function resetViewport() {
+    const layer = $('modalChat');
+    if (!layer) return;
+    layer.classList.remove('is-vv');
+    layer.style.position = ''; layer.style.top = ''; layer.style.left = '';
+    layer.style.right = ''; layer.style.bottom = '';
+    layer.style.width = ''; layer.style.height = '';
+  }
+  function applyViewport() {
+    const layer = $('modalChat');
+    if (!layer) return;
+    if (!isOpen()) { resetViewport(); return; }
+    const vv = global.visualViewport;
+    if (!vv) return;
+    const lw = global.innerWidth || 0, lh = global.innerHeight || 0;
+    const vw = Math.round(vv.width), vh = Math.round(vv.height);
+    const ox = Math.round(vv.offsetLeft || 0), oy = Math.round(vv.offsetTop || 0);
+    const shrunk = (lh - vh > 48) || (lw - vw > 48);
+    if (!shrunk) { resetViewport(); return; }
+    layer.classList.add('is-vv');
+    layer.style.position = 'absolute';
+    layer.style.top = oy + 'px';
+    layer.style.left = ox + 'px';
+    layer.style.right = 'auto';
+    layer.style.bottom = 'auto';
+    layer.style.width = vw + 'px';
+    layer.style.height = vh + 'px';
+    scrollLog();
+  }
+  function scheduleViewport(delay) {
+    if (vvRaf) cancelAnimationFrame(vvRaf);
+    if (global.requestAnimationFrame) vvRaf = global.requestAnimationFrame(function () { vvRaf = 0; applyViewport(); });
+    clearTimeout(vvTimer);
+    vvTimer = setTimeout(applyViewport, delay || 120);
+  }
   function tagLabel(ch) {
     if (ch === 'guild') return t('chatTabGuild');
     if (ch === 'system') return t('chatTabSystem');
@@ -117,7 +160,8 @@
 
   function renderLog() {
     if (!els.log) return;
-    const rows = fullFeed().filter(function (m) { return m.ch === tab; });
+    /* '전체' = every channel (전체·길드·시스템); 길드/시스템 tabs filter to one channel. */
+    const rows = fullFeed().filter(function (m) { return tab === 'all' || m.ch === tab; });
     els.log.textContent = '';
     if (!rows.length) {
       const empty = document.createElement('div');
@@ -210,16 +254,19 @@
     renderLog();
     scrollLog();
     if (global.__veldrin && global.__veldrin.showModal) global.__veldrin.showModal('modalChat');
+    scheduleViewport(0);
     setTimeout(function () {
       if (tab !== 'system' && els.input) {
         try { els.input.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
       }
+      applyViewport();
       scrollLog();
     }, 90);
   }
 
   function close() {
     if (global.__veldrin && global.__veldrin.hideModal) global.__veldrin.hideModal('modalChat');
+    setTimeout(resetViewport, 260);
   }
 
   /* ── bindings ──────────────────────────────────────────────── */
@@ -257,8 +304,22 @@
     document.addEventListener('veldrin:lang', function () {
       syncForm();
       renderMini();
-      if (isOpen()) renderLog();
+      scrollLog();
     });
+    /* keyboard / viewport listeners */
+    if (global.visualViewport) {
+      global.visualViewport.addEventListener('resize', function () { scheduleViewport(140); });
+      global.visualViewport.addEventListener('scroll', function () { scheduleViewport(60); });
+    }
+    global.addEventListener('resize', function () { scheduleViewport(140); });
+    global.addEventListener('orientationchange', function () { setTimeout(applyViewport, 80); });
+    const layer = $('modalChat');
+    if (layer) {
+      layer.addEventListener('focusin', function () {
+        if (document.activeElement === els.input) setTimeout(applyViewport, 240);
+      });
+      layer.addEventListener('focusout', function () { setTimeout(applyViewport, 240); });
+    }
   }
 
   function init() {
@@ -286,7 +347,8 @@
     send: send,
     getTab: function () { return tab; },
     getMessages: function () { return fullFeed(); },
-    getStored: function () { return msgs.slice(); }
+    getStored: function () { return msgs.slice(); },
+    applyViewport: applyViewport
   };
 
   if (document.readyState === 'loading') {
