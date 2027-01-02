@@ -223,8 +223,8 @@
   </style>
 
   <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
-  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-minichat1" onload="this.onload=null;this.rel='stylesheet';">
-  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-minichat1"></noscript>
+  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-chatright1" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-chatright1"></noscript>
 </head>
 <body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
@@ -780,6 +780,36 @@
       <button class="lobby-mini-chat" id="lobbyMiniChat" type="button" aria-label="채팅 열기" data-i18n-aria="chatAriaOpen" title="채팅" data-i18n-title="lobbyChat">
         <span class="mini-chat-lines" id="miniChatLines"></span>
       </button>
+
+    <!-- ══════════ STEP 0.22/0.23 · CHAT DRAWER (전체 · 길드 · 시스템)
+         Lives inside #lobbyFrame so it docks to the REAL viewport right edge (side drawer). ══════════ -->
+    <div class="modal-layer modal-chat-layer" id="modalChat" role="dialog" aria-modal="true" aria-labelledby="chatPanelTitle" hidden>
+      <div class="scrim-blur" data-close-scrim></div>
+      <div class="panel panel-chat" role="document">
+        <header class="panel-head">
+          <div class="medallion" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M4 6.6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7.6L6.6 20v-3.4H6a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 9.2h8M8 12.2h5.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+          <div class="head-text">
+            <h2 class="panel-title" id="chatPanelTitle" data-i18n="chatTitle">채팅</h2>
+            <p class="panel-kicker" data-i18n="chatKicker">전체 · 길드 · 시스템</p>
+          </div>
+          <button class="btn-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2.2 2.2 11.8 11.8M11.8 2.2 2.2 11.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <div class="chat-tabs" id="chatTabs" role="tablist" aria-label="Chat channels" data-i18n-aria="chatTabsAria">
+          <button class="chat-tab is-active" type="button" role="tab" aria-selected="true" data-chat-tab="all"><span data-i18n="chatTabAll">전체</span></button>
+          <button class="chat-tab" type="button" role="tab" aria-selected="false" data-chat-tab="guild"><span data-i18n="chatTabGuild">길드</span></button>
+          <button class="chat-tab" type="button" role="tab" aria-selected="false" data-chat-tab="system"><span data-i18n="chatTabSystem">시스템</span></button>
+        </div>
+        <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
+        <form class="chat-form" id="chatForm" autocomplete="off">
+          <input class="chat-input" id="chatInput" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="메시지를 입력하세요" aria-label="메시지 입력" data-i18n-aria="chatInputAria">
+          <button class="chat-send" id="chatSend" type="submit"><span data-i18n="chatSend">전송</span></button>
+        </form>
+      </div>
+    </div>
     </div>
 
     <!-- ══════════ STEP 0.7 · HERO ROSTER & TEAM FORMATION (full viewport) ══════════ -->
@@ -2269,59 +2299,30 @@
       </div>
     </div>
 
-    <!-- ══════════ STEP 0.22 · CHAT DRAWER (전체 · 길드 · 시스템) ══════════ -->
-    <div class="modal-layer modal-chat-layer" id="modalChat" role="dialog" aria-modal="true" aria-labelledby="chatPanelTitle" hidden>
-      <div class="scrim-blur" data-close-scrim></div>
-      <div class="panel panel-chat" role="document">
-        <header class="panel-head">
-          <div class="medallion" aria-hidden="true">
-            <svg viewBox="0 0 24 24" focusable="false"><path d="M4 6.6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7.6L6.6 20v-3.4H6a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 9.2h8M8 12.2h5.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-          </div>
-          <div class="head-text">
-            <h2 class="panel-title" id="chatPanelTitle" data-i18n="chatTitle">채팅</h2>
-            <p class="panel-kicker" data-i18n="chatKicker">전체 · 길드 · 시스템</p>
-          </div>
-          <button class="btn-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
-            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2.2 2.2 11.8 11.8M11.8 2.2 2.2 11.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          </button>
-        </header>
-        <div class="chat-tabs" id="chatTabs" role="tablist" aria-label="Chat channels" data-i18n-aria="chatTabsAria">
-          <button class="chat-tab is-active" type="button" role="tab" aria-selected="true" data-chat-tab="all"><span data-i18n="chatTabAll">전체</span></button>
-          <button class="chat-tab" type="button" role="tab" aria-selected="false" data-chat-tab="guild"><span data-i18n="chatTabGuild">길드</span></button>
-          <button class="chat-tab" type="button" role="tab" aria-selected="false" data-chat-tab="system"><span data-i18n="chatTabSystem">시스템</span></button>
-        </div>
-        <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
-        <form class="chat-form" id="chatForm" autocomplete="off">
-          <input class="chat-input" id="chatInput" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="메시지를 입력하세요" aria-label="메시지 입력" data-i18n-aria="chatInputAria">
-          <button class="chat-send" id="chatSend" type="submit"><span data-i18n="chatSend">전송</span></button>
-        </form>
-      </div>
-    </div>
-
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="sr-only" id="srLive" aria-live="polite"></div>
   </div>
 </div>
 
-<script src="js/splash.js?v=20270102-minichat1" defer></script>
-<script src="js/i18n.js?v=20270102-minichat1" defer></script>
-<script src="js/audio.js?v=20270102-minichat1" defer></script>
-<script src="js/fx.js?v=20270102-minichat1" defer></script>
-<script src="js/heroes_data.js?v=20270102-minichat1" defer></script>
-<script src="js/skills_data.js?v=20270102-minichat1" defer></script>
-<script src="js/heroes.js?v=20270102-minichat1" defer></script>
-<script src="js/equip.js?v=20270102-minichat1" defer></script>
-<script src="js/market.js?v=20270102-minichat1" defer></script>
-<script src="js/showcase.js?v=20270102-minichat1" defer></script>
-<script src="js/lobby-fx.js?v=20270102-minichat1" defer></script>
-<script src="js/lobby.js?v=20270102-minichat1" defer></script>
-<script src="js/roster.js?v=20270102-minichat1" defer></script>
-<script src="js/codex.js?v=20270102-minichat1" defer></script>
-<script src="js/gacha.js?v=20270102-minichat1" defer></script>
-<script src="js/fusion.js?v=20270102-minichat1" defer></script>
-<script src="js/lobbyextras.js?v=20270102-minichat1" defer></script>
-<script src="js/lobbychat.js?v=20270102-minichat1" defer></script>
-<script src="js/formation.js?v=20270102-minichat1" defer></script>
-<script src="js/app.js?v=20270102-minichat1" defer></script>
+<script src="js/splash.js?v=20270102-chatright1" defer></script>
+<script src="js/i18n.js?v=20270102-chatright1" defer></script>
+<script src="js/audio.js?v=20270102-chatright1" defer></script>
+<script src="js/fx.js?v=20270102-chatright1" defer></script>
+<script src="js/heroes_data.js?v=20270102-chatright1" defer></script>
+<script src="js/skills_data.js?v=20270102-chatright1" defer></script>
+<script src="js/heroes.js?v=20270102-chatright1" defer></script>
+<script src="js/equip.js?v=20270102-chatright1" defer></script>
+<script src="js/market.js?v=20270102-chatright1" defer></script>
+<script src="js/showcase.js?v=20270102-chatright1" defer></script>
+<script src="js/lobby-fx.js?v=20270102-chatright1" defer></script>
+<script src="js/lobby.js?v=20270102-chatright1" defer></script>
+<script src="js/roster.js?v=20270102-chatright1" defer></script>
+<script src="js/codex.js?v=20270102-chatright1" defer></script>
+<script src="js/gacha.js?v=20270102-chatright1" defer></script>
+<script src="js/fusion.js?v=20270102-chatright1" defer></script>
+<script src="js/lobbyextras.js?v=20270102-chatright1" defer></script>
+<script src="js/lobbychat.js?v=20270102-chatright1" defer></script>
+<script src="js/formation.js?v=20270102-chatright1" defer></script>
+<script src="js/app.js?v=20270102-chatright1" defer></script>
 </body>
 </html>
