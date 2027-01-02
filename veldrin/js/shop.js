@@ -12,8 +12,9 @@
        gem   → VeldrinHeroes.addGems/spendGems  (한국어 명칭 젬 — i18n 기준)
        energy→ VeldrinHeroes.addEnergy (에너지 충전)
        skillstones → VeldrinSkillEnhance.addStones (스킬 강화 재료)
-       ticket_hero · ticket_gear · ticket_relic · ticket_ssr · ticket_ur →
+       ticket_hero · ticket_gear · ticket_relic · ticket_sr →
          veldrin.shop.v1 인벤토리에 저장되고 소환 화면에서 자동 소비
+       (SSR/UR 확정권 상품은 판매하지 않는다 — 기존 저장분은 gacha.js에서만 소비)
        cosmetic_* · essence_fire → veldrin.shop.v1 영속 인벤토리
        mileage → 젬 결제액의 10% 적립, 마일리지 탭에서 사용
      한도(1회 한정 · 일일 05:00 · 주간 월요일 05:00 · 한정 기간)는 실제 시각으로
@@ -45,8 +46,6 @@
     ranking: A + 'ico_ranking.webp',
     skillstone: A + 'ico_skillstone.webp',
     elFire: A + 'el_fire.webp',
-    tierUr: A + 'tier_ur.webp',
-    tierSsr: A + 'tier_ssr.webp',
     eq193: A + 'equip/eq_193.webp',
     eq485: A + 'equip/eq_485.webp',
     frame: A + 'frames/frame150.webp',
@@ -72,7 +71,7 @@
      period    : daily(05:00) | weekly(월 05:00) | limited(ends[id]) | none
      once      : true → 1회 한정 (period none)
      grant     : gold · gems · energy · skillstones · ticket_hero ·
-                 ticket_gear · ticket_relic · ticket_ssr · ticket_ur ·
+                 ticket_gear · ticket_relic · ticket_sr ·
                  essence_fire · cosmetic_*
      ─────────────────────────────────────────────────────────────── */
   const PRODUCTS = [
@@ -83,7 +82,7 @@
       art: ICON.heroYukihime, price: { cur: 'gem', n: 1200 }, oldPrice: 3600,
       limit: 1, period: 'none', once: true, timeFmt: 'none',
       ribbon: 'limited', plaque: 'best',
-      grant: { ticket_ssr: 1, ticket_hero: 10, gold: 50000, energy: 60, skillstones: 30 }
+      grant: { ticket_sr: 1, ticket_hero: 10, gold: 50000, energy: 60, skillstones: 30 }
     },
     {
       id: 'starter_growth', tab: 'starter',
@@ -140,12 +139,6 @@
       nameKey: 'shopP_ticket_hero_10_n', descKey: 'shopP_ticket_hero_10_d',
       icon: ICON.quest, badge: 'best', price: { cur: 'gem', n: 1800 },
       limit: 2, period: 'daily', timeFmt: 'hms', grant: { ticket_hero: 10 }
-    },
-    {
-      id: 'ticket_ssr_1', tab: 'ticket', qty: '×1',
-      nameKey: 'shopP_ticket_ssr_1_n', descKey: 'shopP_ticket_ssr_1_d',
-      icon: ICON.tierSsr, badge: 'hot', price: { cur: 'gem', n: 2400 },
-      limit: 1, period: 'weekly', timeFmt: 'weekly', grant: { ticket_ssr: 1 }
     },
     {
       id: 'ticket_gear_1', tab: 'ticket', qty: '×1',
@@ -250,17 +243,11 @@
 
     /* ══ 스페셜 (special) ══ */
     {
-      id: 'special_ur_ticket', tab: 'special',
-      nameKey: 'shopP_special_ur_ticket_n', descKey: 'shopP_special_ur_ticket_d',
-      icon: ICON.tierUr, badge: 'ur', price: { cur: 'gem', n: 9800 },
-      limit: 1, period: 'none', once: true, timeFmt: 'none', grant: { ticket_ur: 1 }
-    },
-    {
       id: 'special_pickup_pack', tab: 'special',
       nameKey: 'shopP_special_pickup_pack_n', descKey: 'shopP_special_pickup_pack_d',
       icon: ICON.portraitYukihime, badge: 'best', price: { cur: 'gem', n: 4900 },
       limit: 1, period: 'limited', limitedMs: LIM_DAY, timeFmt: 'dhm',
-      grant: { ticket_ur: 1, gems: 1500, skillstones: 50, gold: 100000 }
+      grant: { ticket_sr: 1, gems: 1500, skillstones: 50, gold: 100000 }
     },
     {
       id: 'special_relic_pack', tab: 'special',
@@ -575,8 +562,7 @@
         t('shopInvHero', { n: fmtNum(inv('ticket_hero')) }),
         t('shopInvGear', { n: fmtNum(inv('ticket_gear')) }),
         t('shopInvRelic', { n: fmtNum(inv('ticket_relic')) }),
-        t('shopInvSsr', { n: fmtNum(inv('ticket_ssr')) }),
-        t('shopInvUr', { n: fmtNum(inv('ticket_ur')) })
+        t('shopInvSr', { n: fmtNum(inv('ticket_sr')) })
       ];
     } else {
       lines = [t('shopRailNote1'), t('shopRailNote2')];

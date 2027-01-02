@@ -1,14 +1,16 @@
 /* ═══════════════════════════════════════════════════════════════
    VELDRIN KNIGHTS — STEP 0.15 HERO SUMMON (영웅 소환 · GACHA)
    • 4 banners: 픽업 소환 (yukihime UP) · 일반 소환 (all 51) · 장비 소환 (Gems) · 유물 소환 (Gold)
-   • Exact locked rates: UR 0.05% · SSR 1.95% · SR 15% · R 35% · N 48%
+   • Exact locked rates (hero banners): UR 0.05% · SSR 1% · SR 5% · R 35% · N 58.95%
+     (gear / relic banners unchanged: UR 0.5% · SSR 4.5% · SR 20% · R 35% · N 40%)
    • 10-pull SR+ guarantee · hard pity 100 (separate per banner)
        pickup   → 100th pull = yukihime 100%  (natural UR: 50% yukihime / 50% char_03·char_27)
        standard → 100th pull = random UR among yukihime · char_03 · char_27
    • Duplicate copies (×N) stack in localStorage veldrin.gacha.v1
    • Costs: hero 1회 200 / 10회 1,800 GEMS · gear 1회 200 / 10회 1,800 GEMS
             relic 1회 1,000 / 10회 9,000 GOLD · starter gems 18,000 · +1,800 test refill
-   • Shop summon tickets are consumed first (hero/gear/relic · SSR·UR 확정권)
+   • Shop summon tickets are consumed first (hero/gear/relic · SR 확정권 = SR 100% 확정)
+     · legacy SSR/UR 확정권 tickets already in a save are still honoured (no longer sold)
    • Cinematic pull: rotating magic circle + rarity beam → UR/SSR reveal splash →
      3D rotateY flip result grid (1 big card · 5×2 cards)
    ═══════════════════════════════════════════════════════════════ */
@@ -30,10 +32,11 @@
     ticket_gear: 'assets/ui/pack544/equip/eq_193.webp',
     ticket_relic: 'assets/ui/pack544/equip/eq_485.webp',
     ticket_ssr: 'assets/ui/pack544/tier_ssr.webp',
-    ticket_ur: 'assets/ui/pack544/tier_ur.webp'
+    ticket_ur: 'assets/ui/pack544/tier_ur.webp',
+    ticket_sr: 'assets/ui/pack544/tier_sr.webp'
   };
   const REFILL = 1800;
-  const RATES = { UR: 0.0005, SSR: 0.0195, SR: 0.15, R: 0.35, N: 0.48 };
+  const RATES = { UR: 0.0005, SSR: 0.01, SR: 0.05, R: 0.35, N: 0.5895 };
   const RARITY_ORDER = ['UR', 'SSR', 'SR', 'R', 'N'];
   const RANK = { N: 1, R: 2, SR: 3, SSR: 4, UR: 5 };
   const PITY_MAX = 100;
@@ -241,6 +244,7 @@
     if (count === 1) {
       if (shopTicket('ticket_ur') >= 1) return { cur: 'ticket_ur', n: 1 };
       if (shopTicket('ticket_ssr') >= 1) return { cur: 'ticket_ssr', n: 1 };
+      if (shopTicket('ticket_sr') >= 1) return { cur: 'ticket_sr', n: 1 };
     }
     if (shopTicket('ticket_hero') >= count) return { cur: 'ticket_hero', n: count };
     return { cur: 'gem', n: COST[count] };
@@ -283,15 +287,19 @@
     if (r < RATES.UR + RATES.SSR) return 'SSR';
     return 'SR';
   }
-  function drawOne(bannerKey, forceSRPlus, forceSSR, forceUR) {
+  function drawOne(bannerKey, forceSRPlus, forceSSR, forceUR, forceSRExact) {
     const b = BANNERS[bannerKey];
     const pityBefore = st.pity[bannerKey];
     const isPity = (pityBefore + 1) >= PITY_MAX;
-    const guaranteed = isPity || forceUR || forceSSR;
+    const guaranteed = isPity || forceUR || forceSSR || forceSRExact;
     let rarity, heroId;
     if (isPity || forceUR) {
       rarity = 'UR';
       heroId = bannerKey === 'pickup' ? PICKUP_HERO : pickOne(b.urPool);
+    } else if (forceSRExact) {
+      /* SR 확정 소환권 — exactly one SR hero (hard pity above still wins) */
+      rarity = 'SR';
+      heroId = pickOne(POOLS.SR);
     } else if (forceSSR) {
       rarity = (rng() < RATES.UR / (RATES.UR + RATES.SSR)) ? 'UR' : 'SSR';
       if (rarity === 'UR') heroId = bannerKey === 'pickup' ? ((rng() < 0.5) ? PICKUP_HERO : pickOne(PICKUP_OFF)) : pickOne(b.urPool);
@@ -327,7 +335,7 @@
     let sawSRPlus = false;
     for (let i = 0; i < count; i++) {
       const forceSR = (count === 10 && i === 9 && !sawSRPlus);
-      const r = drawOne(bannerKey, forceSR, (cost.cur === 'ticket_ssr' && i === 0), (cost.cur === 'ticket_ur' && i === 0));
+      const r = drawOne(bannerKey, forceSR, (cost.cur === 'ticket_ssr' && i === 0), (cost.cur === 'ticket_ur' && i === 0), (cost.cur === 'ticket_sr' && i === 0));
       if (RANK[r.rarity] >= RANK.SR) sawSRPlus = true;
       results.push(r);
     }
