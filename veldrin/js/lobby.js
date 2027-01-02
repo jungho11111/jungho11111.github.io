@@ -15,6 +15,8 @@
 
   let entered = false;
   let bubbleIdx = 0;
+  let bubbleSlot = 0;
+  let queuedRender = null;
   let energyTimer = 0;
   let currentNoticeKey = null;
   let els = {};
@@ -169,23 +171,72 @@
     toast(t('lobbyRenameDone'));
   }
 
-  /* ── speech bubble & hero stage ───────────────────────────────── */
-  function showBubble(idx, animate) {
-    const hero = H.getRepresentativeHero();
-    const lines = H.bubbleLines(hero.id, lang());
+  /* ── speech bubble & 5-hero V stage ───────────────────────────── */
+  function teamSlots() {
+    try { return (H && H.getTeamSlots) ? H.getTeamSlots() : []; } catch (e) { return []; }
+  }
+
+  function formationGrid() {
+    try {
+      if (global.VeldrinFormation && typeof global.VeldrinFormation.getGrid === 'function') return global.VeldrinFormation.getGrid();
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  function showBubble(idx, animate, slotIdx) {
+    const slots = teamSlots();
+    let sIdx = (slotIdx == null) ? 0 : slotIdx;
+    if (sIdx < 0 || sIdx >= slots.length) sIdx = 0;
+    let heroId = slots[sIdx] || (H.getRepresentativeHero() || {}).id || '';
+    let lines = heroId ? H.bubbleLines(heroId, lang()) : [];
+    if (!lines.length && sIdx !== 0) {
+      sIdx = 0;
+      heroId = slots[0] || heroId;
+      lines = H.bubbleLines(heroId, lang());
+    }
+    bubbleSlot = sIdx;
     if (!lines.length) { els.heroBubble.hidden = true; return; }
     els.heroBubble.hidden = false;
     bubbleIdx = ((idx % lines.length) + lines.length) % lines.length;
     els.heroBubbleText.textContent = lines[bubbleIdx];
-    els.heroBubble.setAttribute('data-hero', hero.id);
+    els.heroBubble.setAttribute('data-hero', heroId);
+    els.heroBubble.setAttribute('data-slot', String(sIdx));
     els.heroBubble.setAttribute('data-line', String(bubbleIdx));
     if (animate) retrigger(els.heroBubble, 'is-pop');
+  }
+
+  function renderMate(m, slotIdx, slots, animate) {
+    if (!m || !m.btn || !m.art) return;
+    const id = slots[slotIdx];
+    const hero = id ? H.getHero(id) : null;
+    if (!hero) {
+      m.btn.hidden = true;
+      m.btn.setAttribute('data-hero', '');
+      m.art.innerHTML = '';
+      return;
+    }
+    m.btn.hidden = false;
+    const standing = H.standingArt ? H.standingArt(id) : null;
+    const slotPath = H.artSlot(id);
+    if (slotPath) {
+      m.art.innerHTML = '<img class="hero-svg hero-art-photo hero-art-standing" data-rarity="' + hero.rarity + '" src="' + slotPath + '" alt="" draggable="false" decoding="async">';
+    } else {
+      m.art.innerHTML = H.artHtml(id);
+    }
+    const name = H.displayName(id, lang());
+    m.btn.setAttribute('data-hero', id);
+    m.btn.setAttribute('data-rarity', hero.rarity || 'N');
+    m.btn.setAttribute('data-standing', standing ? 'true' : 'false');
+    m.btn.setAttribute('aria-label', name + ' — ' + t('lobbyTapHint'));
+    m.btn.setAttribute('title', name);
+    if (animate) retrigger(m.art, 'is-swap');
   }
 
   function renderHero(opts) {
     opts = opts || {};
     const hero = H.getRepresentativeHero();
     const id = hero.id;
+    const slots = teamSlots();
     const slotPath = H.artSlot(id);
     const standing = H.standingArt ? H.standingArt(id) : null;
 
@@ -193,7 +244,7 @@
     els.portraitInner.innerHTML = H.portraitHtml(id);
     els.portrait.setAttribute('data-hero', id);
 
-    // center stage art — Slot 1 leader always drives the lobby figure
+    // center front — Slot 1 leader always drives the lobby figure
     if (slotPath) {
       els.heroArt.innerHTML = '';
       els.heroArtImg.hidden = false;
@@ -209,8 +260,21 @@
     els.heroStage.setAttribute('data-art-mode', hero.artMode);
     els.heroStage.setAttribute('data-standing', standing ? 'true' : 'false');
     els.heroStage.setAttribute('aria-label', H.displayName(id, lang()) + ' — ' + t('lobbyTapHint'));
-    // approved full-body standing cutout (yukihime v2) stands free — hide the placeholder slot chips
+    // approved full-body standing cutouts stand free — hide the placeholder slot chips
     if (els.heroArea) els.heroArea.classList.toggle('has-standing', !!standing);
+
+    // inner pair (team[1], team[2]) + outer pair (team[3], team[4]) complete the V
+    if (els.mates) {
+      els.mates.forEach(function (m, i) { renderMate(m, i + 1, slots, !!opts.animate); });
+    }
+    // live 전투 대형 snapshot (grid signature + each figure's 0 back / 1 mid / 2 front column)
+    const grid = formationGrid();
+    if (els.heroArea) els.heroArea.setAttribute('data-formation', grid ? grid.map(function (v) { return v || '-'; }).join(',') : '');
+    if (grid) {
+      const colOf = function (hid) { const k = grid.indexOf(hid); return k >= 0 ? (k % 3) : -1; };
+      els.heroStage.setAttribute('data-formation-col', String(colOf(id)));
+      if (els.mates) els.mates.forEach(function (m, i) { if (m && m.btn) m.btn.setAttribute('data-formation-col', String(colOf(slots[i + 1]))); });
+    }
 
     // art-mode badges + slot note
     if (standing) {
@@ -228,23 +292,47 @@
       retrigger(els.heroArt, 'is-swap');
       retrigger(els.portraitInner, 'is-swap');
     }
-    if (opts.resetBubble !== false) showBubble(0, !!opts.animate);
+    if (opts.resetBubble !== false) {
+      bubbleSlot = 0;
+      showBubble(0, !!opts.animate, 0);
+    } else if (!els.heroBubble.hidden) {
+      showBubble(bubbleIdx, false, bubbleSlot);
+    }
     updateHeroModalState();
   }
 
-  function tapHero() {
-    const hero = H.getRepresentativeHero();
-    const lines = H.bubbleLines(hero.id, lang());
-    retrigger(els.heroStage, 'is-bounce');
-    showBubble(bubbleIdx + 1, true);
+  function tapFigure(slotIdx) {
+    const slots = teamSlots();
+    const id = slots[slotIdx] || slots[0];
+    if (!id || !H.getHero(id)) return;
+    const isLeader = slotIdx === 0 || !els.mates;
+    const btn = isLeader ? els.heroStage : els.mates[slotIdx - 1].btn;
+    if (!btn) return;
+    retrigger(btn, 'is-bounce');
+    const nextIdx = (bubbleSlot === slotIdx) ? bubbleIdx + 1 : 0;
+    showBubble(nextIdx, true, slotIdx);
     sfxSelect();
     try {
-      if (LobbyFX && els.heroStage) {
-        const r = els.heroStage.getBoundingClientRect();
-        LobbyFX.burst(r.left + r.width * 0.5, r.top + r.height * 0.42, 26);
+      if (LobbyFX) {
+        const r = btn.getBoundingClientRect();
+        LobbyFX.burst(r.left + r.width * 0.5, r.top + r.height * 0.42, isLeader ? 26 : 16);
       }
     } catch (e) { /* ignore */ }
-    if (!lines.length) els.heroBubble.hidden = true;
+  }
+  function tapHero() { tapFigure(0); }
+
+  /* coalesce rapid registry events (5 slot writes + formation in one tap) into one render */
+  function queueLobbyRender(opts) {
+    if (!queuedRender) queuedRender = { animate: false, resetBubble: false, _scheduled: true };
+    if (opts && opts.animate) queuedRender.animate = true;
+    if (opts && opts.resetBubble) queuedRender.resetBubble = true;
+    if (queuedRender._queued) return;
+    queuedRender._queued = true;
+    Promise.resolve().then(function () {
+      const o = queuedRender;
+      queuedRender = null;
+      if (o) renderHero(o);
+    });
   }
 
   /* ── hero formation modal (Slot 1 switcher) ───────────────────── */
@@ -366,7 +454,7 @@
     if (els.nickEditRow && !els.nickEditRow.hidden) els.nickInput.placeholder = t('lobbyRenamePlaceholder');
     buildHeroCards();
     renderHero({ resetBubble: false });
-    showBubble(bubbleIdx, false);
+    showBubble(bubbleIdx, false, bubbleSlot);
     if (currentNoticeKey) paintNotice(currentNoticeKey);
   }
 
@@ -382,6 +470,11 @@
         e.preventDefault();
         tapHero();
       }
+    });
+    // V-formation teammates — tap any of the 5 heroes for that hero's line + select SFX
+    (els.mates || []).forEach(function (m, i) {
+      if (!m || !m.btn) return;
+      m.btn.addEventListener('click', function () { tapFigure(i + 1); });
     });
 
     // nickname
@@ -485,12 +578,14 @@
     // hero registry events → live swap everywhere
     H.subscribe(function (ev) {
       if (ev.type === 'hero') {
-        // Slot I (Leader) drives the lobby stage + avatar; other slots stay in the roster
-        if (ev.leaderChanged !== false) renderHero({ animate: true, resetBubble: true });
+        // ANY team slot (team[0..4]) change → the 5-hero V formation immediately re-syncs
+        queueLobbyRender({ animate: true, resetBubble: true });
       } else if (ev.type === 'resources') {
         paintResources();
       } else if (ev.type === 'formation') {
         paintPower();
+        // 전투 대형 changed → re-sync the standing 5-hero V in the Lobby too
+        queueLobbyRender({ animate: true, resetBubble: false });
       } else if (ev.type === 'equip') {
         paintPower();
       } else if (ev.type === 'nickname') {
@@ -556,6 +651,9 @@
       heroStage: $('heroStage'),
       heroArt: $('heroArt'),
       heroArtImg: $('heroArtImg'),
+      mates: [1, 2, 3, 4].map(function (n) {
+        return { btn: $('heroMate' + n), art: $('heroArt' + n) };
+      }).filter(function (m) { return !!(m.btn && m.art); }),
       artSlotChip: $('artSlotChip'),
       sdChip: $('sdChip'),
       heroSlotNote: $('heroSlotNote'),

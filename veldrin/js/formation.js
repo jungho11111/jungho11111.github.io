@@ -276,6 +276,7 @@
     if (curIdx >= 0) state.grid[curIdx] = occupant || null;
     state.grid[targetIdx] = heroId;
     saveState();
+    H.notifyFormation();
     selectedHero = null; selectedTile = -1;
     sfxConfirm();
     const name = heroName(heroId);
@@ -289,6 +290,7 @@
     state.grid[a] = hb || null;
     state.grid[b] = ha || null;
     saveState();
+    H.notifyFormation();
     selectedTile = -1;
     sfxConfirm();
     const moved = hb || ha;

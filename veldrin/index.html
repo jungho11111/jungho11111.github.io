@@ -223,8 +223,8 @@
   </style>
 
   <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
-  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-sfxclean1" onload="this.onload=null;this.rel='stylesheet';">
-  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-sfxclean1"></noscript>
+  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-lobby5team" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-lobby5team"></noscript>
 </head>
 <body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
@@ -568,14 +568,30 @@
          --hu (HUD unit, px per 1280×720 design px) is set by app.js resizeFrame(). -->
     <div class="lobby-frame" id="lobbyFrame">
 
-      <!-- Representative hero stage (Slot 1) -->
-      <div class="hero-area" id="heroArea">
-        <div class="hero-stage" id="heroStage" role="button" tabindex="0" aria-label="Hero">
+      <!-- STEP 0.20 · 5-hero V-formation stage: leader (Slot 1) centre front · inner pair (Slot 2·3) · outer pair (Slot 4·5) -->
+      <div class="hero-area" id="heroArea" data-team-size="5">
+        <div class="hero-stage" id="heroStage" role="button" tabindex="0" aria-label="Hero" data-slot="0" data-depth="leader">
           <div class="hero-halo" aria-hidden="true"></div>
           <div class="hero-art" id="heroArt"></div>
           <img class="hero-art-img" id="heroArtImg" alt="" draggable="false" hidden>
           <div class="hero-shadow" aria-hidden="true"></div>
         </div>
+        <button class="hero-mate hero-mate-inner" id="heroMate1" type="button" data-slot="1" data-depth="inner" aria-label="">
+          <span class="hero-art" id="heroArt1"></span>
+          <span class="hero-mate-shadow" aria-hidden="true"></span>
+        </button>
+        <button class="hero-mate hero-mate-inner" id="heroMate2" type="button" data-slot="2" data-depth="inner" aria-label="">
+          <span class="hero-art" id="heroArt2"></span>
+          <span class="hero-mate-shadow" aria-hidden="true"></span>
+        </button>
+        <button class="hero-mate hero-mate-outer" id="heroMate3" type="button" data-slot="3" data-depth="outer" aria-label="">
+          <span class="hero-art" id="heroArt3"></span>
+          <span class="hero-mate-shadow" aria-hidden="true"></span>
+        </button>
+        <button class="hero-mate hero-mate-outer" id="heroMate4" type="button" data-slot="4" data-depth="outer" aria-label="">
+          <span class="hero-art" id="heroArt4"></span>
+          <span class="hero-mate-shadow" aria-hidden="true"></span>
+        </button>
         <div class="hero-chips">
           <span class="art-slot-chip" id="artSlotChip">일러스트 슬롯</span>
           <span class="sd-chip" id="sdChip" hidden>SD 모드</span>
@@ -2254,24 +2270,24 @@
   </div>
 </div>
 
-<script src="js/splash.js?v=20270102-sfxclean1" defer></script>
-<script src="js/i18n.js?v=20270102-sfxclean1" defer></script>
-<script src="js/audio.js?v=20270102-sfxclean1" defer></script>
-<script src="js/fx.js?v=20270102-sfxclean1" defer></script>
-<script src="js/heroes_data.js?v=20270102-sfxclean1" defer></script>
-<script src="js/skills_data.js?v=20270102-sfxclean1" defer></script>
-<script src="js/heroes.js?v=20270102-sfxclean1" defer></script>
-<script src="js/equip.js?v=20270102-sfxclean1" defer></script>
-<script src="js/market.js?v=20270102-sfxclean1" defer></script>
-<script src="js/showcase.js?v=20270102-sfxclean1" defer></script>
-<script src="js/lobby-fx.js?v=20270102-sfxclean1" defer></script>
-<script src="js/lobby.js?v=20270102-sfxclean1" defer></script>
-<script src="js/roster.js?v=20270102-sfxclean1" defer></script>
-<script src="js/codex.js?v=20270102-sfxclean1" defer></script>
-<script src="js/gacha.js?v=20270102-sfxclean1" defer></script>
-<script src="js/fusion.js?v=20270102-sfxclean1" defer></script>
-<script src="js/lobbyextras.js?v=20270102-sfxclean1" defer></script>
-<script src="js/formation.js?v=20270102-sfxclean1" defer></script>
-<script src="js/app.js?v=20270102-sfxclean1" defer></script>
+<script src="js/splash.js?v=20270102-lobby5team" defer></script>
+<script src="js/i18n.js?v=20270102-lobby5team" defer></script>
+<script src="js/audio.js?v=20270102-lobby5team" defer></script>
+<script src="js/fx.js?v=20270102-lobby5team" defer></script>
+<script src="js/heroes_data.js?v=20270102-lobby5team" defer></script>
+<script src="js/skills_data.js?v=20270102-lobby5team" defer></script>
+<script src="js/heroes.js?v=20270102-lobby5team" defer></script>
+<script src="js/equip.js?v=20270102-lobby5team" defer></script>
+<script src="js/market.js?v=20270102-lobby5team" defer></script>
+<script src="js/showcase.js?v=20270102-lobby5team" defer></script>
+<script src="js/lobby-fx.js?v=20270102-lobby5team" defer></script>
+<script src="js/lobby.js?v=20270102-lobby5team" defer></script>
+<script src="js/roster.js?v=20270102-lobby5team" defer></script>
+<script src="js/codex.js?v=20270102-lobby5team" defer></script>
+<script src="js/gacha.js?v=20270102-lobby5team" defer></script>
+<script src="js/fusion.js?v=20270102-lobby5team" defer></script>
+<script src="js/lobbyextras.js?v=20270102-lobby5team" defer></script>
+<script src="js/formation.js?v=20270102-lobby5team" defer></script>
+<script src="js/app.js?v=20270102-lobby5team" defer></script>
 </body>
 </html>
