@@ -6841,10 +6841,10 @@ html[data-lang="en"] .bag-mid-panel .bag-tab { font-size: calc(var(--d) * 8.2px)
   z-index: var(--hz); pointer-events: auto;
 }
 .hero-mate:focus-visible { outline: 2px solid #ffe9a8; outline-offset: 6px; }
-.hero-mate[data-slot="1"] { --ox: -175px; --hw: 268.8px; --hh: 352.8px; --yb: 184px; --hz: 2; }
-.hero-mate[data-slot="2"] { --ox: 175px;  --hw: 268.8px; --hh: 352.8px; --yb: 184px; --hz: 2; }
-.hero-mate[data-slot="3"] { --ox: -340px; --hw: 236.8px; --hh: 310.8px; --yb: 192px; --hz: 1; }
-.hero-mate[data-slot="4"] { --ox: 340px;  --hw: 236.8px; --hh: 310.8px; --yb: 192px; --hz: 1; }
+.hero-mate[data-slot="1"] { --ox: -195px; --hw: 268.8px; --hh: 352.8px; --yb: 184px; --hz: 2; }
+.hero-mate[data-slot="2"] { --ox: 195px;  --hw: 268.8px; --hh: 352.8px; --yb: 184px; --hz: 2; }
+.hero-mate[data-slot="3"] { --ox: -390px; --hw: 236.8px; --hh: 310.8px; --yb: 192px; --hz: 1; }
+.hero-mate[data-slot="4"] { --ox: 390px;  --hw: 236.8px; --hh: 310.8px; --yb: 192px; --hz: 1; }
 .hero-mate .hero-art { transform-origin: 50% 100%; }
 .hero-mate[data-slot="1"] .hero-art { animation-duration: 6.6s; animation-delay: -1.4s; }
 .hero-mate[data-slot="2"] .hero-art { animation-duration: 7.1s; animation-delay: -3.2s; }
@@ -6889,10 +6889,10 @@ html[data-lang="en"] .bag-mid-panel .bag-tab { font-size: calc(var(--d) * 8.2px)
 /* Compact landscape phones (915×412 · 844×390 …): V spread inside the
    clear centre courtyard — leader 280×270, inner 0.84×, outer 0.74× */
 @media (max-height: 600px) and (orientation: landscape) {
-  .hero-mate[data-slot="1"] { --ox: -128px; --hw: 235.2px; --hh: 226.8px; --yb: 156.3px; }
-  .hero-mate[data-slot="2"] { --ox: 128px;  --hw: 235.2px; --hh: 226.8px; --yb: 156.3px; }
-  .hero-mate[data-slot="3"] { --ox: -238px; --hw: 207.2px; --hh: 199.8px; --yb: 162.3px; }
-  .hero-mate[data-slot="4"] { --ox: 238px;  --hw: 207.2px; --hh: 199.8px; --yb: 162.3px; }
+  .hero-mate[data-slot="1"] { --ox: -150px; --hw: 235.2px; --hh: 226.8px; --yb: 156.3px; }
+  .hero-mate[data-slot="2"] { --ox: 150px;  --hw: 235.2px; --hh: 226.8px; --yb: 156.3px; }
+  .hero-mate[data-slot="3"] { --ox: -330px; --hw: 207.2px; --hh: 199.8px; --yb: 162.3px; }
+  .hero-mate[data-slot="4"] { --ox: 330px;  --hw: 207.2px; --hh: 199.8px; --yb: 162.3px; }
   .hero-bubble {
     left: calc(50% + var(--hu) * 305px);
     top: calc(50% - var(--hu) * 187px);

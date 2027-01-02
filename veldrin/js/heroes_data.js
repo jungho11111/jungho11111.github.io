@@ -105,6 +105,24 @@
       "ja": "花籠を抱えた村の花屋の少女。疲れた旅人に香り豊かな花束を手渡す。",
       "tw": "提著花籃的村莊花店少女，會送疲憊的旅人一束芬芳的花。"
     },
+    "lines": {
+      "ko": [
+        "꽃 한 송이 받아 가세요. 기운이 날 거예요.",
+        "오늘 막 핀 꽃은 향기가 달라요."
+      ],
+      "en": [
+        "Here, take a flower. It'll lift your spirits.",
+        "Today's fresh blooms smell extra sweet."
+      ],
+      "ja": [
+        "お花を一本どうぞ。元気が出ますよ。",
+        "今日咲いたばかりの花は香りが違います。"
+      ],
+      "tw": [
+        "送你一朵花吧，會有精神的。",
+        "今天剛開的花，香氣特別不同。"
+      ]
+    },
     "epithet": {
       "ko": "꽃집 소녀",
       "en": "Flower Girl",
@@ -445,6 +463,24 @@
       "ja": "音もなく塀を越える猫の義賊ニックス。忍び足で貴重な宝を持ち去る。",
       "tw": "悄無聲息翻牆的貓咪怪盜妮克斯，以無聲步伐帶走珍貴寶物。"
     },
+    "lines": {
+      "ko": [
+        "살금… 아무도 못 봤죠? 좋은 것 좀 챙겼어요.",
+        "고양이 앞에선 자물쇠도 항복이죠."
+      ],
+      "en": [
+        "Shh… nobody saw that, right? Nice loot, though.",
+        "Even locks surrender to a cat."
+      ],
+      "ja": [
+        "しーっ…誰も見てませんよね？いい物、頂きました。",
+        "猫の前では鍵もお手上げです。"
+      ],
+      "tw": [
+        "噓…沒人看到吧？撈到好東西了。",
+        "在貓面前，鎖也得投降。"
+      ]
+    },
     "epithet": {
       "ko": "고양이 도적",
       "en": "Cat Burglar",
@@ -604,6 +640,24 @@
       "ja": "いたずら好きな仔狐ココ。小さな口から吹く青い炎で大人も驚かせる。",
       "tw": "古靈精怪的幼狐可可，從小小嘴裡吹出的藍焰令大人也吃驚。"
     },
+    "lines": {
+      "ko": [
+        "후우… 내 파란 불꽃, 어때? 놀랐지?",
+        "응큼한 꾀는 내가 제일 잘해!"
+      ],
+      "en": [
+        "Fwoosh… my blue flame! Surprised?",
+        "Being a clever little fox is my specialty!"
+      ],
+      "ja": [
+        "ふーっ…青い炎、びっくりしたでしょ？",
+        "ずる賢いのは得意中の得意だよ！"
+      ],
+      "tw": [
+        "呼…我的藍色火焰，嚇到了吧？",
+        "機靈狡黠可是小狐狸的專長！"
+      ]
+    },
     "epithet": {
       "ko": "아기 여우",
       "en": "Little Fox",
@@ -644,6 +698,24 @@
       "en": "Kawa, a water yokai of the pond. As long as the dish on his head stays wet, no foe can push him back.",
       "ja": "沼に住む水の妖怪カワ。頭の皿の水が乾かぬ限り、誰にも負けない。",
       "tw": "住在池塘的水妖卡瓦，只要頭上的水盤不乾，就絕不會輸給任何人。"
+    },
+    "lines": {
+      "ko": [
+        "머리 위 접시에 물을 좀 채워 주세요.",
+        "물이 가득하면 누구에게도 안 져요!"
+      ],
+      "en": [
+        "Careful now, my head-dish is full to the brim.",
+        "Keep the water filled, and I fear nothing."
+      ],
+      "ja": [
+        "頭の皿の水、こぼさないようにそっとね。",
+        "水が満ちてさえいれば、負けはしません。"
+      ],
+      "tw": [
+        "小心別灑了我頭上的水盤啊。",
+        "只要水不乾，我誰都不怕！"
+      ]
     },
     "epithet": {
       "ko": "강의 요괴",
@@ -686,6 +758,24 @@
       "ja": "角が生え始めた赤鬼アカ。いたずら好きだが、一度熱くなると大きな金棒を振り回す。",
       "tw": "長出小角的紅鬼阿卡，平常愛惡作劇，一旦激動便會揮起大鐵棒。"
     },
+    "lines": {
+      "ko": [
+        "히히, 뿔 좀 만져 볼래? 간지러워!",
+        "한 번 흥분하면 큰 봉이 나간다!"
+      ],
+      "en": [
+        "Heh, wanna touch my horns? They tickle!",
+        "Once I'm riled, the big club comes out!"
+      ],
+      "ja": [
+        "へへ、角を触ってみる？くすぐったいぞ！",
+        "一度燃えたら金棒のお出ましだ！"
+      ],
+      "tw": [
+        "嘿嘿，想摸摸我的角嗎？好癢！",
+        "我一激動，大鐵棒就要上場了！"
+      ]
+    },
     "epithet": {
       "ko": "붉은 오니",
       "en": "Red Oni",
@@ -726,6 +816,24 @@
       "en": "A yokai born from an abandoned umbrella. He whips up eerie winds that snare his enemies' feet.",
       "ja": "捨てられた傘が目覚めた妖怪。奇妙な風を起こして敵の足を絡め取る。",
       "tw": "由被丟棄的傘甦醒而成的妖怪，掀起怪異的風絆住敵人雙腳。"
+    },
+    "lines": {
+      "ko": [
+        "우산 좀 펴 드릴까요? 비는 안 오지만요.",
+        "휘잉… 기묘한 바람이 발목을 잡지요."
+      ],
+      "en": [
+        "Shall I open my umbrella? No rain, though.",
+        "Whoosh… eerie winds will trip your foes."
+      ],
+      "ja": [
+        "傘を差しましょうか？雨なんて降ってませんけど。",
+        "ひゅう…奇妙な風が足元を絡め取ります。"
+      ],
+      "tw": [
+        "要我替你撐傘嗎？雖然沒下雨。",
+        "呼…怪風會纏住你的腳喔。"
+      ]
     },
     "epithet": {
       "ko": "우산 요괴",
@@ -768,6 +876,24 @@
       "ja": "消えない灯を宿した提灯の精霊ルミ。鬼火をたっぷり蓄え、闇を明るく照らす。",
       "tw": "燈火永不熄滅的燈籠精靈露米，蘊藏滿滿鬼火，照亮黑暗。"
     },
+    "lines": {
+      "ko": [
+        "어둠이 무섭다면 이 등불을 보세요.",
+        "도깨비불 가득! 밤도 낮처럼 환해요."
+      ],
+      "en": [
+        "Afraid of the dark? Just look at my lantern.",
+        "Full of spirit fire! Night shines bright as day."
+      ],
+      "ja": [
+        "暗闇が怖いなら、この灯りを見てください。",
+        "鬼火いっぱい！夜も昼のように明るいですよ。"
+      ],
+      "tw": [
+        "怕黑的話，就看看這盞燈吧。",
+        "滿滿鬼火！夜晚也亮如白晝。"
+      ]
+    },
     "epithet": {
       "ko": "등불 정령",
       "en": "Lantern Spirit",
@@ -809,6 +935,24 @@
       "ja": "ぽっこりお腹の狸の妖怪ポンポ。分厚い体で攻撃を受け止め、のんびり笑う。",
       "tw": "挺著圓滾滾肚子的蓬尾狸妖彭波，以厚實身軀擋下攻擊，仍慢條斯理地笑。"
     },
+    "lines": {
+      "ko": [
+        "볼록한 배 좀 만져 보실래요? 도톰하죠.",
+        "느긋하게 사는 게 최고라니까요."
+      ],
+      "en": [
+        "Wanna poke my round belly? Nice and thick, huh.",
+        "Taking it slow is the best way to live."
+      ],
+      "ja": [
+        "ぽっこりお腹、触ってみます？分厚いですよ。",
+        "のんびり生きるのが一番ですよ。"
+      ],
+      "tw": [
+        "要不要摸摸我圓圓的肚子？很厚實喔。",
+        "慢條斯理過日子最棒了。"
+      ]
+    },
     "epithet": {
       "ko": "너구리 요괴",
       "en": "Round Trickster",
@@ -849,6 +993,24 @@
       "en": "Brus, a tusker who charges straight ahead. His tusk-like spear punches a clean line through the enemy ranks.",
       "ja": "ただ真っすぐ突き進む牙の戦士ブルース。牙のように伸びた槍で敵陣を一文字に貫く。",
       "tw": "只顧向前衝鋒的獠牙戰士布魯斯，以如獠牙般伸出的長槍貫穿敵陣。"
+    },
+    "lines": {
+      "ko": [
+        "앞만 보고 간다! 내 창을 따라와!",
+        "뚫고, 돌진, 끝! 간단하잖아?"
+      ],
+      "en": [
+        "I charge straight ahead! Follow my spear!",
+        "Pierce, charge, done! Simple, right?"
+      ],
+      "ja": [
+        "前だけ見て進む！俺の槍について来い！",
+        "貫いて、突進、終わり！簡単だろう？"
+      ],
+      "tw": [
+        "我只顧往前衝！跟上我的槍！",
+        "貫穿、衝鋒、結束！很簡單吧？"
+      ]
     },
     "epithet": {
       "ko": "엄니 전사",
@@ -951,6 +1113,24 @@
       "ja": "山で腕を磨いた猿の拳士バロン。長い棒を自在に操り敵を払いのける。",
       "tw": "在山巒間磨練武藝的猴拳武者巴隆，隨心所欲地旋轉長棍掃開敵人。"
     },
+    "lines": {
+      "ko": [
+        "산에서 갈고닦은 원숭이 권법, 보시겠어요?",
+        "긴 막대기 하나쯤이야 자유자재로!"
+      ],
+      "en": [
+        "Care to see the monkey fist I honed on the peaks?",
+        "A long staff? I spin it with ease!"
+      ],
+      "ja": [
+        "山で磨いた猿の拳法、見てみますか？",
+        "長い棒のひとつ、自由自在ですよ。"
+      ],
+      "tw": [
+        "想見識我在山裡練成的猴拳嗎？",
+        "一根長棍，我耍得隨心所欲！"
+      ]
+    },
     "epithet": {
       "ko": "원숭이 권법가",
       "en": "Monkey Fist",
@@ -991,6 +1171,24 @@
       "en": "Dori, a serene pond monk. His heavy staff and sturdy belly shield his companions from harm.",
       "ja": "のんびり屋の池の僧侶ドリ。重たい杖と厚いお腹で仲間を守り抜く。",
       "tw": "悠閒的池畔僧人達利，以沉重的錫杖和厚實的肚皮守護同伴。"
+    },
+    "lines": {
+      "ko": [
+        "내 배는 정말 든든하답니다. 쿵, 해 보세요.",
+        "느긋하게… 숨 고르고, 지팡이 짚고."
+      ],
+      "en": [
+        "My belly's a fine shield. Go on, give it a knock.",
+        "Slowly now… breathe, and lean on the staff."
+      ],
+      "ja": [
+        "このお腹は丈夫ですよ。叩いてみます？",
+        "のんびり…息を整えて、杖をついて。"
+      ],
+      "tw": [
+        "我的肚皮可結實了，敲敲看？",
+        "慢慢來…調勻呼吸，拄好錫杖。"
+      ]
     },
     "epithet": {
       "ko": "연못 승려",
@@ -1033,6 +1231,24 @@
       "ja": "狭い隙間も潜り抜ける穴ぐら泥棒ピピン。しなやかな尾で鍵を盗み出す。",
       "tw": "能鑽進任何縫隙的地洞小偷皮平，用靈活的尾巴偷出鑰匙。"
     },
+    "lines": {
+      "ko": [
+        "좁은 틈도 거뜬해요. 열쇠는 제 꼬리가 챙기죠.",
+        "이리저리 쏙쏙! 못 들어갈 곳이 없어요."
+      ],
+      "en": [
+        "Tight cracks are easy for me. My tail fetches the keys.",
+        "Squeeze in, slip out! No place I can't enter."
+      ],
+      "ja": [
+        "狭い隙間もへっちゃら。鍵はしっぽが頂きます。",
+        "するり、すとん！入れない所はありませんよ。"
+      ],
+      "tw": [
+        "再窄的縫我也鑽得過。鑰匙交給尾巴。",
+        "鑽進鑽出！沒有我去不了的地方。"
+      ]
+    },
     "epithet": {
       "ko": "굴 속 도둑",
       "en": "Burrow Thief",
@@ -1073,6 +1289,24 @@
       "en": "Aero, a gale archer who flits freely between branches. She leaps into the air and aims straight for her foe's weak point.",
       "ja": "枝の間を軽やかに飛び回る風の弓兵エアロ。宙へ舞い上がり敵の急所を狙う。",
       "tw": "在枝椏間輕快飛躍的疾風弓手艾洛，一躍而起瞄準敵人要害。"
+    },
+    "lines": {
+      "ko": [
+        "나뭇가지 사이로 바람처럼 날아오를게요.",
+        "바람을 읽으면 급소가 보인답니다."
+      ],
+      "en": [
+        "I'll leap through the boughs like the wind.",
+        "Read the wind, and the weak point shows."
+      ],
+      "ja": [
+        "枝の間を風のように駆け抜けますね。",
+        "風を読めば、急所が見えてきます。"
+      ],
+      "tw": [
+        "我會如風般躍過枝椏。",
+        "讀懂風向，就能看見要害。"
+      ]
     },
     "epithet": {
       "ko": "바람 궁수",
@@ -1115,6 +1349,24 @@
       "ja": "夜空の知識を集めた夜の賢者オリバー。杖の先に星光を呼び、敵の勢いをくじく。",
       "tw": "蒐集夜空知識的夜之賢者奧利佛，在杖尖喚來星光挫敗敵人氣勢。"
     },
+    "lines": {
+      "ko": [
+        "밤하늘엔 답이 다 적혀 있답니다.",
+        "별빛을 모아 지팡이 끝에 담았지요."
+      ],
+      "en": [
+        "Every answer is written across the night sky.",
+        "I gathered starlight at the tip of my staff."
+      ],
+      "ja": [
+        "夜空には答えが全部書いてあるのですよ。",
+        "星光を集めて、杖の先に灯しました。"
+      ],
+      "tw": [
+        "所有答案都寫在夜空裡。",
+        "我把星光都聚在杖尖了。"
+      ]
+    },
     "epithet": {
       "ko": "밤의 현자",
       "en": "Night Sage",
@@ -1155,6 +1407,24 @@
       "en": "Kai, a tide warrior who leaps straight up the current. His flowing spearmanship wraps around enemies like a river.",
       "ja": "流れを蹴って跳ねる波の戦士カイ。流麗な槍さばきで川のように敵を包み込む。",
       "tw": "逆流躍起的浪濤戰士凱，以流暢的槍法如河水般纏住敵人。"
+    },
+    "lines": {
+      "ko": [
+        "물살을 가르는 창술, 한번 보시겠어요?",
+        "강물처럼 휘감아 흐르는 수를 쓰죠."
+      ],
+      "en": [
+        "Care to watch my spearmanship cut the current?",
+        "My moves flow and wrap like a river."
+      ],
+      "ja": [
+        "流れを裂く槍さばき、ご覧に入れましょうか。",
+        "川のように絡みつく流れの技を使います。"
+      ],
+      "tw": [
+        "想看看我破浪的槍法嗎？",
+        "我的招式像河水般纏繞。"
+      ]
     },
     "epithet": {
       "ko": "물결 전사",
@@ -1255,6 +1525,24 @@
       "en": "Claw, a pincer knight clad in a hard shell. His twin pincers snap enemy weapons clean in two.",
       "ja": "硬い甲羅をまとった鋏の武者クロウ。両の鋏で敵の武器をへし折る。",
       "tw": "披著堅硬甲殼的鉗甲武士克勞，用雙鉗俐落地折斷敵人的武器。"
+    },
+    "lines": {
+      "ko": [
+        "단단한 껍질이 제 갑옷이지요.",
+        "집게로 무기를 깔끔하게 꺾어 드립니다."
+      ],
+      "en": [
+        "This hard shell is my armor.",
+        "My pincers snap weapons clean in two."
+      ],
+      "ja": [
+        "この硬い殻が私の鎧です。",
+        "鋏で武器をきれいにへし折って差し上げます。"
+      ],
+      "tw": [
+        "堅硬的甲殼就是我的鎧甲。",
+        "我會用雙鉗俐落折斷敵人的武器。"
+      ]
     },
     "epithet": {
       "ko": "집게 기사",
@@ -1416,6 +1704,24 @@
       "ja": "長い歳月を経て苔をまとった岩の精霊テラ。固い体で道を塞ぎ仲間を守る。",
       "tw": "歷經漫長歲月覆上青苔的岩石精靈泰拉，以堅硬身軀擋路守護同伴。"
     },
+    "lines": {
+      "ko": [
+        "수백 년을 여기 서 있었지요… 이끼가 좀 꼈네요.",
+        "이 길은 못 지나갑니다. 내가 버티는 한."
+      ],
+      "en": [
+        "Stood here for centuries… got a bit mossy.",
+        "No one passes this path while I stand."
+      ],
+      "ja": [
+        "何百年も立ち続け…苔が生えました。",
+        "この道は通しません。私が立つ限り。"
+      ],
+      "tw": [
+        "在這兒站了幾百年…都長青苔了。",
+        "有我在，這條路誰也別想過。"
+      ]
+    },
     "epithet": {
       "ko": "바위 정령",
       "en": "Stone Warden",
@@ -1575,6 +1881,24 @@
       "ja": "小さな鍛冶屋の炎の鍛冶師フィン。打ち鍛えた槌を手に、火の粉のように素早く駆け込む。",
       "tw": "小鐵匠鋪裡的火花鐵匠芬恩，手握鍛打過的鐵鎚，如火星般迅捷衝上前。"
     },
+    "lines": {
+      "ko": [
+        "쇠를 두드리던 망치, 적에게도 씁니다!",
+        "불티처럼 빠르게 달려붙지요!"
+      ],
+      "en": [
+        "The hammer that forged blades now swings at foes!",
+        "I dash in swift as a flying spark!"
+      ],
+      "ja": [
+        "鉄を打った槌、敵にも振るいますよ！",
+        "火の粉のように素早く駆け込みます！"
+      ],
+      "tw": [
+        "打鐵的鎚子，拿來敲敵人也行！",
+        "我會像火星一樣迅捷衝上前！"
+      ]
+    },
     "epithet": {
       "ko": "불꽃 대장장이",
       "en": "Spark Smith",
@@ -1675,6 +1999,24 @@
       "ja": "大物の魚と向き合って育った海の漁師ノア。魚槍で波のように押し寄せる敵を捉える。",
       "tw": "與大魚搏鬥長大的大海漁夫諾亞，以魚叉如浪潮般捕捉敵人。"
     },
+    "lines": {
+      "ko": [
+        "큰 물고기랑 씨름해 본 솜씨, 보여 드리죠.",
+        "파도처럼 밀려와도 다 낚아챕니다!"
+      ],
+      "en": [
+        "I've wrestled giant fish. Let me show you how.",
+        "Waves of foes? I'll hook them all."
+      ],
+      "ja": [
+        "大物と格闘した腕前、お見せしましょう。",
+        "波のように押し寄せても、みんな釣り上げます。"
+      ],
+      "tw": [
+        "我和大魚搏鬥過，讓你瞧瞧。",
+        "敵人如浪湧來，我也全釣起來。"
+      ]
+    },
     "epithet": {
       "ko": "바다 어부",
       "en": "Sea Angler",
@@ -1716,6 +2058,24 @@
       "ja": "一生を鋸と鉋とともに過ごした名匠大工アーサー。巧みな手さばきで仲間の武具を直す。",
       "tw": "一生與鋸子、刨刀為伴的名匠木工亞瑟，以靈巧雙手為同伴修整武器與防具。"
     },
+    "lines": {
+      "ko": [
+        "무기나 갑옷, 좀 손봐 드릴까요? 금방이에요.",
+        "평생 톱과 대패만 만져 왔답니다."
+      ],
+      "en": [
+        "Your gear needs a touch-up? Give me a moment.",
+        "A lifetime with saw and plane, that's me."
+      ],
+      "ja": [
+        "武具の手入れですか？すぐ直しますよ。",
+        "一生、鋸と鉋とともに生きてきました。"
+      ],
+      "tw": [
+        "武器或防具要修一下嗎？馬上好。",
+        "我這輩子都與鋸子和刨刀為伴。"
+      ]
+    },
     "epithet": {
       "ko": "명장 목수",
       "en": "Master Carpenter",
@@ -1756,6 +2116,24 @@
       "en": "Marco, a wandering trader who roams every village. He shares out maps and wares and shows his allies the way.",
       "ja": "あちこちの村を巡る旅の商人マルコ。地図と品物を分け与え、道を案内する。",
       "tw": "走遍各村的旅商馬可，分送地圖與貨品，為同伴指路。"
+    },
+    "lines": {
+      "ko": [
+        "지도 한 장 드릴까요? 길은 제가 잘 알아요.",
+        "이 물건, 다른 마을에선 못 구하는 거예요."
+      ],
+      "en": [
+        "Want a map? I know these roads by heart.",
+        "You won't find goods like these elsewhere."
+      ],
+      "ja": [
+        "地図を一枚いかがですか？道なら任せてください。",
+        "この品、よその村では手に入りませんよ。"
+      ],
+      "tw": [
+        "要一張地圖嗎？路我最熟了。",
+        "這貨別村可買不到喔。"
+      ]
     },
     "epithet": {
       "ko": "유랑 장사꾼",
@@ -1857,6 +2235,24 @@
       "ja": "ぶっきらぼうな石槌を構える洞窟の妖グリク。欲深いが、力だけはなかなかの戦士だ。",
       "tw": "扛著粗糙石鎚的洞穴小妖格里克，雖貪心，力氣倒是不容小覷。"
     },
+    "lines": {
+      "ko": [
+        "크크… 이 반짝이는 거, 내 거다!",
+        "돌망치 한 방이면 충분해. 으라차!"
+      ],
+      "en": [
+        "Heh heh… shiny things. Mine!",
+        "One swing of my stone hammer is plenty!"
+      ],
+      "ja": [
+        "くくっ…この光り物、俺のだ！",
+        "石槌の一撃で十分だ。くらいなさい！"
+      ],
+      "tw": [
+        "嘿嘿…這閃亮的東西是我的！",
+        "石鎚一揮就夠了，看招！"
+      ]
+    },
     "epithet": {
       "ko": "동굴 도깨비",
       "en": "Cave Imp",
@@ -1897,6 +2293,24 @@
       "en": "Mort, a bone knight awaiting orders. Though only bones remain, he never drops his sword and fights on in silence.",
       "ja": "命令を待つ骸の騎士モルト。骨だけになっても剣を離さず、黙々と戦う。",
       "tw": "靜候命令的骸骨騎士莫特，即使只剩白骨也不放下劍，默默戰鬥。"
+    },
+    "lines": {
+      "ko": [
+        "달그락… 명령을 내려 주십시오.",
+        "뼈만 남아도 충성은 그대로입니다."
+      ],
+      "en": [
+        "Rattle, rattle… awaiting your orders.",
+        "Bare bones, but my loyalty runs bone-deep."
+      ],
+      "ja": [
+        "カラカラ…ご命令をどうぞ。",
+        "骨だけになっても忠誠は骨の髄まで。"
+      ],
+      "tw": [
+        "喀啦喀啦…請下令吧。",
+        "就算只剩骨頭，忠誠也是刻骨銘心。"
+      ]
     },
     "epithet": {
       "ko": "뼈의 병사",
@@ -1939,6 +2353,24 @@
       "ja": "洞窟を飛び回る紫の夜の翼ヴェス。超音波で死角を読み、鋭く急降下する。",
       "tw": "在洞窟中穿梭的紫色夜翼妖薇絲，以超音波掌握死角，銳利俯衝而下。"
     },
+    "lines": {
+      "ko": [
+        "삐이이… 소리로 다 보여요. 사각지대까지.",
+        "어둠 속에선 내가 제일 빠르지요."
+      ],
+      "en": [
+        "Screee… I see it all by sound. Even blind spots.",
+        "In the dark, no one dives faster than me."
+      ],
+      "ja": [
+        "きぃん…音で全部わかるわ。死角までね。",
+        "闇の中じゃ、誰より速く急降下できるわ。"
+      ],
+      "tw": [
+        "唧…光聽聲音，連死角都看得見。",
+        "在黑暗裡，我俯衝得最快。"
+      ]
+    },
     "epithet": {
       "ko": "밤의 날개",
       "en": "Night Wing",
@@ -1979,6 +2411,24 @@
       "en": "Silk, a silk weaver who works all eight legs with ease. Sticky threads bind her prey before she strikes the opening.",
       "ja": "八本足を器用に動かす糸紡ぎの妖シルク。粘つく糸で敵を縛り、隙を突く。",
       "tw": "靈活運用八足的織絲妖希爾克，以黏絲纏住敵人再伺機出手。"
+    },
+    "lines": {
+      "ko": [
+        "실 한 가닥만 걸리면… 벗어날 수 없어요.",
+        "여덟 다리로 살랑살랑 엮어 드리죠."
+      ],
+      "en": [
+        "Catch one thread, and there's no escape.",
+        "All eight legs weave a pretty little trap."
+      ],
+      "ja": [
+        "糸が一本絡まったら…もう逃げられませんよ。",
+        "八本足で、器用にくるんであげます。"
+      ],
+      "tw": [
+        "只要沾上一根絲…就逃不掉了唷。",
+        "八隻腳一起，把你牢牢纏住。"
+      ]
     },
     "epithet": {
       "ko": "실타래 요괴",
@@ -2021,6 +2471,24 @@
       "ja": "くるくる回る千里眼の妖オキュル。じっと見つめて相手の気力を吸い取る。",
       "tw": "滴溜溜轉的千里眼妖歐克爾，目不轉睛地盯著人，吸走對方的氣力。"
     },
+    "lines": {
+      "ko": [
+        "빙글빙글… 널 뚫어지게 보고 있단다.",
+        "그렇게 멍하니 있으면 기운 다 빨려!"
+      ],
+      "en": [
+        "Roll, roll… I'm staring right through you.",
+        "Dawdle too long and I'll drain you dry!"
+      ],
+      "ja": [
+        "くるくる…じっと見つめていますよ。",
+        "ぼんやりしてると、気力が抜けちゃいますよ。"
+      ],
+      "tw": [
+        "轉呀轉…我正盯著你看呢。",
+        "再發呆，力氣就要被我吸光囉！"
+      ]
+    },
     "epithet": {
       "ko": "천리안 요괴",
       "en": "All-Seeing Orb",
@@ -2061,6 +2529,24 @@
       "en": "Brick, a wall warden awakened from an old plaster wall. Its heavy frame stands firm and blocks the enemy's path.",
       "ja": "古い壁から目覚めた壁の番人ブリック。重い壁面で敵の行く手を遮る。",
       "tw": "從古老牆壁甦醒的城牆守衛布里克，以厚重牆面擋住敵人去路。"
+    },
+    "lines": {
+      "ko": [
+        "이 벽은 몇 백 년을 버텨 왔지요.",
+        "묵직하게… 길을 막아 드립니다."
+      ],
+      "en": [
+        "This wall has stood for centuries.",
+        "Heavy and steady… I'll block the way."
+      ],
+      "ja": [
+        "この壁は何百年も立ってきたのです。",
+        "どっしりと…道を塞ぎますよ。"
+      ],
+      "tw": [
+        "這面牆已守了幾百年。",
+        "沉沉穩穩地…擋住去路。"
+      ]
     },
     "epithet": {
       "ko": "성벽 수호자",
@@ -2103,6 +2589,24 @@
       "ja": "片方の草鞋が目覚めた道の草鞋タビ。素早く駆け回り、必要な場所にひょっこり現れる。",
       "tw": "由一隻草鞋甦醒而成的路邊草鞋塔比，跑得飛快，總在需要的地方冒出來。"
     },
+    "lines": {
+      "ko": [
+        "짝 잃은 짚신이지만… 필요한 곳엔 딱 나타나요!",
+        "사알짝… 발소리도 안 들리죠?"
+      ],
+      "en": [
+        "One sandal alone, but I pop up where I'm needed!",
+        "Whoosh… did you even hear me coming?"
+      ],
+      "ja": [
+        "片方きりの草鞋ですが、必要な所に登場！",
+        "さっと駆けて、ひょっこり現れます。"
+      ],
+      "tw": [
+        "一隻草鞋也能跑！需要時就冒出來。",
+        "唰地跑過，聽不見腳步聲吧？"
+      ]
+    },
     "epithet": {
       "ko": "길 위의 짚신",
       "en": "Roadside Sandal",
@@ -2144,6 +2648,24 @@
       "ja": "見る者を映す映し鏡の精ミラ。相手の姿を鏡に映し、戸惑わせる。",
       "tw": "映照觀看者的鏡影精靈米拉，將對方身影映入鏡中使其困惑。"
     },
+    "lines": {
+      "ko": [
+        "거울 좀 들여다보실래요? …어머, 놀랐나요?",
+        "비치는 건 모습만이 아니랍니다."
+      ],
+      "en": [
+        "Care to look into my mirror? …Oh, startled you?",
+        "What I reflect is more than your face."
+      ],
+      "ja": [
+        "鏡を覗いてみますか？…あら、驚きました？",
+        "映すのは姿だけではありませんよ。"
+      ],
+      "tw": [
+        "要照照我的鏡子嗎？…哎呀，嚇到了？",
+        "我映出的可不只是模樣。"
+      ]
+    },
     "epithet": {
       "ko": "비추는 거울",
       "en": "Mirror Spirit",
@@ -2184,6 +2706,24 @@
       "en": "Taiko, a thunder drum that booms with every beat. Its thunderous rhythm lifts his allies' fighting spirit sky-high.",
       "ja": "どんどん響く太鼓の精タイコ。力強い太鼓の音で仲間の士気を大いに高める。",
       "tw": "咚咚作響的雷鳴之鼓泰可，以有力的鼓聲大大提振同伴士氣。"
+    },
+    "lines": {
+      "ko": [
+        "둥둥! 이 북소리, 가슴이 두근거리죠?",
+        "힘찬 장단으로 사기를 확 올려 드립니다!"
+      ],
+      "en": [
+        "Boom, boom! Feel that beat in your chest?",
+        "My rhythm will lift your spirits sky-high!"
+      ],
+      "ja": [
+        "どんどん！この太鼓、胸が高鳴るでしょう？",
+        "力強い調べで士気をぐっと高めます！"
+      ],
+      "tw": [
+        "咚咚！這鼓聲讓人心跳加速吧？",
+        "有力的節奏，把士氣拉得高高的！"
+      ]
     },
     "epithet": {
       "ko": "울리는 북",
@@ -2285,6 +2825,24 @@
       "ja": "月明かりの下、狼と駆ける狩人。風を切る矢で遠くから敵を狙う。",
       "tw": "在月光下與狼同奔的獵人，以破風之箭自遠處狙擊敵人。"
     },
+    "lines": {
+      "ko": [
+        "달빛이 좋군요. 사냥하기 딱 좋은 밤이에요.",
+        "늑대가 바람을 읽고, 내 화살이 뒤따르죠."
+      ],
+      "en": [
+        "Fine moonlight. A perfect night for a hunt.",
+        "My wolves read the wind; my arrows follow."
+      ],
+      "ja": [
+        "いい月夜だ。狩りにちょうどいい夜だな。",
+        "狼が風を読み、俺の矢が後に続く。"
+      ],
+      "tw": [
+        "月色真好，正是打獵的好夜晚。",
+        "狼群讀風，我的箭隨後而至。"
+      ]
+    },
     "epithet": {
       "ko": "달빛 사냥꾼",
       "en": "Moonlit Hunter",
@@ -2325,6 +2883,24 @@
       "en": "A tiger-like martial artist. Heavy fists and nimble footwork press his opponent relentlessly.",
       "ja": "虎の爪を思わせる拳法家。重い拳と素早い足さばきで相手を追い詰める。",
       "tw": "如虎爪般的拳法家，以沉重拳頭和敏捷步法逼退對手。"
+    },
+    "lines": {
+      "ko": [
+        "한 번 물면 놓지 않는 호랑이 주먹이지.",
+        "발놀림이 빠르다구? 호랑이에게 배웠어."
+      ],
+      "en": [
+        "Tiger fists that bite and never let go.",
+        "Quick on my feet? I learned from a tiger."
+      ],
+      "ja": [
+        "噛みついたら離さない虎の拳だ。",
+        "足が速い？虎から教わったのさ。"
+      ],
+      "tw": [
+        "一旦咬住就不放的虎之拳。",
+        "腳步快？這可是跟老虎學的。"
+      ]
     },
     "epithet": {
       "ko": "호랑이 권법가",
@@ -2425,6 +3001,24 @@
       "en": "Tango, a caravan master hauling a great pack. His mighty trunk and generous heart carry more than his share of the load.",
       "ja": "大きな荷を背負う隊商の主タンゴ。象の力と広い心で、仲間の荷物まで持ち上げる。",
       "tw": "背著大行囊的商隊首領坦戈，以大象的力量與寬厚心胸替同伴分擔負重。"
+    },
+    "lines": {
+      "ko": [
+        "짐이 좀 무겁죠? 나눠 들면 괜찮아요.",
+        "코끼리 등짐만큼 마음도 넉넉하답니다."
+      ],
+      "en": [
+        "Heavy load? Share it with me, it's fine.",
+        "My heart's as big as an elephant's pack."
+      ],
+      "ja": [
+        "荷物が重い？分けて持てば大丈夫ですよ。",
+        "象の背に負う荷ほど、心にも余裕があります。"
+      ],
+      "tw": [
+        "行李重嗎？分我一點就沒問題。",
+        "我的心和象背的行囊一樣寬大。"
+      ]
     },
     "epithet": {
       "ko": "대지의 상단주",

@@ -183,16 +183,43 @@
     return null;
   }
 
+  /* Guaranteed non-empty Lobby lines — used only when a hero has no usable
+     line for the active language, so tapping any of the 5 heroes always speaks. */
+  const FALLBACK_LINES = {
+    ko: ['무엇을 도와드릴까요?', '오늘도 함께해요!'],
+    en: ['How can I help you today?', "Let's fight together today!"],
+    ja: ['何かお手伝いしましょうか？', '今日も一緒に頑張りましょう！'],
+    tw: ['有什麼需要我幫忙的嗎？', '今天也一起加油吧！']
+  };
+
+  function normalizeLines(list) {
+    if (!Array.isArray(list)) return [];
+    const out = [];
+    for (let i = 0; i < list.length; i++) {
+      const s = (typeof list[i] === 'string') ? list[i].trim() : '';
+      if (s) out.push(s);
+    }
+    return out;
+  }
+
+  function linesFor(heroId, lg) {
+    let lines = (heroId && H.bubbleLines) ? normalizeLines(H.bubbleLines(heroId, lg)) : [];
+    if (!lines.length && heroId && H.bubbleLines) lines = normalizeLines(H.bubbleLines(heroId, 'ko'));
+    if (!lines.length) lines = normalizeLines(FALLBACK_LINES[lg] || FALLBACK_LINES.en);
+    return lines;
+  }
+
   function showBubble(idx, animate, slotIdx) {
     const slots = teamSlots();
     let sIdx = (slotIdx == null) ? 0 : slotIdx;
     if (sIdx < 0 || sIdx >= slots.length) sIdx = 0;
+    const lg = lang();
     let heroId = slots[sIdx] || (H.getRepresentativeHero() || {}).id || '';
-    let lines = heroId ? H.bubbleLines(heroId, lang()) : [];
+    let lines = linesFor(heroId, lg);
     if (!lines.length && sIdx !== 0) {
       sIdx = 0;
       heroId = slots[0] || heroId;
-      lines = H.bubbleLines(heroId, lang());
+      lines = linesFor(heroId, lg);
     }
     bubbleSlot = sIdx;
     if (!lines.length) { els.heroBubble.hidden = true; return; }

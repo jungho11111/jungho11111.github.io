@@ -223,8 +223,8 @@
   </style>
 
   <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
-  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-lobby5team" onload="this.onload=null;this.rel='stylesheet';">
-  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-lobby5team"></noscript>
+  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-lines51" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-lines51"></noscript>
 </head>
 <body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
@@ -676,8 +676,11 @@
         <b id="lobbyPower">8,400</b>
       </div>
 
-      <!-- Top-right: Mail · Settings · Menu -->
+      <!-- Top-right: Attendance · Mail · Settings · Menu -->
       <div class="hud-top-right">
+        <button class="hud-circle hud-attend" id="btnAttendance" type="button" aria-label="출석부" data-i18n-aria="lobbyAttendance" title="출석부" data-i18n-title="lobbyAttendance">
+          <img src="assets/ui/pack544/ico_attendance.webp" alt="" width="192" height="192" decoding="async" draggable="false">
+        </button>
         <button class="hud-circle" id="lobbyBtnMail" type="button" aria-label="우편함" data-i18n-aria="lobbyMail" title="우편함" data-i18n-title="lobbyMail">
           <img src="assets/ui/ico_mail.webp" alt="" width="192" height="192" decoding="async" draggable="false">
           <span class="hud-dot" aria-hidden="true"></span>
@@ -726,12 +729,8 @@
         </button>
       </nav>
 
-      <!-- Bottom-left: 4 circular medal buttons -->
+      <!-- Bottom-left: circular medal buttons (임무 · 친구 · 도감 · 전투 대형) -->
       <div class="lobby-bottom-left">
-        <button class="round-btn" id="btnAttendance" type="button">
-          <img class="round-ico" src="assets/ui/pack544/ico_attendance.webp" alt="" width="192" height="192" decoding="async" draggable="false">
-          <span class="round-label" data-i18n="lobbyAttendance">출석부</span>
-        </button>
         <button class="round-btn" id="btnMission" type="button">
           <img class="round-ico" src="assets/ui/pack544/ico_quest.webp" alt="" width="192" height="192" decoding="async" draggable="false">
           <span class="round-label" data-i18n="lobbyMission">임무</span>
@@ -2270,24 +2269,24 @@
   </div>
 </div>
 
-<script src="js/splash.js?v=20270102-lobby5team" defer></script>
-<script src="js/i18n.js?v=20270102-lobby5team" defer></script>
-<script src="js/audio.js?v=20270102-lobby5team" defer></script>
-<script src="js/fx.js?v=20270102-lobby5team" defer></script>
-<script src="js/heroes_data.js?v=20270102-lobby5team" defer></script>
-<script src="js/skills_data.js?v=20270102-lobby5team" defer></script>
-<script src="js/heroes.js?v=20270102-lobby5team" defer></script>
-<script src="js/equip.js?v=20270102-lobby5team" defer></script>
-<script src="js/market.js?v=20270102-lobby5team" defer></script>
-<script src="js/showcase.js?v=20270102-lobby5team" defer></script>
-<script src="js/lobby-fx.js?v=20270102-lobby5team" defer></script>
-<script src="js/lobby.js?v=20270102-lobby5team" defer></script>
-<script src="js/roster.js?v=20270102-lobby5team" defer></script>
-<script src="js/codex.js?v=20270102-lobby5team" defer></script>
-<script src="js/gacha.js?v=20270102-lobby5team" defer></script>
-<script src="js/fusion.js?v=20270102-lobby5team" defer></script>
-<script src="js/lobbyextras.js?v=20270102-lobby5team" defer></script>
-<script src="js/formation.js?v=20270102-lobby5team" defer></script>
-<script src="js/app.js?v=20270102-lobby5team" defer></script>
+<script src="js/splash.js?v=20270102-lines51" defer></script>
+<script src="js/i18n.js?v=20270102-lines51" defer></script>
+<script src="js/audio.js?v=20270102-lines51" defer></script>
+<script src="js/fx.js?v=20270102-lines51" defer></script>
+<script src="js/heroes_data.js?v=20270102-lines51" defer></script>
+<script src="js/skills_data.js?v=20270102-lines51" defer></script>
+<script src="js/heroes.js?v=20270102-lines51" defer></script>
+<script src="js/equip.js?v=20270102-lines51" defer></script>
+<script src="js/market.js?v=20270102-lines51" defer></script>
+<script src="js/showcase.js?v=20270102-lines51" defer></script>
+<script src="js/lobby-fx.js?v=20270102-lines51" defer></script>
+<script src="js/lobby.js?v=20270102-lines51" defer></script>
+<script src="js/roster.js?v=20270102-lines51" defer></script>
+<script src="js/codex.js?v=20270102-lines51" defer></script>
+<script src="js/gacha.js?v=20270102-lines51" defer></script>
+<script src="js/fusion.js?v=20270102-lines51" defer></script>
+<script src="js/lobbyextras.js?v=20270102-lines51" defer></script>
+<script src="js/formation.js?v=20270102-lines51" defer></script>
+<script src="js/app.js?v=20270102-lines51" defer></script>
 </body>
 </html>
