@@ -1,12 +1,14 @@
 /* ═══════════════════════════════════════════════════════════════
    VELDRIN KNIGHTS — STEP 0.15 HERO SUMMON (영웅 소환 · GACHA)
-   • 3 banners: 픽업 소환 (yukihime UP) · 일반 소환 (all 51) · 장비 소환 (locked)
+   • 4 banners: 픽업 소환 (yukihime UP) · 일반 소환 (all 51) · 장비 소환 (Gems) · 유물 소환 (Gold)
    • Exact locked rates: UR 0.05% · SSR 1.95% · SR 15% · R 35% · N 48%
    • 10-pull SR+ guarantee · hard pity 100 (separate per banner)
        pickup   → 100th pull = yukihime 100%  (natural UR: 50% yukihime / 50% char_03·char_27)
        standard → 100th pull = random UR among yukihime · char_03 · char_27
    • Duplicate copies (×N) stack in localStorage veldrin.gacha.v1
-   • Costs: 1회 200 gems · 10회 1,800 gems (10% off) · starter gems 18,000 · +1,800 test refill
+   • Costs: hero 1회 200 / 10회 1,800 GEMS · gear 1회 200 / 10회 1,800 GEMS
+            relic 1회 1,000 / 10회 9,000 GOLD · starter gems 18,000 · +1,800 test refill
+   • Shop summon tickets are consumed first (hero/gear/relic · SSR·UR 확정권)
    • Cinematic pull: rotating magic circle + rarity beam → UR/SSR reveal splash →
      3D rotateY flip result grid (1 big card · 5×2 cards)
    ═══════════════════════════════════════════════════════════════ */
@@ -19,8 +21,17 @@
 
   const STORE_KEY = 'veldrin.gacha.v1';
   const COST = { 1: 200, 10: 1800 };
+  const GEAR_COST = { 1: 200, 10: 1800 };
   const RELIC_COST = { 1: 1000, 10: 9000 };
   const RELIC_RATES = { UR: 0.005, SSR: 0.045, SR: 0.20, R: 0.35, N: 0.40 };
+  const GEAR_RATES = { UR: 0.005, SSR: 0.045, SR: 0.20, R: 0.35, N: 0.40 };
+  const TICKET_ICO = {
+    ticket_hero: 'assets/ui/pack544/ico_quest.webp',
+    ticket_gear: 'assets/ui/pack544/equip/eq_193.webp',
+    ticket_relic: 'assets/ui/pack544/equip/eq_485.webp',
+    ticket_ssr: 'assets/ui/pack544/tier_ssr.webp',
+    ticket_ur: 'assets/ui/pack544/tier_ur.webp'
+  };
   const REFILL = 1800;
   const RATES = { UR: 0.0005, SSR: 0.0195, SR: 0.15, R: 0.35, N: 0.48 };
   const RARITY_ORDER = ['UR', 'SSR', 'SR', 'R', 'N'];
@@ -33,6 +44,7 @@
   const BANNERS = {
     pickup: { key: 'pickup', urPool: UR_POOL, featured: PICKUP_HERO },
     standard: { key: 'standard', urPool: UR_POOL, featured: null },
+    gear: { key: 'gear', gear: true },
     relic: { key: 'relic', relic: true }
   };
   const EL_ART = {
@@ -211,6 +223,47 @@
     return out;
   }
 
+  /* ── summon cost (shop tickets take priority over currency) ───── */
+  function shopTicket(kind) {
+    const S = global.VeldrinShop;
+    return (S && typeof S.getTicket === 'function') ? S.getTicket(kind) : 0;
+  }
+  function costFor(bannerKey, count) {
+    count = (count === 10) ? 10 : 1;
+    if (bannerKey === 'relic') {
+      if (shopTicket('ticket_relic') >= count) return { cur: 'ticket_relic', n: count };
+      return { cur: 'gold', n: RELIC_COST[count] };
+    }
+    if (bannerKey === 'gear') {
+      if (shopTicket('ticket_gear') >= count) return { cur: 'ticket_gear', n: count };
+      return { cur: 'gem', n: GEAR_COST[count] };
+    }
+    if (count === 1) {
+      if (shopTicket('ticket_ur') >= 1) return { cur: 'ticket_ur', n: 1 };
+      if (shopTicket('ticket_ssr') >= 1) return { cur: 'ticket_ssr', n: 1 };
+    }
+    if (shopTicket('ticket_hero') >= count) return { cur: 'ticket_hero', n: count };
+    return { cur: 'gem', n: COST[count] };
+  }
+  function canPayCost(c) {
+    if (!c) return false;
+    if (c.cur === 'gem') return H.getResources().gems >= c.n;
+    if (c.cur === 'gold') return H.getResources().gold >= c.n;
+    return shopTicket(c.cur) >= c.n;
+  }
+  function payCost(c) {
+    if (!canPayCost(c)) return false;
+    if (c.cur === 'gem') return H.spendGems(c.n);
+    if (c.cur === 'gold') return H.spendGold(c.n);
+    const S = global.VeldrinShop;
+    return !!(S && typeof S.useTicket === 'function' && S.useTicket(c.cur, c.n));
+  }
+  function costIcon(cur) {
+    if (cur === 'gold') return 'assets/ui/pack544/ico_gold.webp';
+    if (TICKET_ICO[cur]) return TICKET_ICO[cur];
+    return 'assets/ui/pack544/ico_gem.webp';
+  }
+
   /* ── the locked draw logic ────────────────────────────────────── */
   function pickOne(arr) { return arr[Math.floor(rng() * arr.length) % arr.length]; }
   function rollRarity() {
@@ -230,14 +283,19 @@
     if (r < RATES.UR + RATES.SSR) return 'SSR';
     return 'SR';
   }
-  function drawOne(bannerKey, forceSRPlus) {
+  function drawOne(bannerKey, forceSRPlus, forceSSR, forceUR) {
     const b = BANNERS[bannerKey];
     const pityBefore = st.pity[bannerKey];
     const isPity = (pityBefore + 1) >= PITY_MAX;
+    const guaranteed = isPity || forceUR || forceSSR;
     let rarity, heroId;
-    if (isPity) {
+    if (isPity || forceUR) {
       rarity = 'UR';
       heroId = bannerKey === 'pickup' ? PICKUP_HERO : pickOne(b.urPool);
+    } else if (forceSSR) {
+      rarity = (rng() < RATES.UR / (RATES.UR + RATES.SSR)) ? 'UR' : 'SSR';
+      if (rarity === 'UR') heroId = bannerKey === 'pickup' ? ((rng() < 0.5) ? PICKUP_HERO : pickOne(PICKUP_OFF)) : pickOne(b.urPool);
+      else heroId = pickOne(POOLS.SSR);
     } else {
       rarity = forceSRPlus ? rollSRPlus() : rollRarity();
       if (rarity === 'UR') {
@@ -256,26 +314,27 @@
     return entry;
   }
 
-  /* Logic-only pull: spends gems, draws, persists. No visuals. */
+  /* Logic-only pull: spends Gems (or a shop ticket), draws, persists. No visuals. */
   function pull(count, bannerKey) {
     bannerKey = BANNERS[bannerKey] ? bannerKey : active;
+    if (bannerKey === 'relic' || bannerKey === 'gear') return { ok: false, reason: 'banner' };
     count = (count === 10) ? 10 : 1;
-    const cost = COST[count];
-    if (!H.spendGems(cost)) {
-      return { ok: false, reason: 'gems', gems: H.getResources().gems, cost: cost };
+    const cost = costFor(bannerKey, count);
+    if (!payCost(cost)) {
+      return { ok: false, reason: cost.cur === 'gem' ? 'gems' : 'ticket', cost: cost.n, cur: cost.cur, gems: H.getResources().gems };
     }
     const results = [];
     let sawSRPlus = false;
     for (let i = 0; i < count; i++) {
       const forceSR = (count === 10 && i === 9 && !sawSRPlus);
-      const r = drawOne(bannerKey, forceSR);
+      const r = drawOne(bannerKey, forceSR, (cost.cur === 'ticket_ssr' && i === 0), (cost.cur === 'ticket_ur' && i === 0));
       if (RANK[r.rarity] >= RANK.SR) sawSRPlus = true;
       results.push(r);
     }
     st.totalPulls += count;
     saveState();
     return {
-      ok: true, count: count, banner: bannerKey, cost: cost, results: results,
+      ok: true, count: count, banner: bannerKey, cost: cost.n, cur: cost.cur, results: results,
       gems: H.getResources().gems, pity: st.pity[bannerKey]
     };
   }
@@ -287,9 +346,8 @@
     const gems = r.gems, gold = r.gold;
     els.gems.textContent = fmtNum(gems);
     if (els.relicGold) els.relicGold.textContent = fmtNum(gold);
-    const relic = active === 'relic';
-    if (els.pull1) els.pull1.classList.toggle('is-short', relic ? gold < RELIC_COST[1] : gems < COST[1]);
-    if (els.pull10) els.pull10.classList.toggle('is-short', relic ? gold < RELIC_COST[10] : gems < COST[10]);
+    if (els.pull1) els.pull1.classList.toggle('is-short', !canPayCost(costFor(active, 1)));
+    if (els.pull10) els.pull10.classList.toggle('is-short', !canPayCost(costFor(active, 10)));
   }
   function paintPity() {
     ['pickup', 'standard'].forEach(function (k) {
@@ -315,6 +373,11 @@
       els.tabStandard.classList.toggle('is-active', on);
       els.tabStandard.setAttribute('aria-selected', on ? 'true' : 'false');
     }
+    if (els.tabEquip) {
+      const on = active === 'gear';
+      els.tabEquip.classList.toggle('is-active', on);
+      els.tabEquip.setAttribute('aria-selected', on ? 'true' : 'false');
+    }
     if (els.tabGear) {
       const on = active === 'relic';
       els.tabGear.classList.toggle('is-active', on);
@@ -322,6 +385,7 @@
     }
     if (els.showPickup) els.showPickup.classList.toggle('is-active', active === 'pickup');
     if (els.showStandard) els.showStandard.classList.toggle('is-active', active === 'standard');
+    if (els.showEquip) els.showEquip.classList.toggle('is-active', active === 'gear');
     if (els.showRelic) els.showRelic.classList.toggle('is-active', active === 'relic');
   }
   function fitText(el, maxPx, minPx) {
@@ -341,6 +405,8 @@
     fitText(els.splashName, 36, 20);
     if (els.tabPickup) fitText(els.tabPickup.querySelector('.gb-name'), 17, 9.5);
     if (els.tabStandard) fitText(els.tabStandard.querySelector('.gb-name'), 17, 9.5);
+    if (els.tabEquip) fitText(els.tabEquip.querySelector('.gb-name'), 15, 9.5);
+    if (els.tabGear) fitText(els.tabGear.querySelector('.gb-name'), 15, 9.5);
   }
   function paintCopyLine() {
     if (els.pickupName) els.pickupName.textContent = H.displayName(PICKUP_HERO, lang());
@@ -361,14 +427,17 @@
     }).join('');
   }
   function paintCosts() {
-    const relic = active === 'relic';
-    if (els.cost1) els.cost1.textContent = fmtNum(relic ? RELIC_COST[1] : COST[1]);
-    if (els.cost10) els.cost10.textContent = fmtNum(relic ? RELIC_COST[10] : COST[10]);
-    const ico = relic ? 'assets/ui/pack544/ico_gold.webp' : 'assets/ui/pack544/ico_gem.webp';
-    if (els.costIco1) els.costIco1.src = ico;
-    if (els.costIco10) els.costIco10.src = ico;
-    if (els.bottom) els.bottom.classList.toggle('is-relic', relic);
-    if (els.noteText) els.noteText.textContent = t(relic ? 'gachaRelicNote' : 'gachaNote');
+    const c1 = costFor(active, 1);
+    const c10 = costFor(active, 10);
+    if (els.cost1) els.cost1.textContent = fmtNum(c1.n);
+    if (els.cost10) els.cost10.textContent = fmtNum(c10.n);
+    if (els.costIco1) els.costIco1.src = costIcon(c1.cur);
+    if (els.costIco10) els.costIco10.src = costIcon(c10.cur);
+    if (els.bottom) {
+      els.bottom.classList.toggle('is-relic', c1.cur === 'gold');
+      els.bottom.classList.toggle('is-gear', active === 'gear');
+    }
+    if (els.noteText) els.noteText.textContent = t(active === 'relic' ? 'gachaRelicNote' : (active === 'gear' ? 'gachaEquipNote' : 'gachaNote'));
     if (els.ratesBtn) els.ratesBtn.querySelector('span').textContent = t('gachaRates');
   }
   function paintAll() {
@@ -483,7 +552,7 @@
     for (let i = 0; i < results.length; i++) if (RANK[results[i].rarity] > RANK[best]) best = results[i].rarity;
     return best;
   }
-  function bannerName(key) { return t(key === 'relic' ? 'gachaRelic' : (key === 'standard' ? 'gachaStandard' : 'gachaPickup')); }
+  function bannerName(key) { return t(key === 'relic' ? 'gachaRelic' : (key === 'gear' ? 'gachaEquip' : (key === 'standard' ? 'gachaStandard' : 'gachaPickup'))); }
   function starsHtml(n) {
     const D = 'M12 2.4l2.9 6.2 6.8.8-5 4.6 1.3 6.8L12 17.5 6 20.8l1.3-6.8-5-4.6 6.8-.8z';
     let s = '';
@@ -502,18 +571,18 @@
   function startPull(count) {
     if (!isOpen || seq) return;
     count = (count === 10) ? 10 : 1;
-    if (active === 'relic') { startRelicPull(count); return; }
-    const cost = COST[count];
-    if (H.getResources().gems < cost) {
+    if (active === 'relic' || active === 'gear') { startItemPull(active, count); return; }
+    const cost = costFor(active, count);
+    if (!canPayCost(cost)) {
       try { Audio.blocked(); } catch (e) { /* ignore */ }
       buzz(30);
-      toast(t('gachaNoGems'));
+      toast(t(cost.cur === 'gem' ? 'gachaNoGems' : 'gachaNoTicket'));
       shakeAction(count);
       return;
     }
     const res = pull(count, active);
     if (!res.ok) {
-      toast(t('gachaNoGems'));
+      toast(t(res.reason === 'gems' ? 'gachaNoGems' : 'gachaNoTicket'));
       shakeAction(count);
       return;
     }
@@ -848,32 +917,41 @@
   }
 
   /* ── 3D flip result grid ──────────────────────────────────────── */
-  /* ── RELIC SUMMON (Gold) — 1회 1,000 / 10회 9,000 ────────────────
-     Relics are drawn by VeldrinEquip.pullRelics() (UR 0.5 / SSR 4.5 /
-     SR 20 / R 35 / N 40, all tradeable) and land straight in Bag 유물. */
-  function startRelicPull(count) {
+  /* ── GEAR SUMMON (Gems) / RELIC SUMMON (Gold) ───────────────────
+     Gear  : 1회 200 / 10회 1,800 GEMS  → VeldrinEquip.pullGear()
+     Relic : 1회 1,000 / 10회 9,000 GOLD → VeldrinEquip.pullRelics()
+     Both land straight in Bag and are tradeable later in the Gold Market. */
+  function itemNoCashToast(bannerKey, cost) {
+    if (bannerKey === 'relic') return t(cost.cur === 'gold' ? 'gachaRelicNoGold' : 'gachaNoTicket');
+    return t(cost.cur === 'gem' ? 'gachaNoGems' : 'gachaNoTicket');
+  }
+  function startItemPull(bannerKey, count) {
     if (!isOpen || seq) return;
     count = (count === 10) ? 10 : 1;
-    const cost = RELIC_COST[count];
+    bannerKey = bannerKey === 'relic' ? 'relic' : 'gear';
     const E = global.VeldrinEquip;
-    if (!E || typeof E.pullRelics !== 'function') return;
-    if (H.getResources().gold < cost) {
+    if (!E || typeof E.pullRelics !== 'function' || typeof E.pullGear !== 'function') return;
+    const cost = costFor(bannerKey, count);
+    if (!canPayCost(cost)) {
       try { Audio.blocked(); } catch (e) { /* ignore */ }
       buzz(30);
-      toast(t('gachaRelicNoGold'));
+      toast(itemNoCashToast(bannerKey, cost));
       shakeAction(count);
       return;
     }
-    const res = E.pullRelics(count);
-    if (!res.ok) {
-      toast(t('gachaRelicNoGold'));
+    const res = bannerKey === 'relic' ? E.pullRelics(count) : E.pullGear(count);
+    if (!res || !res.ok) {
+      toast(itemNoCashToast(bannerKey, cost));
       shakeAction(count);
       return;
     }
     paintGems();
     paintPity();
-    beginRelicSequence(res);
+    paintCosts();
+    beginRelicSequence(res, bannerKey);
   }
+  function startRelicPull(count) { startItemPull('relic', count); }
+  function startGearPull(count) { startItemPull('gear', count); }
   function relicCardHtml(it, i) {
     const E = global.VeldrinEquip;
     const nm = E && E.itemName ? E.itemName(it, lang()) : ((it.name && (it.name[lang()] || it.name.en)) || '');
@@ -900,7 +978,7 @@
     els.seq.classList.remove('phase-beam', 'phase-splash');
     els.seq.classList.add('phase-result');
     els.seq.setAttribute('data-phase', 'result');
-    els.resultSub.textContent = t('gachaResultSub', { banner: t('gachaRelic'), n: seq.count });
+    els.resultSub.textContent = t('gachaResultSub', { banner: bannerName(seq.banner), n: seq.count });
     els.grid.className = 'gres-grid gr-relic-grid' + (seq.count === 1 ? ' is-single' : '');
     els.grid.innerHTML = seq.results.map(relicCardHtml).join('');
     els.againLabel.textContent = t(seq.count === 10 ? 'gachaAgain10' : 'gachaAgain1');
@@ -919,13 +997,13 @@
     try { if (Audio.reveal) Audio.reveal(highestRarity(seq.results)); } catch (e) { /* ignore */ }
     buzz(seq.count === 10 ? 24 : 18);
   }
-  function beginRelicSequence(res) {
+  function beginRelicSequence(res, bannerKey) {
     clearTimers();
     cancelBeam();
     const highest = highestRarity(res.results);
     const style = SEQ_STYLE[highest] || SEQ_STYLE.N;
     seq = {
-      relic: true, res: res, count: res.count, banner: 'relic', results: res.results,
+      relic: true, item: true, res: res, count: res.count, banner: bannerKey || 'relic', results: res.results,
       phase: 'result', highest: highest, splashes: [], splashIdx: 0, raf: 0, flipCount: 0
     };
     els.seq.hidden = false;
@@ -1021,10 +1099,11 @@
   function onAgain() {
     if (!seq || seq.phase !== 'result') return;
     const count = seq.count;
-    const relic = !!seq.relic;
+    const item = !!seq.item;
+    const banner = seq.banner;
     sfxClick();
     endSequence();
-    if (relic) { startRelicPull(count); return; }
+    if (item) { startItemPull(banner, count); return; }
     startPull(count);
   }
   function onConfirm() {
@@ -1035,7 +1114,7 @@
   }
   function refreshSeqTexts() {
     if (!seq) return;
-    if (seq.relic) {
+    if (seq.item) {
       if (seq.phase === 'result') showRelicResult();
       return;
     }
@@ -1063,31 +1142,34 @@
   function paintRates() {
     if (!els.ratesSub) return;
     const banner = active;
-    if (banner === 'relic') {
+    if (banner === 'relic' || banner === 'gear') {
       const E = global.VeldrinEquip;
-      els.ratesSub.textContent = t('gachaRelicRatesTitle');
+      const isGear = banner === 'gear';
+      const rates = isGear ? GEAR_RATES : RELIC_RATES;
+      const poolAll = (isGear ? (E && E.GEAR_POOL) : (E && E.RELIC_POOL)) || {};
+      els.ratesSub.textContent = t(isGear ? 'gachaEquipRatesTitle' : 'gachaRelicRatesTitle');
       els.ratesTotal.textContent = '100.00%';
       els.ratesList.innerHTML = RARITY_ORDER.map(function (r) {
-        const maxRate = RELIC_RATES.N;
-        const w = Math.max(6, Math.round(Math.sqrt(RELIC_RATES[r] / maxRate) * 100));
+        const maxRate = rates.N;
+        const w = Math.max(6, Math.round(Math.sqrt(rates[r] / maxRate) * 100));
         return '<li class="gr-rate-row" data-rarity="' + r + '">' +
           '<img class="gr-rate-tier" src="assets/ui/pack544/tier_' + r.toLowerCase() + '.webp" alt="" draggable="false">' +
           '<span class="gr-rate-name">' + r + '</span>' +
           '<span class="gr-rate-bar"><i style="width:' + w + '%"></i></span>' +
-          '<b class="gr-rate-pct">' + fmtRatePct(RELIC_RATES[r]) + '</b>' +
+          '<b class="gr-rate-pct">' + fmtRatePct(rates[r]) + '</b>' +
         '</li>';
       }).join('');
-      els.ratesPity.textContent = t('gachaRelicRatesNote');
+      els.ratesPity.textContent = t(isGear ? 'gachaEquipRatesNote' : 'gachaRelicRatesNote');
       els.ratesPickupNote.hidden = true;
       els.ratesPickupNote.textContent = '';
       let html = '';
       let count = 0;
       RARITY_ORDER.forEach(function (r) {
-        const pool = (E && E.RELIC_POOL && E.RELIC_POOL[r]) || [];
+        const pool = poolAll[r] || [];
         count += pool.length;
-        html += '<div class="gr-group" data-rarity="' + r + '"><div class="gr-group-head"><span class="gr-group-name">' + r + '</span><span class="gr-group-rate">' + fmtRatePct(RELIC_RATES[r]) + '</span></div>';
+        html += '<div class="gr-group" data-rarity="' + r + '"><div class="gr-group-head"><span class="gr-group-name">' + r + '</span><span class="gr-group-rate">' + fmtRatePct(rates[r]) + '</span></div>';
         pool.forEach(function (tpl) {
-          const per = pool.length ? RELIC_RATES[r] / pool.length : 0;
+          const per = pool.length ? rates[r] / pool.length : 0;
           const nm = E && E.itemName ? E.itemName({ name: tpl.name }, lang()) : (tpl.name.en || tpl.name.ko || '');
           html += '<div class="gr-hero-row" data-hero="' + esc(nm) + '"><span class="gr-hero-name">' + esc(nm) + '</span><b class="gr-hero-pct">' + fmtRate(per) + '</b></div>';
         });
@@ -1145,21 +1227,21 @@
   }
   function paintHistory() {
     if (!els.histList) return;
-    const relic = active === 'relic';
-    const hist = relic ? ((global.VeldrinEquip && global.VeldrinEquip.getRelicHistory()) || []) : st.history;
-    if (relic) {
+    const itemBanner = active === 'relic' ? 'relic' : (active === 'gear' ? 'gear' : null);
+    if (itemBanner) {
+      const E = global.VeldrinEquip;
+      const hist = ((itemBanner === 'gear' ? E && E.getGearHistory && E.getGearHistory() : E && E.getRelicHistory && E.getRelicHistory()) || []);
       els.histTotal.textContent = t('gachaHistoryTotal', { n: hist.length });
       els.histRecent.textContent = t('gachaHistoryRecent', { n: hist.length });
       const empty = hist.length === 0;
       els.histEmpty.hidden = !empty;
       els.histList.hidden = empty;
       els.histList.innerHTML = hist.map(function (h) {
-        const E = global.VeldrinEquip;
         const nm = E && E.itemName ? E.itemName(h, lang()) : ((h.name && (h.name[lang()] || h.name.en)) || '');
         return '<li class="gh-row" data-rarity="' + h.rarity + '">' +
           '<span class="gh-rar">' + h.rarity + '</span>' +
           '<span class="gh-hero"><b>' + esc(nm) + '</b></span>' +
-          '<span class="gh-banner">' + esc(t('gachaRelic')) + '</span>' +
+          '<span class="gh-banner">' + esc(bannerName(itemBanner)) + '</span>' +
           '<time class="gh-time">' + esc(fmtTime(h.t)) + '</time>' +
         '</li>';
       }).join('');
@@ -1202,6 +1284,7 @@
 
     els.tabPickup.addEventListener('click', function () { sfxSelect(); setBanner('pickup'); });
     els.tabStandard.addEventListener('click', function () { sfxSelect(); setBanner('standard'); });
+    if (els.tabEquip) els.tabEquip.addEventListener('click', function () { sfxSelect(); setBanner('gear'); });
     els.tabGear.addEventListener('click', function () { sfxSelect(); setBanner('relic'); });
     if (els.relicGoldAdd) els.relicGoldAdd.addEventListener('click', function () {
       sfxClick();
@@ -1252,8 +1335,12 @@
 
     // hero registry events (resources = gem balance changed, reset = cleared)
     H.subscribe(function (ev) {
-      if (ev.type === 'resources') paintGems();
+      if (ev.type === 'resources') { paintGems(); paintCosts(); }
       else if (ev.type === 'reset') { st = loadState(); if (isOpen) paintAll(); }
+    });
+    // shop tickets changed (buy / use) → repaint costs so ticket icons show
+    document.addEventListener('veldrin:shop', function () {
+      if (isOpen && !seq) { paintCosts(); paintGems(); }
     });
   }
 
@@ -1264,8 +1351,8 @@
       view: $('gachaView'), stage: $('gachaStage'), lobbyFrame: $('lobbyFrame'),
       back: $('gachaBack'), ratesBtn: $('gachaRatesBtn'), historyBtn: $('gachaHistoryBtn'),
       gems: $('gachaGems'), refill: $('gachaRefill'), gemsPill: $('gachaGemsPill'),
-      tabPickup: $('gachaTabPickup'), tabStandard: $('gachaTabStandard'), tabGear: $('gachaTabGear'),
-      showPickup: $('gachaShowPickup'), showStandard: $('gachaShowStandard'), showRelic: $('gachaShowRelic'),
+      tabPickup: $('gachaTabPickup'), tabStandard: $('gachaTabStandard'), tabEquip: $('gachaTabEquip'), tabGear: $('gachaTabGear'),
+      showPickup: $('gachaShowPickup'), showStandard: $('gachaShowStandard'), showEquip: $('gachaShowEquip'), showRelic: $('gachaShowRelic'),
       relicGold: $('gachaRelicGold'), relicGoldAdd: $('gachaRelicGoldAdd'),
       bottom: document.querySelector('.gacha-bottom'), noteText: $('gachaNoteText'),
       costIco1: $('gachaCostIco1'), costIco10: $('gachaCostIco10'),
@@ -1321,9 +1408,14 @@
     STORE_KEY: STORE_KEY,
     RATES: RATES,
     COST: COST,
+    GEAR_COST: GEAR_COST,
     RELIC_COST: RELIC_COST,
     RELIC_RATES: RELIC_RATES,
+    GEAR_RATES: GEAR_RATES,
     startRelicPull: startRelicPull,
+    startGearPull: startGearPull,
+    costFor: costFor,
+    canPayCost: canPayCost,
     REFILL: REFILL,
     PITY_MAX: PITY_MAX,
     REFILL_AMOUNT: REFILL,

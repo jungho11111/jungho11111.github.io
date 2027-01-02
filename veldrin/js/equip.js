@@ -7,8 +7,10 @@
      — ZERO new AI image generation.
    • Live stat bonuses (ATK / DEF / HP → Combat Power) feed Hero Detail,
      Roster, Formation and Lobby through VeldrinHeroes.getHeroPower().
+   • Gear Summon (Gems):  1회 200 / 10회 1,800  (UR 0.5 / SSR 4.5 / SR 20 / R 35 / N 40%)
    • Relic Summon (Gold): 1회 1,000 / 10회 9,000  (UR 0.5 / SSR 4.5 / SR 20 / R 35 / N 40%)
    • Gold Market (100% free Gold pricing, no price caps, no gems, no 1:1 gifting)
+   • Hero trade (Gold): SSR · UR hero spare copies only (SR and below locked)
    • Persistence: localStorage veldrin.equip.v1
    ═══════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -23,7 +25,20 @@
   const RANK = { N: 1, R: 2, SR: 3, SSR: 4, UR: 5 };
   const RELIC_COST = { 1: 1000, 10: 9000 };
   const RELIC_RATES = { UR: 0.005, SSR: 0.045, SR: 0.20, R: 0.35, N: 0.40 };
+  const GEAR_COST = { 1: 200, 10: 1800 };
+  const GEAR_RATES = { UR: 0.005, SSR: 0.045, SR: 0.20, R: 0.35, N: 0.40 };
   const GOLD_REFILL = 10000;
+  const HERO_TRADE_RARITIES = ['SSR', 'UR'];
+  /* seeded NPC hero offers (Gold) — SSR · UR only. Deterministic ids so
+     re-opening never duplicates them; removed listings stay removed. */
+  const HERO_MARKET_SEED = [
+    { id: 'hnpc_aoi',  heroId: 'char_04',  price: 16000 },
+    { id: 'hnpc_ignis', heroId: 'char_30', price: 19000 },
+    { id: 'hnpc_raven', heroId: 'char_05', price: 22000 },
+    { id: 'hnpc_elara', heroId: 'char_18', price: 24000 },
+    { id: 'hnpc_kael', heroId: 'char_03',  price: 88000 },
+    { id: 'hnpc_serena', heroId: 'char_27', price: 96000 }
+  ];
 
   /* ── slot metadata ───────────────────────────────────────────── */
   const SLOTS = ['weapon', 'helm', 'chest', 'arms', 'boots', 'ring1', 'ring2', 'neck', 'relic'];
@@ -181,6 +196,21 @@
     ]
   };
 
+  /* ── gear pool (장비 소환) — every weapon/armor/accessory template
+     grouped by rarity so a gem gear pull can roll a full set ─────── */
+  const GEAR_POOL = (function () {
+    const out = { UR: [], SSR: [], SR: [], R: [], N: [] };
+    ['weapon', 'helm', 'chest', 'arms', 'boots', 'ring', 'neck'].forEach(function (part) {
+      const byR = GEAR_TPL[part] || {};
+      RARITIES.forEach(function (r) {
+        const v = byR[r];
+        if (!v) return;
+        (Array.isArray(v) ? v : [v]).forEach(function (tpl) { out[r].push(tpl); });
+      });
+    });
+    return out;
+  })();
+
   const STARTER = [
     ['weapon', 'R', 193, '푸른 강철검', 'Azure Steel Sword', '蒼鋼の剣', '蒼鋼劍'],
     ['weapon', 'N', 193, '낡은 철검', 'Rusty Iron Blade', '錆びた鉄剣', '生鏽鐵劍'],
@@ -250,8 +280,35 @@
     return makeItem(gearTpl(spec[0], spec[1], spec[2], spec[3], spec[4], spec[5], spec[6]));
   }
 
+  function heroTradable(heroId) {
+    return !!(H && typeof H.getHero === 'function' && H.getHero(heroId) && HERO_TRADE_RARITIES.indexOf(H.rarityOf(heroId)) >= 0);
+  }
+  function heroListingRecord(heroId, price, extra) {
+    return Object.assign({ id: 'h_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1e6).toString(36), price: Math.max(1, Math.round(Number(price) || 1)), t: Date.now(), heroId: heroId, rarity: H.rarityOf(heroId), npc: false }, extra || {});
+  }
+  function seedHeroMarket() {
+    const out = [];
+    HERO_MARKET_SEED.forEach(function (s, i) {
+      if (!heroTradable(s.heroId)) return;
+      out.push({ id: s.id, price: s.price, npc: true, heroId: s.heroId, rarity: H.rarityOf(s.heroId), t: Date.now() - (HERO_MARKET_SEED.length - i) * 600000 });
+    });
+    return out;
+  }
+  function cleanHeroListing(l, fallbackId) {
+    if (!l || typeof l !== 'object') return null;
+    if (!heroTradable(l.heroId)) return null;
+    return {
+      id: typeof l.id === 'string' ? l.id : fallbackId,
+      price: Math.max(1, Math.round(Number(l.price) || 1)),
+      t: Number(l.t) || Date.now(),
+      heroId: l.heroId,
+      rarity: H.rarityOf(l.heroId),
+      npc: !!l.npc
+    };
+  }
+
   function seedState() {
-    const st = { v: 1, inv: [], market: [], listings: [], history: [] };
+    const st = { v: 1, inv: [], market: [], listings: [], history: [], gearHistory: [], heroMarket: seedHeroMarket(), heroListings: [] };
     STARTER.forEach(function (sp) { st.inv.push(starterItem(sp)); });
     MARKET_SEED.forEach(function (sp, i) {
       const item = starterItem(sp.slice(0, 7));
@@ -286,7 +343,7 @@
 
   function sanitize(raw) {
     if (!raw || typeof raw !== 'object' || !Array.isArray(raw.inv)) return seedState();
-    const st = { v: 1, inv: [], market: [], listings: [], history: [] };
+    const st = { v: 1, inv: [], market: [], listings: [], history: [], gearHistory: [], heroMarket: [], heroListings: [] };
     const seen = {};
     raw.inv.forEach(function (it) {
       const c = cleanItem(it);
@@ -309,13 +366,29 @@
         st.listings.push({ id: typeof l.id === 'string' ? l.id : ('my_' + i), price: Math.max(1, Math.round(Number(l.price) || 1)), t: Number(l.t) || Date.now(), item: c });
       });
     }
-    if (Array.isArray(raw.history)) {
-      raw.history.slice(0, 100).forEach(function (h) {
+    ['history', 'gearHistory'].forEach(function (hk) {
+      if (!Array.isArray(raw[hk])) return;
+      raw[hk].slice(0, 100).forEach(function (h) {
         if (!h || typeof h !== 'object') return;
-        st.history.push({
+        st[hk].push({
           t: Number(h.t) || Date.now(), rarity: RARITIES.indexOf(h.rarity) >= 0 ? h.rarity : 'N',
           icon: typeof h.icon === 'string' ? h.icon : '', name: h.name && typeof h.name === 'object' ? h.name : null
         });
+      });
+    });
+    if (Array.isArray(raw.heroMarket)) {
+      const seen = {};
+      raw.heroMarket.forEach(function (l, i) {
+        const c = cleanHeroListing(l, 'hnpc_' + i);
+        if (c && !seen[c.id]) { seen[c.id] = true; st.heroMarket.push(c); }
+      });
+    } else {
+      st.heroMarket = seedHeroMarket();
+    }
+    if (Array.isArray(raw.heroListings)) {
+      raw.heroListings.forEach(function (l, i) {
+        const c = cleanHeroListing(l, 'hmy_' + i);
+        if (c) { c.npc = false; st.heroListings.push(c); }
       });
     }
     return st;
@@ -435,11 +508,19 @@
     const arr = RELIC_POOL[rarity] || RELIC_POOL.N;
     return arr[Math.floor(Math.random() * arr.length) % arr.length];
   }
+  function payTicketsOr(kind, count, fallback) {
+    const S = global.VeldrinShop;
+    if (S && typeof S.getTicket === 'function' && typeof S.useTicket === 'function' && S.getTicket(kind) >= count) {
+      if (S.useTicket(kind, count)) return kind;
+    }
+    return fallback() ? 'currency' : null;
+  }
   function pullRelics(count) {
     load();
     count = (count === 10) ? 10 : 1;
     const cost = RELIC_COST[count];
-    if (!H.spendGold(cost)) return { ok: false, reason: 'gold', cost: cost, gold: H.getResources().gold };
+    const paid = payTicketsOr('ticket_relic', count, function () { return H.spendGold(cost); });
+    if (!paid) return { ok: false, reason: 'gold', cost: cost, gold: H.getResources().gold };
     const results = [];
     let sawSRPlus = false;
     for (let i = 0; i < count; i++) {
@@ -457,6 +538,49 @@
     return { ok: true, count: count, cost: cost, results: results, gold: H.getResources().gold };
   }
   function getRelicHistory() { load(); return state.history.slice(); }
+  /* ── gear summon (Gems · 1회 200 / 10회 1,800) ─────────────────── */
+  function pullGear(count) {
+    load();
+    count = (count === 10) ? 10 : 1;
+    const cost = GEAR_COST[count];
+    const paid = payTicketsOr('ticket_gear', count, function () { return H.spendGems(cost); });
+    if (!paid) return { ok: false, reason: 'gems', cost: cost, gems: H.getResources().gems };
+    const results = [];
+    let sawSRPlus = false;
+    for (let i = 0; i < count; i++) {
+      let rarity;
+      if (count === 10 && i === 9 && !sawSRPlus) rarity = rollSRPlusFrom(GEAR_RATES);
+      else rarity = rollRarityFrom(GEAR_RATES);
+      if (RANK[rarity] >= RANK.SR) sawSRPlus = true;
+      const pool = GEAR_POOL[rarity] && GEAR_POOL[rarity].length ? GEAR_POOL[rarity] : GEAR_POOL.N;
+      const tpl = pool[Math.floor(Math.random() * pool.length) % pool.length];
+      const item = makeItem(tpl);
+      state.inv.push(item);
+      results.push(item);
+      state.gearHistory.unshift({ t: Date.now(), rarity: rarity, icon: item.icon, name: item.name });
+    }
+    if (state.gearHistory.length > 100) state.gearHistory.length = 100;
+    save(); emit();
+    return { ok: true, count: count, cost: cost, results: results, gems: H.getResources().gems, paidVia: paid };
+  }
+  function getGearHistory() { load(); return state.gearHistory.slice(); }
+  function rollRarityFrom(rates) {
+    const r = Math.random();
+    let acc = 0;
+    for (let i = 0; i < RARITIES.length; i++) {
+      const k = RARITIES[i];
+      acc += rates[k];
+      if (r < acc) return k;
+    }
+    return 'N';
+  }
+  function rollSRPlusFrom(rates) {
+    const tot = rates.UR + rates.SSR + rates.SR;
+    const r = Math.random() * tot;
+    if (r < rates.UR) return 'UR';
+    if (r < rates.UR + rates.SSR) return 'SSR';
+    return 'SR';
+  }
   function refillGold() {
     H.addGold(GOLD_REFILL);
     return H.getResources().gold;
@@ -504,6 +628,53 @@
     save(); emit();
     return { ok: true, item: item };
   }
+
+  /* ── hero trade (Gold · SSR/UR spare copies only) ─────────────── */
+  function heroCopies(heroId) {
+    const G = global.VeldrinGacha;
+    return (G && typeof G.getCopies === 'function') ? G.getCopies(heroId) : 1;
+  }
+  function heroSpares(heroId) { return Math.max(0, heroCopies(heroId) - 1); }
+  function getHeroMarket() { load(); return state.heroMarket.slice(); }
+  function getHeroListings() { load(); return state.heroListings.slice(); }
+  function buyHeroListing(id) {
+    load();
+    const idx = state.heroMarket.findIndex(function (l) { return l.id === id; });
+    if (idx < 0) return { ok: false, reason: 'missing' };
+    const listing = state.heroMarket[idx];
+    if (!heroTradable(listing.heroId)) return { ok: false, reason: 'rarity' };
+    if (!H.spendGold(listing.price)) return { ok: false, reason: 'gold', price: listing.price };
+    const G = global.VeldrinGacha;
+    if (!G || typeof G.addCopies !== 'function') { H.addGold(listing.price); return { ok: false, reason: 'wallet' }; }
+    state.heroMarket.splice(idx, 1);
+    G.addCopies(listing.heroId, 1);
+    save(); emit();
+    return { ok: true, heroId: listing.heroId, price: listing.price, copies: G.getCopies(listing.heroId) };
+  }
+  function listHero(heroId, price) {
+    load();
+    price = Math.floor(Number(price));
+    if (!isFinite(price) || price < 1) return { ok: false, reason: 'price' };
+    if (!heroTradable(heroId)) return { ok: false, reason: 'rarity' };
+    const G = global.VeldrinGacha;
+    if (!G || typeof G.spendSpare !== 'function') return { ok: false, reason: 'wallet' };
+    if (heroSpares(heroId) < 1) return { ok: false, reason: 'spare' };
+    if (!G.spendSpare(heroId, 1)) return { ok: false, reason: 'spare' };
+    const listing = heroListingRecord(heroId, price);
+    state.heroListings.push(listing);
+    save(); emit();
+    return { ok: true, listing: listing };
+  }
+  function cancelHeroListing(id) {
+    load();
+    const idx = state.heroListings.findIndex(function (l) { return l.id === id; });
+    if (idx < 0) return { ok: false };
+    const listing = state.heroListings.splice(idx, 1)[0];
+    const G = global.VeldrinGacha;
+    if (G && typeof G.addCopies === 'function') G.addCopies(listing.heroId, 1);
+    save(); emit();
+    return { ok: true, heroId: listing.heroId };
+  }
   function reset() {
     try { global.localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
     loaded = true;
@@ -537,6 +708,10 @@
     RELIC_COST: RELIC_COST,
     RELIC_RATES: RELIC_RATES,
     RELIC_POOL: RELIC_POOL,
+    GEAR_COST: GEAR_COST,
+    GEAR_RATES: GEAR_RATES,
+    GEAR_POOL: GEAR_POOL,
+    HERO_TRADE_RARITIES: HERO_TRADE_RARITIES,
     GOLD_REFILL: GOLD_REFILL,
     load: load,
     getInventory: getInventory,
@@ -555,12 +730,22 @@
     rarityRank: rarityRank,
     pullRelics: pullRelics,
     getRelicHistory: getRelicHistory,
+    pullGear: pullGear,
+    getGearHistory: getGearHistory,
     refillGold: refillGold,
     getMarket: getMarket,
     getListings: getListings,
     buyListing: buyListing,
     listItem: listItem,
     cancelListing: cancelListing,
+    heroTradable: heroTradable,
+    heroCopies: heroCopies,
+    heroSpares: heroSpares,
+    getHeroMarket: getHeroMarket,
+    getHeroListings: getHeroListings,
+    buyHeroListing: buyHeroListing,
+    listHero: listHero,
+    cancelHeroListing: cancelHeroListing,
     statRowHtml: statRowHtml,
     bigIconHtml: bigIconHtml,
     fmtNum: fmtNum,

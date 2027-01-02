@@ -2,13 +2,14 @@
    VELDRIN KNIGHTS — STEP 0.29 GOLD MARKET (정석 리스트형)
    • 100% free Gold pricing — no price caps, no gems, no 1:1 gifting
    • Buy tab  (구매)      : ① 정석 리스트형
-        좌측 분류 레일 (전체 · 무기 · 방어구 · 장신구 · 유물 + 카운트)
+        좌측 분류 레일 (전체 · 영웅 · 무기 · 방어구 · 장신구 · 유물 + 카운트)
         상단 검색 · 정렬(최저가순/최신순/등급순) · 등급 필터(전체/UR/SSR/SR/R/N)
         가로 리스트 행 = 아이콘 + 이름·등급·부위·전투력 | 옵션(ATK/DEF/HP) | 가격 + 구매
         ✕ 판매자 열/표시 없음 (시안 ①에서 삭제)
-   • Sell tab (판매 등록) : pick any unequipped gear/relic → type ANY Gold price → list
+   • Sell tab (판매 등록) : 장비·유물(미장착) 또는 SSR·UR 영웅 여유 사본
+        → type ANY Gold price → list
    • Mine tab (내 거래)   : my active listings (row list) → cancel (escrow returned)
-   • Heroes and gem-summoned units are never tradable
+   • Hero trade: SSR · UR only (Gold). SR · R · N heroes are locked.
    ═══════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
@@ -19,7 +20,7 @@
   const Audio = global.VeldrinAudio;
 
   /* part → category rail group (matches equip.js PART_GROUP) */
-  const GROUPS = ['all', 'weapon', 'armor', 'accessory', 'relic'];
+  const GROUPS = ['all', 'hero', 'weapon', 'armor', 'accessory', 'relic'];
   const GROUP_OF = {
     weapon: 'weapon',
     helm: 'armor', chest: 'armor', arms: 'armor', boots: 'armor',
@@ -27,15 +28,19 @@
     relic: 'relic'
   };
   const GROUP_LABEL = {
-    all: 'marketCatAll', weapon: 'marketCatWeapon', armor: 'marketCatArmor',
+    all: 'marketCatAll', hero: 'marketCatHero', weapon: 'marketCatWeapon', armor: 'marketCatArmor',
     accessory: 'marketCatAccessory', relic: 'marketCatRelic'
   };
+  const ELEMENT_KEY = { fire: 'rosterElFire', water: 'rosterElWater', wind: 'rosterElWind', light: 'rosterElLight', dark: 'rosterElDark' };
+  const ROLE_KEY = { attacker: 'roleAttacker', tank: 'roleTank', healer: 'roleHealer', mage: 'roleMage', support: 'roleSupport', assassin: 'roleAssassin', archer: 'roleArcher' };
 
   let bound = false;
   let isOpen = false;
   let els = {};
   let tab = 'buy';               // buy | sell | mine
   let pickedUid = null;
+  let pickedHero = null;         // heroId chosen in the hero sell grid
+  let sellKind = 'gear';         // gear | hero
   let resultKey = '';
   let resultVars = null;
 
@@ -75,6 +80,40 @@
   function tierIcon(rarity) { return 'assets/ui/pack544/tier_' + String(rarity || 'n').toLowerCase() + '.webp'; }
   function partText(item) { return E.partLabel(partOf(item)); }
 
+  /* ── hero trade helpers (SSR · UR only) ──────────────────────── */
+  function heroTradable(id) { return E.heroTradable ? E.heroTradable(id) : false; }
+  function heroArt(id) { const h = H.getHero(id); return (h && (h.cardArtSrc || h.portraitSrc)) || ''; }
+  function heroMetaHtml(id) {
+    const el = H.elementOf(id), role = H.roleOf(id);
+    return '<span class="mkt-hero-chip">' + esc(t(ELEMENT_KEY[el] || 'rosterElLight')) + '</span>' +
+      '<span class="mkt-hero-chip">' + esc(t(ROLE_KEY[role] || 'roleAttacker')) + '</span>';
+  }
+  function heroIdHtml(heroId) {
+    const nm = H.displayName(heroId, lang());
+    const rarity = H.rarityOf(heroId);
+    return '<span class="mkt-icon mkt-icon-hero"><img src="' + esc(heroArt(heroId)) + '" alt="" draggable="false" decoding="async">' +
+        '<img class="mkt-icon-tier" src="' + tierIcon(rarity) + '" alt="" draggable="false"></span>' +
+      '<div class="mkt-row-id">' +
+        '<b class="mkt-name">' + esc(nm) + '</b>' +
+        '<span class="mkt-sub"><i class="mkt-rar">' + esc(rarity) + '</i>' +
+          '<em class="mkt-part">' + esc(t('marketCatHero')) + '</em>' +
+          '<em class="mkt-sep" aria-hidden="true">·</em>' +
+          '<span class="mkt-pw">' + esc(t('equipTradeable')) + '</span>' +
+        '</span>' +
+      '</div>' +
+      '<div class="mkt-row-stats">' + heroMetaHtml(heroId) + '</div>';
+  }
+  function heroBuyRowHtml(entry) {
+    const l = entry.l;
+    return '<article class="mkt-row mkt-row-hero" data-rarity="' + esc(l.rarity) + '" data-hero-listing="' + esc(l.id) + '" data-group="hero">' +
+      heroIdHtml(l.heroId) +
+      '<div class="mkt-row-buy">' +
+        '<span class="mkt-price"><img src="assets/ui/pack544/ico_gold.webp" alt="" draggable="false" decoding="async"><b>' + fmtNum(l.price) + '</b></span>' +
+        '<button class="mkt-buy" type="button" data-buy-hero="' + esc(l.id) + '"><span>' + esc(t('marketBuyBtn')) + '</span></button>' +
+      '</div>' +
+    '</article>';
+  }
+
   /* ── staged item row (shared shape by buy list + my listings) ── */
   function itemIdHtml(it) {
     const nm = E.itemName(it, lang());
@@ -103,29 +142,37 @@
     '</article>';
   }
 
-  /* ── buy filters ─────────────────────────────────────────────── */
+  /* ── buy filters (gear/relic items + SSR·UR hero listings) ───── */
   function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); }
-  function searchBlob(l) {
-    const it = l.item;
+  function entryRarity(e) { return e.kind === 'hero' ? e.l.rarity : e.l.item.rarity; }
+  function entryGroup(e) { return e.kind === 'hero' ? 'hero' : groupOf(e.l.item); }
+  function searchBlob(e) {
+    if (e.kind === 'hero') {
+      const h = H.getHero(e.l.heroId) || {};
+      const names = h.names ? [h.names.ko, h.names.en, h.names.ja, h.names.tw].join(' ') : '';
+      const el = H.elementOf(e.l.heroId), role = H.roleOf(e.l.heroId);
+      return norm(names + ' ' + e.l.rarity + ' ' + t('marketCatHero') + ' ' + t(ELEMENT_KEY[el] || '') + ' ' + t(ROLE_KEY[role] || '') + ' ' + e.l.heroId);
+    }
+    const it = e.l.item;
     const names = it.name ? [it.name.ko, it.name.en, it.name.ja, it.name.tw].join(' ') : '';
     return norm(names + ' ' + it.rarity + ' ' + partText(it) + ' ' + partOf(it));
   }
-  function matchesBase(l) {
-    if (rarityFilter !== 'all' && l.item.rarity !== rarityFilter) return false;
-    if (query && searchBlob(l).indexOf(query) < 0) return false;
+  function matchesBase(e) {
+    if (rarityFilter !== 'all' && entryRarity(e) !== rarityFilter) return false;
+    if (query && searchBlob(e).indexOf(query) < 0) return false;
     return true;
   }
   function sortEntries(list) {
     const arr = list.slice();
     if (sortMode === 'price') {
       arr.sort(function (a, b) {
-        return a.l.price - b.l.price || E.rarityRank(b.l.item.rarity) - E.rarityRank(a.l.item.rarity) || b.i - a.i;
+        return a.l.price - b.l.price || E.rarityRank(entryRarity(b)) - E.rarityRank(entryRarity(a)) || b.i - a.i;
       });
     } else if (sortMode === 'new') {
       arr.sort(function (a, b) { return ((b.l.t || 0) - (a.l.t || 0)) || (b.i - a.i); });
     } else {
       arr.sort(function (a, b) {
-        return E.rarityRank(b.l.item.rarity) - E.rarityRank(a.l.item.rarity) || a.l.price - b.l.price || b.i - a.i;
+        return E.rarityRank(entryRarity(b)) - E.rarityRank(entryRarity(a)) || a.l.price - b.l.price || b.i - a.i;
       });
     }
     return arr;
@@ -136,34 +183,43 @@
     els.cats.innerHTML = GROUPS.map(function (g) {
       const on = partFilter === g;
       return '<button class="mkt-cat' + (on ? ' is-active' : '') + '" type="button" data-part="' + g + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-        '<span>' + esc(t(GROUP_LABEL[g])) + '</span><i>' + counts[g] + '</i></button>';
+        '<span>' + esc(t(GROUP_LABEL[g])) + '</span><i>' + (counts[g] || 0) + '</i></button>';
     }).join('');
   }
 
   function paintBuy() {
-    const raw = E.getMarket();
+    const rawGear = E.getMarket();
+    const rawHero = E.getHeroMarket ? E.getHeroMarket() : [];
     const base = [];
-    const counts = { all: 0, weapon: 0, armor: 0, accessory: 0, relic: 0 };
-    raw.forEach(function (l, i) {
-      if (!matchesBase(l)) return;
-      base.push({ l: l, i: i });
+    const counts = { all: 0, hero: 0, weapon: 0, armor: 0, accessory: 0, relic: 0 };
+    rawGear.forEach(function (l, i) {
+      const e = { kind: 'item', l: l, i: i };
+      if (!matchesBase(e)) return;
+      base.push(e);
       counts.all++;
       counts[groupOf(l.item)]++;
     });
+    rawHero.forEach(function (l, i) {
+      const e = { kind: 'hero', l: l, i: i };
+      if (!matchesBase(e)) return;
+      base.push(e);
+      counts.all++;
+      counts.hero++;
+    });
     paintCats(counts);
 
-    const list = sortEntries(base.filter(function (en) { return partFilter === 'all' || groupOf(en.l.item) === partFilter; }));
-    if (els.buyList) els.buyList.innerHTML = list.map(buyRowHtml).join('');
+    const list = sortEntries(base.filter(function (en) { return partFilter === 'all' || entryGroup(en) === partFilter; }));
+    if (els.buyList) els.buyList.innerHTML = list.map(function (en) { return en.kind === 'hero' ? heroBuyRowHtml(en) : buyRowHtml(en); }).join('');
     if (els.buyEmpty) {
       els.buyEmpty.hidden = list.length > 0;
-      els.buyEmpty.textContent = t(raw.length ? 'marketNoMatch' : 'marketEmpty');
+      els.buyEmpty.textContent = t((rawGear.length + rawHero.length) ? 'marketNoMatch' : 'marketEmpty');
     }
     if (els.buyList) els.buyList.hidden = list.length === 0;
-    if (els.buyCount) els.buyCount.textContent = String(raw.length);
+    if (els.buyCount) els.buyCount.textContent = String(rawGear.length + rawHero.length);
     if (els.tradeNote) {
-      let gear = 0, relic = 0;
-      raw.forEach(function (l) { if (groupOf(l.item) === 'relic') relic++; else gear++; });
-      els.tradeNote.textContent = t('marketTradableNote', { gear: gear, relic: relic });
+      let gear = 0, relic = 0, hero = rawHero.length;
+      rawGear.forEach(function (l) { if (groupOf(l.item) === 'relic') relic++; else gear++; });
+      els.tradeNote.textContent = t('marketTradableNote', { gear: gear, relic: relic, hero: hero });
     }
   }
 
@@ -175,13 +231,72 @@
       '<span class="mkt-pick-rar">' + it.rarity + '</span>' +
     '</button>';
   }
+  function heroSellSlotHtml(heroId) {
+    const nm = H.displayName(heroId, lang());
+    const rarity = H.rarityOf(heroId);
+    const spares = E.heroSpares ? E.heroSpares(heroId) : 0;
+    return '<button class="mkt-pick-slot is-hero' + (pickedHero === heroId ? ' is-picked' : '') + (spares < 1 ? ' is-empty' : '') + '" type="button" data-pick-hero="' + esc(heroId) + '" data-rarity="' + esc(rarity) + '" aria-label="' + esc(nm) + '" title="' + esc(nm) + '">' +
+      '<img src="' + esc(heroArt(heroId)) + '" alt="" draggable="false" decoding="async">' +
+      '<span class="mkt-pick-rar">' + esc(rarity) + '</span>' +
+      (spares > 0 ? '<span class="mkt-pick-spare">×' + spares + '</span>' : '') +
+    '</button>';
+  }
+  function heroSellList() {
+    const out = [];
+    H.getAllIds().forEach(function (id) { if (heroTradable(id)) out.push(id); });
+    return out;
+  }
+  function paintSellKind() {
+    if (els.sellKindBar) {
+      els.sellKindBar.querySelectorAll('.mkt-kind').forEach(function (b) {
+        const on = b.getAttribute('data-sellkind') === sellKind;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    if (els.heroLock) els.heroLock.hidden = sellKind !== 'hero';
+  }
   function paintSellPickGrid() {
+    paintSellKind();
+    if (sellKind === 'hero') {
+      const list = heroSellList();
+      if (pickedHero && list.indexOf(pickedHero) < 0) pickedHero = null;
+      if (els.sellItems) els.sellItems.innerHTML = list.map(heroSellSlotHtml).join('');
+      return;
+    }
     const inv = E.getInventory().filter(function (it) { return !it.equippedBy; });
     if (pickedUid && !inv.some(function (it) { return it.uid === pickedUid; })) pickedUid = null;
     if (els.sellItems) els.sellItems.innerHTML = inv.map(sellSlotHtml).join('');
   }
   function paintSellPicked() {
     if (!els.sellPick) return;
+    if (sellKind === 'hero') {
+      const id = pickedHero;
+      const copies = id && E.heroCopies ? E.heroCopies(id) : 0;
+      const spares = id && E.heroSpares ? E.heroSpares(id) : 0;
+      const canList = !!(id && spares >= 1);
+      if (els.listBtn) els.listBtn.disabled = !canList;
+      if (els.priceInput) els.priceInput.disabled = !canList;
+      if (!id) {
+        els.sellPick.innerHTML = '<p class="mkt-hint">' + esc(t('marketHeroPickItem')) + '</p>';
+        return;
+      }
+      const nm = H.displayName(id, lang());
+      const rarity = H.rarityOf(id);
+      els.sellPick.innerHTML =
+        '<div class="mkt-picked-row">' +
+          '<span class="mkt-icon mkt-icon-hero"><img src="' + esc(heroArt(id)) + '" alt="" draggable="false" decoding="async">' +
+            '<img class="mkt-icon-tier" src="' + tierIcon(rarity) + '" alt="" draggable="false"></span>' +
+          '<div class="mkt-picked-info">' +
+            '<b class="mkt-name">' + esc(nm) + '</b>' +
+            '<span class="mkt-sub"><i class="mkt-rar">' + esc(rarity) + '</i><em class="mkt-part">' + esc(t('marketCatHero')) + '</em>' +
+              '<em class="mkt-sep" aria-hidden="true">·</em><span class="mkt-pw">' + esc(t('marketHeroCopiesInfo', { n: copies, s: spares })) + '</span></span>' +
+            '<span class="mkt-picked-stats">' + heroMetaHtml(id) + '</span>' +
+            (canList ? '' : '<p class="mkt-hint mkt-hint-warn">' + esc(t('marketHeroNoSpare', { n: copies })) + '</p>') +
+          '</div>' +
+        '</div>';
+      return;
+    }
     const it = pickedUid ? E.getInventory().filter(function (x) { return x.uid === pickedUid; })[0] : null;
     if (els.listBtn) els.listBtn.disabled = !it;
     if (els.priceInput) els.priceInput.disabled = !it;
@@ -212,10 +327,21 @@
       '</div>' +
     '</article>';
   }
+  function myHeroRowHtml(l) {
+    return '<article class="mkt-row mkt-row-mine mkt-row-hero" data-rarity="' + esc(l.rarity) + '" data-hero-listing="' + esc(l.id) + '">' +
+      heroIdHtml(l.heroId) +
+      '<div class="mkt-row-buy">' +
+        '<span class="mkt-price"><img src="assets/ui/pack544/ico_gold.webp" alt="" draggable="false" decoding="async"><b>' + fmtNum(l.price) + '</b></span>' +
+        '<button class="mkt-cancel" type="button" data-cancel-hero="' + esc(l.id) + '">' + esc(t('marketCancelBtn')) + '</button>' +
+      '</div>' +
+    '</article>';
+  }
   function paintMyListings() {
     if (!els.myList) return;
-    const list = E.getListings().slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
-    els.myList.innerHTML = list.map(myRowHtml).join('');
+    const gear = E.getListings().map(function (l) { return { kind: 'item', l: l }; });
+    const hero = (E.getHeroListings ? E.getHeroListings() : []).map(function (l) { return { kind: 'hero', l: l }; });
+    const list = gear.concat(hero).sort(function (a, b) { return (b.l.t || 0) - (a.l.t || 0); });
+    els.myList.innerHTML = list.map(function (e) { return e.kind === 'hero' ? myHeroRowHtml(e.l) : myRowHtml(e.l); }).join('');
     els.myList.hidden = list.length === 0;
     if (els.mineEmpty) els.mineEmpty.hidden = list.length > 0;
     if (els.sellCount) els.sellCount.textContent = String(list.length);
@@ -232,12 +358,13 @@
     }
     if (els.search) els.search.placeholder = t('marketSearchPlaceholder');
     if (els.raritySel && els.raritySel.options.length) els.raritySel.options[0].textContent = t('marketGradeAll');
+    if (els.sellCap) els.sellCap.textContent = t(sellKind === 'hero' ? 'marketHeroPickItem' : 'marketPickItem');
   }
   function paintResult() {
     if (!els.result) return;
     els.result.textContent = resultKey ? t(resultKey, resultVars) : '';
     els.result.classList.remove('is-ok', 'is-err');
-    if (resultKey) els.result.classList.add(resultKey === 'marketListInvalid' || resultKey === 'marketNoGold' ? 'is-err' : 'is-ok');
+    if (resultKey) els.result.classList.add(resultKey === 'marketListInvalid' || resultKey === 'marketNoGold' || resultKey === 'marketHeroRarityLocked' || resultKey === 'marketHeroNoSpare' ? 'is-err' : 'is-ok');
   }
   function paintSorts() {
     if (!els.sorts) return;
@@ -284,6 +411,11 @@
   function setSort(m) { if (['price', 'new', 'rarity'].indexOf(m) < 0) return; sortMode = m; paintSorts(); paintBuy(); }
   function setRarity(r) { rarityFilter = r || 'all'; paintBuy(); }
   function setQuery(q) { query = norm(q); paintBuy(); }
+  function setSellKind(k) {
+    sellKind = k === 'hero' ? 'hero' : 'gear';
+    resultKey = ''; resultVars = null;
+    paintStatic(); paintSellPickGrid(); paintSellPicked(); paintResult();
+  }
 
   function buy(id) {
     const res = E.buyListing(id);
@@ -300,13 +432,45 @@
     toast(t(resultKey, resultVars));
     paintAll();
   }
+  function buyHero(id) {
+    const res = E.buyHeroListing(id);
+    if (!res.ok) {
+      resultKey = res.reason === 'gold' ? 'marketNoGold' : (res.reason === 'rarity' ? 'marketHeroRarityLocked' : '');
+      resultVars = null;
+      sfxBlocked();
+      if (resultKey) toast(t(resultKey));
+      paintResult();
+      return;
+    }
+    sfxConfirm();
+    resultKey = 'marketHeroBuyDone'; resultVars = { name: H.displayName(res.heroId, lang()), n: fmtNum(res.price) };
+    toast(t(resultKey, resultVars));
+    paintAll();
+  }
   function doList() {
-    if (!pickedUid) { sfxBlocked(); return; }
     const raw = els.priceInput ? els.priceInput.value : '';
     const price = Math.floor(Number(raw));
     if (!isFinite(price) || price < 1 || String(raw).trim() === '') {
       resultKey = 'marketListInvalid'; resultVars = null; sfxBlocked(); paintResult(); return;
     }
+    if (sellKind === 'hero') {
+      if (!pickedHero) { sfxBlocked(); return; }
+      const res = E.listHero(pickedHero, price);
+      if (!res.ok) {
+        resultKey = res.reason === 'price' ? 'marketListInvalid' : (res.reason === 'rarity' ? 'marketHeroRarityLocked' : (res.reason === 'spare' ? 'marketHeroNoSpare' : ''));
+        resultVars = res.reason === 'spare' ? { n: E.heroCopies(pickedHero) } : null;
+        sfxBlocked(); paintResult(); return;
+      }
+      const nm = H.displayName(pickedHero, lang());
+      pickedHero = null;
+      if (els.priceInput) els.priceInput.value = '';
+      sfxConfirm();
+      resultKey = 'marketHeroListDone'; resultVars = { name: nm, n: fmtNum(price) };
+      toast(t(resultKey, resultVars));
+      paintAll();
+      return;
+    }
+    if (!pickedUid) { sfxBlocked(); return; }
     const res = E.listItem(pickedUid, price);
     if (!res.ok) {
       resultKey = res.reason === 'price' ? 'marketListInvalid' : '';
@@ -328,6 +492,14 @@
     toast(t(resultKey));
     paintAll();
   }
+  function cancelHero(id) {
+    const res = E.cancelHeroListing(id);
+    if (!res.ok) return;
+    sfxBack();
+    resultKey = 'marketHeroCanceled'; resultVars = null;
+    toast(t(resultKey));
+    paintAll();
+  }
   function refill() {
     E.refillGold();
     sfxConfirm();
@@ -341,6 +513,8 @@
     isOpen = true;
     tab = normTab(whichTab);
     pickedUid = preselectUid || null;
+    pickedHero = null;
+    sellKind = 'gear';
     resultKey = ''; resultVars = null;
     /* reset buy filters every time the market opens */
     partFilter = 'all'; rarityFilter = 'all'; sortMode = 'price'; query = '';
@@ -380,12 +554,29 @@
     });
     if (els.search) els.search.addEventListener('input', function () { setQuery(els.search.value); });
     if (els.buyList) els.buyList.addEventListener('click', function (e) {
+      const bh = e.target.closest ? e.target.closest('[data-buy-hero]') : null;
+      if (bh) { sfxClick(); buyHero(bh.getAttribute('data-buy-hero')); return; }
       const b = e.target.closest ? e.target.closest('[data-buy]') : null;
       if (!b) return;
       sfxClick();
       buy(b.getAttribute('data-buy'));
     });
+    if (els.sellKindBar) els.sellKindBar.addEventListener('click', function (e) {
+      const b = e.target.closest ? e.target.closest('[data-sellkind]') : null;
+      if (!b) return;
+      sfxSelect();
+      setSellKind(b.getAttribute('data-sellkind'));
+    });
     if (els.sellItems) els.sellItems.addEventListener('click', function (e) {
+      const bh = e.target.closest ? e.target.closest('[data-pick-hero]') : null;
+      if (bh) {
+        sfxSelect();
+        pickedHero = bh.getAttribute('data-pick-hero');
+        resultKey = ''; resultVars = null;
+        paintSellPickGrid(); paintSellPicked(); paintResult();
+        if (els.priceInput && !els.priceInput.disabled) { try { els.priceInput.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
+        return;
+      }
       const b = e.target.closest ? e.target.closest('[data-pick]') : null;
       if (!b) return;
       sfxSelect();
@@ -399,6 +590,8 @@
       if (e.key === 'Enter') { e.preventDefault(); doList(); }
     });
     if (els.myList) els.myList.addEventListener('click', function (e) {
+      const ch = e.target.closest ? e.target.closest('[data-cancel-hero]') : null;
+      if (ch) { cancelHero(ch.getAttribute('data-cancel-hero')); return; }
       const b = e.target.closest ? e.target.closest('[data-cancel]') : null;
       if (!b) return;
       cancel(b.getAttribute('data-cancel'));
@@ -413,6 +606,9 @@
     document.addEventListener('veldrin:lang', function () {
       if (isOpen) paintAll();
     });
+    document.addEventListener('veldrin:copies', function () {
+      if (isOpen && tab === 'sell' && sellKind === 'hero') { paintSellPickGrid(); paintSellPicked(); }
+    });
   }
 
   function init() {
@@ -422,6 +618,7 @@
       cats: $('marketCats'), tradeNote: $('marketTradeNote'),
       search: $('marketSearchInput'), sorts: $('marketSorts'), raritySel: $('marketRaritySel'),
       buyList: $('marketBuyList'), buyEmpty: $('marketBuyEmpty'),
+      sellKindBar: $('marketSellKind'), sellCap: $('marketSellCap'), heroLock: $('marketHeroLock'),
       sellItems: $('marketSellItems'), sellPick: $('marketSellPick'),
       priceInput: $('marketPriceInput'), listBtn: $('marketListBtn'), result: $('marketResult'),
       myList: $('marketMyList'), mineEmpty: $('marketMineEmpty')
@@ -439,12 +636,17 @@
     setSort: setSort,
     setRarity: setRarity,
     setQuery: setQuery,
+    setSellKind: setSellKind,
     paintAll: paintAll,
     get isOpen() { return isOpen; },
-    get filters() { return { tab: tab, part: partFilter, rarity: rarityFilter, sort: sortMode, query: query }; },
+    get filters() { return { tab: tab, part: partFilter, rarity: rarityFilter, sort: sortMode, query: query, sellKind: sellKind }; },
     get visibleIds() {
       if (!els.buyList) return [];
       return Array.prototype.map.call(els.buyList.querySelectorAll('[data-listing]'), function (el) { return el.getAttribute('data-listing'); });
+    },
+    get visibleHeroIds() {
+      if (!els.buyList) return [];
+      return Array.prototype.map.call(els.buyList.querySelectorAll('[data-hero-listing]'), function (el) { return el.getAttribute('data-hero-listing'); });
     }
   };
 

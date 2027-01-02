@@ -9076,3 +9076,72 @@ html[data-quality="low"] .unit-pedestal, html[data-quality="low"] .unit-pedestal
 .shop-tag.tag-new { color: #eafff4; background: rgba(24, 120, 80, .72); border: 1px solid rgba(110, 230, 170, .5); }
 .shop-tag.tag-hot { color: #fff0e6; background: rgba(156, 44, 32, .78); border: 1px solid rgba(255, 150, 120, .5); }
 .shop-tag.tag-ur { color: #fff7e0; background: linear-gradient(180deg, #b46bff, #5b2a9e); border: 1px solid rgba(230, 190, 255, .6); }
+
+/* ══════════════════════════════════════════════════════════════
+   STEP 0.34 · ECON1 — 4-banner summon rail (hero · gear Gems / relic Gold)
+   초보 상점(무료 가격 버튼) · SSR·UR 영웅 거래소(영웅 행·판매 구분·잠금 안내)
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── gacha rail: 4 tabs fit above the bottom CTA bar ── */
+.gacha-rail { gap: calc(var(--d) * 4px); }
+.gacha-rail .gb-tab { height: calc(var(--d) * 66px); padding: 0 calc(var(--d) * 9px) 0 calc(var(--d) * 5px); gap: calc(var(--d) * 5px); }
+.gacha-rail .gb-crest { width: calc(var(--d) * 40px); height: calc(var(--d) * 14px); top: calc(var(--d) * -7px); }
+.gacha-rail .gb-medal { width: calc(var(--d) * 44px); height: calc(var(--d) * 50px); }
+.gacha-rail .gb-face { width: calc(var(--d) * 23px); height: calc(var(--d) * 23px); }
+.gacha-rail .gb-emblem { width: calc(var(--d) * 36px); height: calc(var(--d) * 36px); margin: 0 calc(var(--d) * 4px) 0 calc(var(--d) * 3px); }
+.gacha-rail .gb-kicker { font-size: calc(var(--d) * 7px); }
+.gacha-rail .gb-name { font-size: calc(var(--d) * 15px); line-height: 1.15; }
+.gacha-rail .gb-name-gear { font-size: calc(var(--d) * 14px); }
+.gacha-rail .gb-sub { height: calc(var(--d) * 13px); font-size: calc(var(--d) * 7.6px); padding: 0 calc(var(--d) * 6px); margin-top: calc(var(--d) * 1px); }
+.gacha-rail .gb-tab { border-image-width: calc(var(--d) * 11px); }
+.gacha-rail .gb-tab::before { inset: calc(var(--d) * 8px); }
+.gacha-rail .gb-tab-pickup::before, .gacha-rail .gb-tab-standard::before, .gacha-rail .gb-tab-gear::before, .gacha-rail .gb-tab-equip::before { inset: calc(var(--d) * 8px); }
+
+/* gear summon tab (Gems · steel-blue) */
+.gb-tab-equip::before {
+  content: ""; position: absolute; inset: calc(var(--d) * 8px); border-radius: calc(var(--d) * 4px); z-index: 0;
+  background: radial-gradient(130% 130% at 22% 16%, #1d4a78 0%, #143059 42%, #0b1a38 78%, #060d20 100%);
+  box-shadow: inset 0 0 calc(var(--d) * 16px) rgba(0, 0, 0, 0.55);
+}
+.gb-tab-equip:not(.is-active) { filter: brightness(0.8) saturate(0.86); }
+.gb-tab-equip:not(.is-active):hover { filter: brightness(1.0) saturate(0.98); }
+.gb-tab-equip.is-active { filter: drop-shadow(0 0 calc(var(--d) * 10px) rgba(96, 180, 255, 0.6)); }
+.gb-tab-equip .gb-emblem { display: grid; place-items: center; overflow: hidden; border-color: #8ecaff; }
+.gb-tab-equip.is-active .gb-name { color: #d9f0ff; -webkit-text-fill-color: currentColor; }
+.gb-gear-emblem { width: 76%; height: 76%; object-fit: contain; display: block; }
+.gs-pill-equip { color: #e6f4ff; background: linear-gradient(180deg, rgba(24, 70, 130, 0.94), rgba(8, 26, 62, 0.96)); border: 1px solid rgba(140, 205, 255, 0.68); box-shadow: 0 0 calc(var(--d) * 10px) rgba(80, 160, 255, 0.35), inset 0 1px 0 rgba(220, 240, 255, 0.25); }
+.gs-art-equip .gr-art-icon { border-color: rgba(150, 205, 255, 0.62); box-shadow: 0 calc(var(--d) * 6px) calc(var(--d) * 14px) rgba(0, 0, 0, 0.6), 0 0 calc(var(--d) * 16px) rgba(90, 165, 255, 0.3); }
+.gacha-bottom.is-gear .gab-cost img { filter: drop-shadow(0 0 calc(var(--d) * 4px) rgba(120, 190, 255, 0.65)); }
+.gacha-bottom.is-gear .gacha-note { color: #d6e9ff; }
+
+/* ── shop: free (0) price button ── */
+.shop-price-btn.free { background: linear-gradient(180deg, #d9ffe9, #59c58c 42%, #1f7a52); border-color: rgba(220, 255, 236, 0.85); color: #062a1b; }
+.shop-price-btn.free span { opacity: .92; font-size: calc(var(--d) * 9px); }
+
+/* ── market: hero listings + sell kind switch ── */
+.mkt-icon-hero { background: radial-gradient(circle at 50% 40%, rgba(46, 66, 130, 0.9), rgba(8, 12, 30, 0.95)); }
+.mkt-icon-hero img:first-child { width: 100%; height: 100%; object-fit: contain; }
+.mkt-row-hero .mkt-hero-chip { display: inline-flex; align-items: center; height: calc(var(--d) * 17px); padding: 0 calc(var(--d) * 7px); border-radius: 999px; font-family: var(--font-ui); font-size: calc(var(--d) * 7.6px); font-weight: 800; color: #e8f1ff; background: rgba(28, 48, 96, 0.72); border: 1px solid rgba(150, 190, 255, 0.38); white-space: nowrap; }
+.mkt-row-hero[data-rarity="UR"] .mkt-hero-chip { border-color: rgba(255, 179, 238, 0.5); color: #ffe9fb; background: rgba(84, 32, 96, 0.6); }
+.mkt-row-hero[data-rarity="SSR"] .mkt-hero-chip { border-color: rgba(255, 207, 92, 0.48); color: #fff1cc; background: rgba(84, 56, 16, 0.55); }
+
+.market-sell-kind { display: flex; align-items: center; gap: calc(var(--d) * 4px); margin-bottom: calc(var(--d) * 5px); flex: none; }
+.mkt-kind { height: calc(var(--d) * 23px); padding: 0 calc(var(--d) * 12px); border-radius: 999px; cursor: pointer; font-family: var(--font-rpg); font-size: calc(var(--d) * 9px); font-weight: 900; color: #d9cfb8; background: rgba(10, 16, 38, 0.66); border: 1px solid rgba(232, 200, 119, 0.22); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.mkt-kind:hover { filter: brightness(1.14); color: #fff3d0; }
+.mkt-kind.is-active { color: #231706; background: linear-gradient(180deg, #f9e9b7, #d0a04a); border-color: rgba(255, 246, 214, 0.85); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.32); }
+.mkt-pick-slot.is-hero img { width: 92%; height: 92%; object-fit: contain; }
+.mkt-pick-slot.is-empty { filter: grayscale(0.72) brightness(0.58); }
+.mkt-pick-slot.is-empty:hover { filter: grayscale(0.5) brightness(0.7); }
+.mkt-pick-spare { position: absolute; left: calc(var(--d) * 3px); top: calc(var(--d) * 2px); font-family: var(--font-rpg); font-size: calc(var(--d) * 8px); font-weight: 900; color: #fff6dc; text-shadow: 0 1px 2px #000; z-index: 2; }
+.market-hero-lock { margin: calc(var(--d) * 5px) 0 0; padding: calc(var(--d) * 4px) calc(var(--d) * 8px); border-radius: calc(var(--d) * 6px); font-family: var(--font-ui); font-size: calc(var(--d) * 8px); font-weight: 800; color: #ffd9c9; background: rgba(70, 22, 20, 0.68); border: 1px solid rgba(255, 140, 110, 0.4); text-align: center; flex: none; }
+.market-hero-lock[hidden] { display: none; }
+.mkt-hint-warn { color: #ffc2b0; margin: calc(var(--d) * 2px) 0 0; }
+
+/* ── shop card: let long pack descriptions wrap to 2 lines inside the top row ── */
+.shop-card .c-sub { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.16; }
+.shop-card .c-lim { overflow: hidden; text-overflow: ellipsis; }
+
+/* ── shop header: keep the subtitle shrinkable so long locales never push the pills/close out ── */
+.shop-top { min-width: 0; }
+.shop-sub { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.shop-brand { flex: none; }
