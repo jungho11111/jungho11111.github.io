@@ -142,6 +142,39 @@
     try { global.localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (e) { /* private mode */ }
   }
 
+  /* ── live copy wallet (shared by Summon · Roster · Detail · Fusion) ──
+     Every hero keeps 1 base copy; copies above 1 are spares (여유 ×(N-1))
+     that Hero Fusion consumes. Mutations persist to veldrin.gacha.v1 and
+     broadcast a document event so every screen repaints immediately. */
+  function getCopies(id) { return (st && st.copies[id]) || 1; }
+  function getSpares(id) { return Math.max(0, getCopies(id) - 1); }
+  function emitCopies(heroId, delta, action) {
+    try {
+      document.dispatchEvent(new CustomEvent('veldrin:copies', {
+        detail: { heroId: heroId || null, delta: delta || 0, action: action || 'update' }
+      }));
+    } catch (e) { /* old browser */ }
+  }
+  function addCopies(id, n) {
+    n = Math.round(Number(n) || 0);
+    if (!st || !H.getHero(id) || !n) return getCopies(id);
+    st.copies[id] = Math.max(1, (st.copies[id] || 1) + n);
+    saveState();
+    emitCopies(id, n, 'add');
+    return st.copies[id];
+  }
+  function spendSpare(id, n) {
+    n = Math.round(Number(n) || 0);
+    if (n <= 0) return true;
+    if (!st || !H.getHero(id)) return false;
+    const cur = st.copies[id] || 1;
+    if (cur - 1 < n) return false;
+    st.copies[id] = cur - n;
+    saveState();
+    emitCopies(id, -n, 'spend');
+    return true;
+  }
+
   /* ── rates helpers ────────────────────────────────────────────── */
   function ratesSum() {
     let s = 0;
@@ -1090,6 +1123,7 @@
     saveState();
     endSequence();
     paintAll();
+    emitCopies(null, 0, 'reset');
   }
 
   function refresh() {
@@ -1116,7 +1150,10 @@
     get activeBanner() { return active; },
     get sequence() { return seq ? seq.phase : null; },
     getState: function () { return JSON.parse(JSON.stringify(st)); },
-    getCopies: function (id) { return (st && st.copies[id]) || 1; },
+    getCopies: getCopies,
+    getSpares: getSpares,
+    addCopies: addCopies,
+    spendSpare: spendSpare,
     getPity: function (k) { return (st && st.pity[k === 'standard' ? 'standard' : 'pickup']) || 0; },
     getGems: function () { return H.getResources().gems; },
     rates: function () { return Object.assign({}, RATES); },

@@ -49,6 +49,7 @@
   let localChange = false;   // true while we call VeldrinHeroes.setSlot ourselves
   let teamMode = false;      // dock 팀 편성 CTA: highlights the assignment flow
   let detailHeroId = null;   // hero shown in the 상세 정보 modal
+  let activeTab = 'list';    // 'list' (보유 목록) | 'fusion' (합성)
   let state = loadState();
   saveState();
 
@@ -239,12 +240,14 @@
     const fav = isFavorite(h.id);
     const cls = 'rcard' + (inSlot >= 0 ? ' is-team' : '') + (selectedHero === h.id ? ' is-selected' : '') + (fav ? ' is-fav' : '');
     const aria = fmt(t('rosterCardAria'), { name: name, rarity: h.rarity, level: h.level });
+    const copies = (global.VeldrinGacha && typeof global.VeldrinGacha.getCopies === 'function') ? global.VeldrinGacha.getCopies(h.id) : 1;
     return '<div class="' + cls + '" data-hero="' + h.id + '" data-stars="' + h.stars + '" data-rarity="' + h.rarity + '" data-element="' + h.element + '" data-owned="true" role="listitem">' +
       '<button class="rcard-btn" type="button" data-hero="' + h.id + '" aria-pressed="' + (selectedHero === h.id ? 'true' : 'false') + '" aria-label="' + esc(aria) + '" title="' + esc(aria) + '">' +
         '<span class="rc-frame" aria-hidden="true"></span>' +
         '<span class="rc-art">' + H.cardArtHtml(h.id, { eager: !!eager }) + '<span class="rc-shade" aria-hidden="true"></span></span>' +
         '<span class="rc-stars" aria-hidden="true">' + starsHtml(h.stars) + '</span>' +
         '<span class="rc-el el-' + h.element + '" style="--el:' + el.badge + '" aria-hidden="true"><img class="rc-el-img" src="' + elArt(h.element) + '" alt="" draggable="false" decoding="async"></span>' +
+        (copies > 1 ? '<span class="rc-copy" aria-hidden="true">×' + copies + '</span>' : '') +
         (inSlot >= 0
           ? '<span class="rc-team' + (inSlot === 0 ? ' is-leader' : '') + '" aria-hidden="true">' + (inSlot === 0 ? CROWN_SVG : '') + '<b>' + SLOT_LABEL[inSlot] + '</b></span>'
           : '') +
@@ -437,12 +440,33 @@
     toast(t('rosterResetDone'));
   }
 
+  /* ── Hero screen tabs: 보유 목록 | 합성 ─────────────────────── */
+  function setTab(tab) {
+    const next = (tab === 'fusion') ? 'fusion' : 'list';
+    activeTab = next;
+    if (els.view) els.view.classList.toggle('is-fusion', next === 'fusion');
+    if (els.tabList) {
+      els.tabList.classList.toggle('is-active', next === 'list');
+      els.tabList.setAttribute('aria-selected', next === 'list' ? 'true' : 'false');
+    }
+    if (els.tabFusion) {
+      els.tabFusion.classList.toggle('is-active', next === 'fusion');
+      els.tabFusion.setAttribute('aria-selected', next === 'fusion' ? 'true' : 'false');
+    }
+    if (next === 'fusion') {
+      if (global.VeldrinFusion && typeof global.VeldrinFusion.repaint === 'function') global.VeldrinFusion.repaint();
+    } else {
+      renderAll();
+    }
+  }
+
   /* ── open / close ─────────────────────────────────────────────── */
   function open() {
     if (isOpen) return;
     if (!bound) init();
     isOpen = true;
     selectedHero = null; armedSlot = -1; openGroup = ''; teamMode = false; detailHeroId = null;
+    setTab('list');
     renderAll();
     els.view.removeAttribute('inert');
     try { els.view.inert = false; } catch (e) { /* ignore */ }
@@ -465,6 +489,8 @@
     if (!isOpen) return;
     isOpen = false;
     selectedHero = null; armedSlot = -1; teamMode = false; detailHeroId = null;
+    if (els.view) els.view.classList.remove('is-fusion');
+    activeTab = 'list';
     try {
       if (global.__veldrin && global.__veldrin.modal === 'modalHeroDetail' && typeof global.__veldrin.hideModal === 'function') global.__veldrin.hideModal('modalHeroDetail');
     } catch (e) { /* ignore */ }
@@ -528,13 +554,24 @@
       detailPower: $('heroDetailPower'),
       detailStats: $('heroDetailStats'),
       detailSkills: $('heroDetailSkills'),
-      detailTeamBtn: $('heroDetailTeamBtn')
+      detailTeamBtn: $('heroDetailTeamBtn'),
+      tabList: $('rosterTabList'),
+      tabFusion: $('rosterTabFusion')
     };
     if (!els.view) return;
 
     updateI18nFields();
 
     els.back.addEventListener('click', function () { sfxClick(); close(); });
+
+    // Hero screen tabs — 보유 목록 | 합성 (Hero Fusion panel)
+    if (els.tabList) els.tabList.addEventListener('click', function () { if (activeTab === 'list') { sfxClick(); return; } sfxClick(); setTab('list'); });
+    if (els.tabFusion) els.tabFusion.addEventListener('click', function () { if (activeTab === 'fusion') { sfxClick(); return; } sfxClick(); setTab('fusion'); });
+    // live copy updates (fusion / summon) → refresh roster card ×N badges
+    document.addEventListener('veldrin:copies', function () {
+      if (!bound || !els.grid) return;
+      renderGrid();
+    });
 
     // rarity tabs
     els.view.querySelectorAll('.rail-tab').forEach(function (btn) {
@@ -689,6 +726,7 @@
       updateI18nFields();
       renderAll();
       refreshHeroDetail();
+      if (activeTab === 'fusion' && global.VeldrinFusion && typeof global.VeldrinFusion.repaint === 'function') global.VeldrinFusion.repaint();
     });
 
     renderAll();

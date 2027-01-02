@@ -223,8 +223,8 @@
   </style>
 
   <!-- main stylesheet: fetched async so the inline splash paints first (no white flash), applied well before fade-out -->
-  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-nobg1" onload="this.onload=null;this.rel='stylesheet';">
-  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-nobg1"></noscript>
+  <link id="cssMain" rel="preload" as="style" href="css/style.css?v=20270102-fusion1" onload="this.onload=null;this.rel='stylesheet';">
+  <noscript><link rel="stylesheet" href="css/style.css?v=20270102-fusion1"></noscript>
 </head>
 <body data-view="title">
 <!-- ══════════ Splash / Logo Loading Screen ══════════ -->
@@ -755,6 +755,10 @@
           <img class="round-ico" src="assets/ui/pack544/ico_chat.webp" alt="" width="192" height="192" decoding="async" draggable="false">
           <span class="round-label" data-i18n="lobbyChat">채팅</span>
         </button>
+        <button class="round-btn round-btn-bag" id="btnBag" type="button" aria-label="가방 열기" data-i18n-aria="lobbyBagAria" title="가방" data-i18n-title="lobbyBag">
+          <span class="round-ico round-ico-bag" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7.4 8.4V7a4.6 4.6 0 0 1 9.2 0v1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5 8.6h14l1.1 10.2a1.6 1.6 0 0 1-1.6 1.8H5.5a1.6 1.6 0 0 1-1.6-1.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.8 12.4c.9.9 2 1.4 3.2 1.4s2.3-.5 3.2-1.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+          <span class="round-label" data-i18n="lobbyBag">가방</span>
+        </button>
       </div>
     </div>
 
@@ -774,6 +778,12 @@
             <h1 class="roster-title" id="rosterTitle" data-i18n="rosterTitle">영웅 보유 목록</h1>
             <p class="roster-sub"><span data-i18n="rosterOwned">보유 영웅</span> <b id="rosterOwned">51 / 51</b></p>
           </div>
+
+          <!-- Hero screen tabs: 보유 목록 | 합성 (ui_152 ornate pill frame) -->
+          <nav class="roster-tabs" id="rosterTabs" role="tablist" aria-label="Hero screen">
+            <button class="roster-tab is-active" id="rosterTabList" type="button" role="tab" aria-selected="true" data-rtab="list"><span data-i18n="rosterTabList">보유 목록</span></button>
+            <button class="roster-tab" id="rosterTabFusion" type="button" role="tab" aria-selected="false" data-rtab="fusion"><span data-i18n="rosterTabFusion">합성</span></button>
+          </nav>
 
           <button class="roster-form-btn" id="rosterFormationBtn" type="button" aria-label="전투 대형 열기" data-i18n-aria="formationOpenAria" title="전투 대형" data-i18n-title="formationTitle">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.4" y="3.8" width="4.8" height="4.2" rx="1.1"/><rect x="9.6" y="3.8" width="4.8" height="4.2" rx="1.1"/><rect x="15.8" y="3.8" width="4.8" height="4.2" rx="1.1"/><rect x="3.4" y="9.9" width="4.8" height="4.2" rx="1.1"/><rect x="9.6" y="9.9" width="4.8" height="4.2" rx="1.1"/><rect x="15.8" y="9.9" width="4.8" height="4.2" rx="1.1"/><rect x="3.4" y="16" width="4.8" height="4.2" rx="1.1"/><rect x="9.6" y="16" width="4.8" height="4.2" rx="1.1"/><rect x="15.8" y="16" width="4.8" height="4.2" rx="1.1"/></svg>
@@ -932,6 +942,51 @@
           </div>
         </footer>
 
+        <!-- ══════════ STEP 0.17 · HERO FUSION (영웅 합성 · second tab of #rosterView) ══════════ -->
+        <section class="fusion-view" id="fusionView" aria-label="영웅 합성" data-i18n-aria="fusionTitle">
+          <div class="fusion-stage-panel">
+            <span class="panel-crest fusion-crest" aria-hidden="true"></span>
+            <header class="fs-head">
+              <h2 class="fs-title" data-i18n="fusionTitle">영웅 합성</h2>
+              <span class="fs-kicker">FUSION</span>
+              <span class="fs-target" id="fusionTarget">N 4장 → R</span>
+            </header>
+            <div class="fusion-slots" id="fusionSlots" role="group" aria-label="합성 재료 4칸" data-i18n-aria="fusionSlotsAria"></div>
+            <div class="fusion-readout">
+              <div class="fusion-rate-box">
+                <span class="frl" data-i18n="fusionRateLabel">성공 확률</span>
+                <b class="frv" id="fusionRateVal">20%</b>
+              </div>
+              <div class="fusion-progress-wrap">
+                <span class="fusion-selected" id="fusionSelectedLabel">선택 0/4</span>
+                <span class="fusion-progress" id="fusionProgress" aria-hidden="true"><i></i></span>
+              </div>
+            </div>
+            <p class="fusion-fail-note" data-i18n="fusionFailNote">실패 시 같은 등급 1명 반환 (추후 조정 가능)</p>
+            <p class="fusion-rule-note" data-i18n="fusionSpareRule">보유 ×N 중 여유 사본 N-1개만 사용 · 본체 1장은 항상 보존</p>
+            <div class="fusion-cta-row">
+              <button class="fusion-cta" id="fusionBtn" type="button" disabled><span data-i18n="fusionFuseBtn">합성하기</span></button>
+              <button class="fusion-dupe" id="fusionDupeBtn" type="button"><span data-i18n="fusionTestDupe">테스트 중복 +4</span></button>
+            </div>
+          </div>
+          <div class="fusion-pool-panel" data-rarity="N">
+            <span class="panel-crest fusion-crest" aria-hidden="true"></span>
+            <header class="fp-head">
+              <div class="fp-titles">
+                <h2 class="fp-title" data-i18n="fusionPickTitle">재료 선택</h2>
+                <p class="fp-sub" data-i18n="fusionPickSub">같은 등급 영웅 4명의 여유 사본을 사용합니다</p>
+              </div>
+              <div class="fp-tabs" id="fusionRarityTabs" role="tablist" aria-label="합성 등급" data-i18n-aria="fusionTierAria">
+                <button class="fp-tab is-active" type="button" role="tab" data-frarity="N" aria-selected="true"><img src="assets/ui/pack544/tier_n.webp" alt="" draggable="false"><span>N</span></button>
+                <button class="fp-tab" type="button" role="tab" data-frarity="R" aria-selected="false"><img src="assets/ui/pack544/tier_r.webp" alt="" draggable="false"><span>R</span></button>
+                <button class="fp-tab" type="button" role="tab" data-frarity="SR" aria-selected="false"><img src="assets/ui/pack544/tier_sr.webp" alt="" draggable="false"><span>SR</span></button>
+                <button class="fp-tab" type="button" role="tab" data-frarity="SSR" aria-selected="false"><img src="assets/ui/pack544/tier_ssr.webp" alt="" draggable="false"><span>SSR</span></button>
+              </div>
+            </header>
+            <div class="fusion-pool" id="fusionPool" role="list"></div>
+          </div>
+        </section>
+
       </div>
     </section>
 
@@ -1058,13 +1113,13 @@
               <span class="gb-sub gb-sub-plain" data-i18n="gachaStandardSub">51명 전체</span>
             </span>
           </button>
-          <button class="gb-tab gb-tab-gear" id="gachaTabGear" type="button" aria-label="장비 소환 · 준비 중" data-i18n-aria="gachaGearAria">
+          <button class="gb-tab gb-tab-gear" id="gachaTabGear" type="button" aria-label="유물 소환 · 준비 중" data-i18n-aria="gachaGearAria">
             <span class="gb-crest" aria-hidden="true"></span>
             <span class="gb-emblem gb-emblem-gear" aria-hidden="true">
               <svg viewBox="0 0 24 24" focusable="false"><path d="M19.2 4.8 20 7.8l-8.6 8.6-2.8-2.8 8.6-8.6zM8.8 13.8l2.6 2.6M7.2 15.6l2.4 2.4-3.8 1.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="15.2" y="15.4" width="5.2" height="4" rx="0.9" fill="currentColor"/><path d="M16.2 15.4v-1.2a1.6 1.6 0 0 1 3.2 0v1.2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
             </span>
             <span class="gb-text">
-              <span class="gb-name gb-name-gear" data-i18n="gachaGear">장비 소환</span>
+              <span class="gb-name gb-name-gear" data-i18n="gachaGear">유물 소환</span>
               <span class="gb-badge" data-i18n="gachaGearBadge">준비 중</span>
             </span>
           </button>
@@ -1434,6 +1489,149 @@
         <div class="gh-head"><span data-i18n="gachaHistHero">영웅</span><span data-i18n="gachaHistBanner">배너</span><span data-i18n="gachaHistTime">시간</span></div>
         <div class="gh-empty" id="gachaHistoryEmpty" hidden><b data-i18n="gachaHistoryEmpty">아직 소환 기록이 없습니다</b><span data-i18n="gachaHistoryEmptySub">소환을 진행하면 이곳에 최근 100건까지 기록됩니다</span></div>
         <ol class="gh-list" id="gachaHistoryList"></ol>
+      </div>
+    </div>
+
+    <!-- ══════════ STEP 0.17 · FUSION RESULT (full-body standing cutout popup) ══════════ -->
+    <div class="modal-layer fusion-result-modal" id="modalFusionResult" role="dialog" aria-modal="true" aria-labelledby="fusionResultName" hidden>
+      <div class="scrim-blur" data-close-scrim></div>
+      <div class="fr-panel" role="document">
+        <div class="fr-glow" aria-hidden="true"></div>
+        <div class="fr-rays" aria-hidden="true"></div>
+        <div class="fr-ground" aria-hidden="true"></div>
+        <div class="fr-art ds-hero" id="fusionResultArt" data-kind="standing" data-rarity="R"></div>
+        <section class="fr-info">
+          <span class="fr-kicker" id="fusionResultKicker">FUSION RESULT</span>
+          <span class="fr-chip" id="fusionResultChip">합성 성공!</span>
+          <div class="fr-tier-row">
+            <img class="fr-tier" id="fusionResultTier" src="assets/ui/pack544/tier_r.webp" alt="" draggable="false" width="200" height="200" decoding="async">
+            <h2 class="fr-name" id="fusionResultName"></h2>
+          </div>
+          <p class="fr-note" id="fusionResultNote"></p>
+          <p class="fr-rate" id="fusionResultRate"></p>
+          <button class="fr-ok" id="fusionResultOk" type="button" data-close><span data-i18n="fusionResultOk">확인</span></button>
+        </section>
+      </div>
+    </div>
+
+    <!-- ══════════ STEP 0.17 · LOBBY BAG (가방 · 장비 · 재료 · 재화) ══════════ -->
+    <div class="modal-layer gm-style" id="modalBag" role="dialog" aria-modal="true" aria-labelledby="bagTitle" hidden>
+      <div class="scrim-blur" data-close-scrim></div>
+      <div class="gmodal-panel bag-panel" role="document">
+        <header class="gmodal-head">
+          <div class="gmodal-heading">
+            <span class="gmodal-kicker">INVENTORY</span>
+            <h2 class="gmodal-title" id="bagTitle" data-i18n="bagTitle">가방</h2>
+            <p class="gmodal-sub" data-i18n="bagSub">보유 중인 장비와 유물, 재료, 재화를 확인하세요</p>
+          </div>
+          <button class="gmodal-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
+            <img src="assets/ui/pack544/frames/close178.webp" alt="" width="195" height="196" draggable="false" decoding="async">
+          </button>
+        </header>
+        <div class="bag-currency-strip">
+          <div class="bag-cur">
+            <img src="assets/ui/pack544/ico_gold.webp" alt="" draggable="false" decoding="async">
+            <span><em data-i18n="lobbyGold">골드</em><b id="bagGold">12,500</b></span>
+          </div>
+          <div class="bag-cur">
+            <img src="assets/ui/pack544/ico_gem.webp" alt="" draggable="false" decoding="async">
+            <span><em data-i18n="lobbyGems">젬</em><b id="bagGems">18,000</b></span>
+          </div>
+          <div class="bag-cur">
+            <img src="assets/ui/ico_energy.webp" alt="" draggable="false" decoding="async">
+            <span><em data-i18n="lobbyEnergy">에너지</em><b id="bagEnergy">120/120</b></span>
+          </div>
+        </div>
+        <div class="bag-tabs" id="bagTabs" role="tablist" aria-label="가방 분류" data-i18n-aria="bagTabsAria">
+          <button class="bag-tab is-active" type="button" role="tab" data-bag-tab="gear" aria-selected="true"><span data-i18n="bagTabGear">장비</span></button>
+          <button class="bag-tab" type="button" role="tab" data-bag-tab="relic" aria-selected="false"><span data-i18n="bagTabRelic">유물</span></button>
+          <button class="bag-tab" type="button" role="tab" data-bag-tab="mats" aria-selected="false"><span data-i18n="bagTabMats">재료</span></button>
+          <button class="bag-tab" type="button" role="tab" data-bag-tab="currency" aria-selected="false"><span data-i18n="bagTabCurrency">재화</span></button>
+        </div>
+        <div class="bag-body">
+          <div class="bag-pane is-active" data-bag-pane="gear">
+            <div class="bag-grid bag-grid-gear" id="bagGearGrid"></div>
+            <p class="bag-note"><span data-i18n="bagPreparing">준비 중 (추후 장비·유물·드랍템 업데이트 예정)</span></p>
+          </div>
+          <div class="bag-pane" data-bag-pane="relic" hidden>
+            <div class="bag-grid bag-grid-relic" id="bagRelicGrid"></div>
+            <p class="bag-note"><span data-i18n="bagPreparing">준비 중 (추후 장비·유물·드랍템 업데이트 예정)</span></p>
+          </div>
+          <div class="bag-pane" data-bag-pane="mats" hidden>
+            <div class="bag-grid" id="bagMatsGrid"></div>
+            <p class="bag-note"><span data-i18n="bagPreparing">준비 중 (추후 장비·유물·드랍템 업데이트 예정)</span></p>
+          </div>
+          <div class="bag-pane" data-bag-pane="currency" hidden>
+            <p class="bag-cur-sub" data-i18n="bagCurrencySub">현재 보유 중인 재화</p>
+            <div class="bag-cur-cards">
+              <div class="bag-cur-card" data-cur="gold">
+                <img src="assets/ui/pack544/ico_gold.webp" alt="" draggable="false" decoding="async">
+                <span class="bcc-label" data-i18n="lobbyGold">골드</span>
+                <b class="bcc-val" id="bagGoldCard">12,500</b>
+              </div>
+              <div class="bag-cur-card" data-cur="gems">
+                <img src="assets/ui/pack544/ico_gem.webp" alt="" draggable="false" decoding="async">
+                <span class="bcc-label" data-i18n="lobbyGems">젬</span>
+                <b class="bcc-val" id="bagGemsCard">18,000</b>
+              </div>
+              <div class="bag-cur-card" data-cur="energy">
+                <img src="assets/ui/ico_energy.webp" alt="" draggable="false" decoding="async">
+                <span class="bcc-label" data-i18n="lobbyEnergy">에너지</span>
+                <b class="bcc-val" id="bagEnergyCard">120/120</b>
+                <span class="bcc-sub"><span data-i18n="bagEnergyRecover">회복까지</span> <em id="bagEnergyTimer">FULL</em></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ STEP 0.17 · MENU SHEETS (공지사항 · 쿠폰 · 고객센터 · 약관) ══════════ -->
+    <div class="modal-layer gm-style" id="modalMenuSheet" role="dialog" aria-modal="true" aria-labelledby="menuSheetTitle" hidden>
+      <div class="scrim-blur" data-close-scrim></div>
+      <div class="gmodal-panel sheet-panel" role="document">
+        <header class="gmodal-head">
+          <div class="gmodal-heading">
+            <span class="gmodal-kicker">VELDRIN KNIGHTS</span>
+            <h2 class="gmodal-title" id="menuSheetTitle"></h2>
+            <p class="gmodal-sub" id="menuSheetSub"></p>
+          </div>
+          <button class="gmodal-close" type="button" data-close aria-label="닫기" data-i18n-aria="close">
+            <img src="assets/ui/pack544/frames/close178.webp" alt="" width="195" height="196" draggable="false" decoding="async">
+          </button>
+        </header>
+        <div class="ms-body" id="menuSheetBody">
+          <div class="ms-section" data-sheet="notice">
+            <pre class="ms-pre" data-i18n="noticeBodyV1"></pre>
+          </div>
+          <div class="ms-section" data-sheet="coupon">
+            <p class="ms-hint" data-i18n="couponHint">테스트 쿠폰: VELDRIN2027</p>
+            <div class="ms-coupon-row">
+              <input class="ms-input" id="couponInput" type="text" maxlength="24" autocomplete="off" spellcheck="false" aria-label="쿠폰 코드" data-i18n-aria="menuCoupon">
+              <button class="ms-apply" id="couponApplyBtn" type="button"><span data-i18n="couponApply">등록</span></button>
+            </div>
+            <p class="ms-reward" data-i18n="couponRewardLabel">보상: 젬 +1,000 (계정당 1회)</p>
+            <p class="ms-result" id="couponResult" aria-live="polite"></p>
+          </div>
+          <div class="ms-section" data-sheet="support">
+            <div class="ms-uid-card">
+              <span class="ms-uid-label" data-i18n="supportUidLabel">내 UID</span>
+              <code class="ms-uid" id="supportUid">—</code>
+              <button class="ms-copy" id="supportCopyBtn" type="button"><span data-i18n="supportCopyUid">UID 복사</span></button>
+            </div>
+            <ul class="ms-info-list">
+              <li><span data-i18n="supportServer">서버</span><b>GLOBAL-1</b></li>
+              <li><span data-i18n="supportGuest">계정 유형</span><b data-i18n="supportGuestVal">게스트 모드 (이 기기에만 저장)</b></li>
+              <li><span data-i18n="supportHours">응대 시간</span><b data-i18n="supportHoursVal">평일 10:00–19:00 (KST) · 준비 중</b></li>
+            </ul>
+          </div>
+          <div class="ms-section" data-sheet="terms">
+            <pre class="ms-pre" data-i18n="termsBody"></pre>
+          </div>
+          <div class="ms-section" data-sheet="privacy">
+            <pre class="ms-pre" data-i18n="privacyBody"></pre>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1898,6 +2096,34 @@
           <div class="menu-info-row"><span class="menu-bullet" aria-hidden="true"></span><span data-i18n="lobbyMenuGuest">게스트 모드 · 이 기기에만 저장</span></div>
           <div class="menu-info-row"><span class="menu-bullet" aria-hidden="true"></span><span><span data-i18n="lobbyMenuVersion">버전</span> v0.1.0</span></div>
         </div>
+        <div class="menu-info-label" data-i18n="menuServiceLabel">서비스</div>
+        <div class="menu-grid" id="menuGrid" role="group" aria-label="서비스" data-i18n-aria="menuServiceAria">
+          <button class="menu-cell" id="menuBtnNotice" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="3.2" width="13.2" height="13.6" rx="2"/><path d="M6.4 7.2h7.2M6.4 10.2h7.2M6.4 13.2h4.4"/></g></svg>
+            <span data-i18n="menuNotice">공지사항</span>
+          </button>
+          <button class="menu-cell" id="menuBtnCoupon" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.2h14v2.3a1.6 1.6 0 0 0 0 3v2.3H3v-2.3a1.6 1.6 0 0 0 0-3z"/><path d="M8.2 6.6v1.2M8.2 9.4v1.2M8.2 12.2v1.2"/></g></svg>
+            <span data-i18n="menuCoupon">쿠폰 입력</span>
+          </button>
+          <button class="menu-cell" id="menuBtnSupport" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.4v-1.6a6 6 0 0 1 12 0v1.6"/><rect x="2.8" y="10.2" width="3.2" height="5" rx="1.2"/><rect x="14" y="10.2" width="3.2" height="5" rx="1.2"/><path d="M15.6 15.2c0 1.5-1.6 2.4-3.8 2.4"/></g></svg>
+            <span data-i18n="menuSupport">고객센터</span>
+          </button>
+          <button class="menu-cell" id="menuBtnRates" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 16.4h13.2M4.8 13.2v3.2M8.4 9.6v6.8M12 6.4v10M15.6 11.2v5.2"/><circle cx="12" cy="4.2" r="1.1" fill="currentColor" stroke="none"/></g></svg>
+            <span data-i18n="menuRates">확률 정보</span>
+          </button>
+          <button class="menu-cell" id="menuBtnTerms" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 2.8h7.2l2.8 2.8v11.6H5.2z"/><path d="M12.2 2.8v3h3M7.8 9.2h5M7.8 12h5M7.8 14.8h3"/></g></svg>
+            <span data-i18n="menuTerms">이용약관</span>
+          </button>
+          <button class="menu-cell" id="menuBtnPrivacy" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.8 16.4 5v5.1c0 3.6-2.4 6.3-6.4 7.9-4-1.6-6.4-4.3-6.4-7.9V5z"/><path d="M7.4 9.9 9.3 11.8l3.5-3.9"/></g></svg>
+            <span data-i18n="menuPrivacy">개인정보처리방침</span>
+          </button>
+        </div>
+        <div class="menu-info-label menu-account-label" data-i18n="menuAccountLabel">계정</div>
         <div class="menu-actions">
           <button class="menu-btn" id="menuBtnSettings" type="button">
             <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.7"/><path d="M10 2.6v2M10 15.4v2M2.6 10h2M15.4 10h2M4.8 4.8l1.4 1.4M13.8 13.8l1.4 1.4M15.2 4.8l-1.4 1.4M6.2 13.8l-1.4 1.4"/></g></svg>
@@ -1916,20 +2142,22 @@
   </div>
 </div>
 
-<script src="js/splash.js?v=20270102-nobg1" defer></script>
-<script src="js/i18n.js?v=20270102-nobg1" defer></script>
-<script src="js/audio.js?v=20270102-nobg1" defer></script>
-<script src="js/fx.js?v=20270102-nobg1" defer></script>
-<script src="js/heroes_data.js?v=20270102-nobg1" defer></script>
-<script src="js/skills_data.js?v=20270102-nobg1" defer></script>
-<script src="js/heroes.js?v=20270102-nobg1" defer></script>
-<script src="js/showcase.js?v=20270102-nobg1" defer></script>
-<script src="js/lobby-fx.js?v=20270102-nobg1" defer></script>
-<script src="js/lobby.js?v=20270102-nobg1" defer></script>
-<script src="js/roster.js?v=20270102-nobg1" defer></script>
-<script src="js/codex.js?v=20270102-nobg1" defer></script>
-<script src="js/gacha.js?v=20270102-nobg1" defer></script>
-<script src="js/formation.js?v=20270102-nobg1" defer></script>
-<script src="js/app.js?v=20270102-nobg1" defer></script>
+<script src="js/splash.js?v=20270102-fusion1" defer></script>
+<script src="js/i18n.js?v=20270102-fusion1" defer></script>
+<script src="js/audio.js?v=20270102-fusion1" defer></script>
+<script src="js/fx.js?v=20270102-fusion1" defer></script>
+<script src="js/heroes_data.js?v=20270102-fusion1" defer></script>
+<script src="js/skills_data.js?v=20270102-fusion1" defer></script>
+<script src="js/heroes.js?v=20270102-fusion1" defer></script>
+<script src="js/showcase.js?v=20270102-fusion1" defer></script>
+<script src="js/lobby-fx.js?v=20270102-fusion1" defer></script>
+<script src="js/lobby.js?v=20270102-fusion1" defer></script>
+<script src="js/roster.js?v=20270102-fusion1" defer></script>
+<script src="js/codex.js?v=20270102-fusion1" defer></script>
+<script src="js/gacha.js?v=20270102-fusion1" defer></script>
+<script src="js/fusion.js?v=20270102-fusion1" defer></script>
+<script src="js/lobbyextras.js?v=20270102-fusion1" defer></script>
+<script src="js/formation.js?v=20270102-fusion1" defer></script>
+<script src="js/app.js?v=20270102-fusion1" defer></script>
 </body>
 </html>
